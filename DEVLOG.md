@@ -21,21 +21,21 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - Identity writes and their audit records now share a transaction. The administrator feed is workspace-scoped. Response IDs correlate with minimal structured diagnostics that omit message content, addresses and raw URLs.
 - **Verification** · Force a rollback after the audit write. Correlate a successful invitation and a failed write with redacted records and check administrator visibility across both workspaces. See the linked PR for results.
 - Revert the service build if necessary and retain the additive audit table. The feed contains synthetic staging data.
-- **Next** · #66 · Connect the plan and development timeline. #14 remains the next product story.
+- **Next** · #14 · Rehearse an isolated staging release, restore and rollback. Track the requested devlog site under a dedicated epic.
 
 ## 2026-12-13 · [#12](https://github.com/decagondev/freshdesk-lite/issues/12) · Verify workspace identities and membership changes
 
 - Added one-time sign-in through a simulated mailbox, scoped sessions, member invitations and immediate revocation. No external emails are sent.
 - **Verification** · Exercise all three roles in two workspaces, missing versus foreign membership, active-session removal, re-invitation, code expiry, single use, logout and rate limits. BUG-003 records a fixed registration-order defect. See the linked PR for results.
 - The staging inbox is local only. Revert the application to disable sign-in while preserving additive tables. Live identity transport remains unverified.
-- **Next** · #66 · Connect the plan and development timeline. #14 remains the next product story.
+- **Next** · #13 · Add audit events and redacted request diagnostics.
 
 ## 2026-12-13 · [#11](https://github.com/decagondev/freshdesk-lite/issues/11) · Bootstrap PostgreSQL staging and service readiness
 
 - Added a TypeScript service and a repeatable Compose bootstrap for two synthetic workspaces. Each migration and seed batch runs in a transaction. Tests use randomly named isolated schemas.
 - **Verification** · Run stage twice, then check empty and drifted schema 503s, current schema 200 and build ID, repeat migrations twice and compare seeded identities. Run board and the full check suite. See the linked PR for results.
 - Revert the service build if needed. Stop the dedicated container with stage:stop and preserve its volume. No live data is involved.
-- **Next** · #66 · Connect the plan and development timeline. #14 remains the next product story.
+- **Next** · #12 · Verify sign-in, workspace membership and revocation.
 
 ## 2026-12-13 · F06 · Reconcile board history
 
@@ -67,4 +67,4 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - **Decision** · Evidence, trade-off and any superseded assumption
 - **Verification** · Build, environment, commands, counts and evidence link
 - **Defects** · IDs, mitigation and residual risk
-- **Next** · #66 · Connect the plan and development timeline. #14 remains the next product story.
+- **Next** · Next ready issue, owner, blockers and decision date
