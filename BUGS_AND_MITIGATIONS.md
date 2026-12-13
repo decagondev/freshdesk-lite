@@ -11,6 +11,18 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-001 | 2026-12-13 / 9fff24c | S3 | Runner warned about Node 20 actions | [#53](https://github.com/decagondev/freshdesk-lite/issues/53) | Verified | Move workflow actions to Node 24 releases | [Clean run](https://github.com/decagondev/freshdesk-lite/actions/runs/49168415542) |
 | BUG-002 | 2026-12-13 / 9fff24c | S2 | Prototype, planning and CI work missing from board | [#49](https://github.com/decagondev/freshdesk-lite/issues/49) | Fixed | Backfill linked evidence under each epic and require a ticket before edits | Board audit, tests/ticket.test.js and PR check |
 | BUG-003 | 2026-12-13 / #12 | S2 | Sign-in delivery limit missing in first local run | [#12](https://github.com/decagondev/freshdesk-lite/issues/12) | Fixed | Register routes after Fastify plugins | tests/service/identity.test.ts |
+| BUG-004 | 2026-12-13 / #65 | S3 | Journal focused the entire page on load | [#65](https://github.com/decagondev/freshdesk-lite/issues/65) | Fixed | Move focus only on navigation | tests/journal.spec.js |
+| BUG-005 | 2026-12-13 / #65 | S2 | Handover edits rewrote prior next steps | [#65](https://github.com/decagondev/freshdesk-lite/issues/65) | Fixed | Restore original entries from each merge and edit the header only | tests/devlog.test.js |
+
+### BUG-005 · Handover edits rewrote prior next steps
+
+Review of the first site export showed earlier entries with the newest next step. Restored each from its original merge and scoped future handover edits above the first dated entry. The regression checks the historical sequence.
+
+
+### BUG-004 · Journal focused the entire page on load
+
+The first desktop capture showed a focus outline around the entire home page. Focus now moves to main only on navigation. Controls retain their keyboard focus indicators.
+
 
 ### BUG-003 · Sign-in delivery limit missing in first local run
 
@@ -25,7 +37,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-004 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-006 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

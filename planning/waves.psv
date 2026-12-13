@@ -6,3 +6,4 @@ W2|Email pilot|Round-trip real test mail through one approved mailbox. Prove dup
 W3|Self-service and assistance|Publish an article, answer with a template and separately qualify the optional draft feature. Keep drafts off if evaluation fails.
 W4|Optional routing and connectors|Enable only requested connectors. Demonstrate independent disable, replay safety and removal per integration.
 W5|Optional channels|Validate each channel separately with a pilot owner, a fallback path and evidence of demand before expansion.
+D0|Devlog website|Open the static site offline, follow all seven views and original evidence, and regenerate from project records with no client credentials.
