@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Add a four-screen gallery and verify all seven journal views (see #68 for current verification and status).
-- **Next** · #14 · Exercise staging release, recovery and rollback before portal work.
+- **Stage** · Rehearse a tagged staging deployment, restore and rollback (see #14 for current verification and status).
+- **Next** · #15 · Create a ticket and its first message atomically for a verified requester.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#14](https://github.com/decagondev/freshdesk-lite/issues/14) · Rehearse a tagged staging deployment, restore and rollback
+
+- The W0 drill deployed two pinned builds against fresh databases, compared all table contents and rolled back on the restored additive schema. Both administrators saw only their three workspace members.
+- **Verification** · Local restore took 748 ms with zero missing rows. The rehearsal verifies readiness, invalidates restored sessions and checks membership visibility. Run npm run recovery and the complete quality suite. See the linked PR for results.
+- No external delivery was configured. The runbook documents snapshot objectives, rollback and remaining production decisions. The website epic passed all four stories and is closed.
+- **Next** · #15 · Create a ticket and its first message atomically for a verified requester.
 
 ## 2026-12-13 · [#68](https://github.com/decagondev/freshdesk-lite/issues/68) · Add a four-screen gallery and verify all seven journal views
 

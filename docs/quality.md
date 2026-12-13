@@ -8,6 +8,7 @@ Use Docker Compose, Node 24 and the pinned Playwright package. On Windows use np
 | --- | --- |
 | `npm ci` then `npx playwright install chromium` | Clean install and matching browser |
 | `npm run stage` then `npm run service` | Bootstrap loopback Postgres and run service checks in disposable per-test schemas |
+| `npm run recovery` | [Staging release and recovery drill](recovery.md) with isolated databases and two pinned builds |
 | `npm run smoke` | Real loopback HTTP server, shell, create, note, reply and visibility |
 | `npm run regression` | State, roles, invalid writes, stale versions, draft privacy, withdrawal and backlog checks |
 | `npm run eval` | Exact routing and structured suggestion checks on synthetic examples |

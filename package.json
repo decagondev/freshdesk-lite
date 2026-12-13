@@ -24,7 +24,8 @@
     "site": "node ops/site.js --github",
     "site:offline": "node ops/site.js",
     "gallery": "node ops/capture.js",
-    "journal": "node ops/preview.js"
+    "journal": "node ops/preview.js",
+    "recovery": "node ops/recovery.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
