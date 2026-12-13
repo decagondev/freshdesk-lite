@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { actor } from "./identity.ts";
@@ -6,12 +7,40 @@ import { missing } from "./http.ts";
 
 // Filter before projecting. Private activity must not alter any customer-facing fields.
 export function timelines(app: FastifyInstance, db: Pool) {
+  app.get("/v1/me/tickets", async (req) => {
+    const user = await actor(db, req, ["requester"]);
+    const { before } = z
+      .object({
+        before: z
+          .string()
+          .regex(/^[1-9]\d{0,9}$/)
+          .optional(),
+      })
+      .strict()
+      .parse(req.query);
+    const { rows } = await db.query(
+      `SELECT id,number,subject,status,created_at FROM tickets
+      WHERE workspace_id=$1 AND requester_id=$2 AND ($3::bigint IS NULL OR number<$3)
+      ORDER BY number DESC LIMIT 26`,
+      [user.workspace_id, user.id, before ?? null],
+    );
+    return {
+      tickets: rows.slice(0, 25),
+      next: rows.length > 25 ? rows[24].number : null,
+    };
+  });
   app.get("/v1/me/tickets/:id", async (req) => {
     const user = await actor(db, req, ["requester"]);
     const {
       rows: [ticket],
     } = await db.query(
       `SELECT t.id,t.number,t.subject,t.status,t.created_at,t.follows_id,
+   (SELECT json_agg(json_build_object('status',c.after_values->>'status','created_at',c.recorded_at,
+      'after',(SELECT prior.id FROM messages prior WHERE prior.workspace_id=t.workspace_id
+        AND prior.ticket_id=t.id AND prior.visibility='public' AND prior.seq<c.version
+        ORDER BY prior.seq DESC LIMIT 1)) ORDER BY c.version)
+    FROM ticket_changes c WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id
+    AND c.before_values->>'status' IS DISTINCT FROM c.after_values->>'status') AS activity,
    (SELECT json_agg(json_build_object('id',m.id,'body',m.body,'created_at',m.created_at,
       'by',CASE WHEN m.author_id=t.requester_id THEN 'You' ELSE 'Support' END) ORDER BY m.seq)
     FROM messages m WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id AND m.visibility='public') AS messages

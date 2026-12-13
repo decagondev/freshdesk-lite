@@ -1,0 +1,49 @@
+import { $, api, bind, date, h, status, messages, retryKey } from "./common.js";
+
+const link = (id) => "/?requests=" + id;
+export async function portal() {
+  const params = new URLSearchParams(location.search);
+  const screen = $("#history");
+  const id = params.get("requests");
+  const before = params.get("before");
+  if (!id) {
+    const data = await api(
+      "me/tickets" + (before ? "?before=" + encodeURIComponent(before) : ""),
+    );
+    screen.innerHTML = `<span class="eyebrow">Customer portal</span><h1>My requests</h1>
+  <section class="panel">${
+    data.tickets
+      .map(
+        (t) => `<a class="request" href="${link(t.id)}">
+    <span><strong>${h(t.subject)}</strong><span class="hint">#${t.number} · ${date(t.created_at)}</span></span>${status(t.status)}</a>`,
+      )
+      .join("") || '<p>No requests here yet. <a href="/">Ask for help</a></p>'
+  }
+    <div class="line">${before ? '<p><a href="/?requests">Newest requests</a></p>' : ""}
+    ${data.next ? `<p><a href="/?requests&before=${data.next}">Older requests →</a></p>` : ""}</div>
+  </section>`;
+    return;
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(id))
+    throw Object.assign(Error("Not found"), { status: 404 });
+  const t = await api("me/tickets/" + id);
+  const closed = t.status === "closed";
+  screen.innerHTML = `<a href="/?requests">← My requests</a><section class="panel history">
+  <div class="line"><span class="eyebrow">Request #${t.number}</span>${status(t.status)}</div>
+  <h1>${h(t.subject)}</h1>
+  ${t.follows_id ? `<p>Follow-up to <a href="${link(t.follows_id)}">your previous request</a></p>` : ""}
+  ${messages(t.messages, t.activity)}
+  <form id="reply">${closed ? "<p>This conversation is closed. Your message will open a linked request.</p>" : t.status === "open" ? "" : "<p>Sending a reply will reopen this request.</p>"}
+  <label>${closed ? "Follow-up message" : "Your reply"}<textarea name="body" rows="4" required maxlength="10000"></textarea></label>
+  <div><button>${closed ? "Open follow-up" : "Send reply"}</button></div></form></section>`;
+  const key = retryKey();
+  bind($("#reply"), async (values) => {
+    const result = await api(
+      "me/tickets/" + id + "/replies",
+      "POST",
+      values,
+      key(values),
+    );
+    location.assign(link(result.id));
+  });
+}

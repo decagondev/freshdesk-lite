@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Submit a verified support request (see #18 for current verification and status).
-- **Next** · #19 adds personal history, replies and closed follow-ups.
+- **Stage** · Read and continue your own requests (see #19 for current verification and status).
+- **Next** · #20 adds filtered staff queues and versioned claims.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#19](https://github.com/decagondev/freshdesk-lite/issues/19) · Read and continue your own requests
+
+- My requests lists the signed-in customer’s tickets in descending reference order. Public messages and status changes appear together. Replies reopen pending or resolved conversations. A closed request offers a linked follow-up. The creation response now exposes only the reference, ID and status.
+- **Verification** · Two isolated browser sessions check ownership, private note invisibility, safe plain text, status changes, reopen and immutable history. Service tests page through tied timestamps during another creation and check the public fields. See the linked PR for results.
+- Reload a conversation for fresh messages. Revert the portal and projection changes together if needed. The W1 cross-browser pilot is tracked by #23.
+- **Next** · #20 adds filtered staff queues and versioned claims.
 
 ## 2026-12-13 · [#18](https://github.com/decagondev/freshdesk-lite/issues/18) · Submit a verified support request
 

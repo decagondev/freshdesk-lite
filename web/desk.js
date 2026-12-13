@@ -1,82 +1,5 @@
-const $ = (s) => document.querySelector(s);
-const warning = $("#warning");
-function notice(message = "") {
-  warning.textContent = message;
-}
-function field(form, key) {
-  return form.elements.namedItem(key);
-}
-async function api(path, method = "GET", body, headers = {}) {
-  const res = await fetch("/v1/" + path, {
-    method,
-    headers: {
-      ...headers,
-      ...(body ? { "content-type": "application/json" } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = res.status === 204 ? {} : await res.json();
-  if (!res.ok) {
-    if (res.status === 401 && document.body.dataset.actor) location.assign("/");
-    throw Object.assign(new Error(data.error || "Request failed"), {
-      status: res.status,
-      data,
-    });
-  }
-  return data;
-}
-function bind(form, submit) {
-  if (!form) return;
-  let busy = false;
-  form.addEventListener("input", (e) =>
-    e.target.removeAttribute("aria-invalid"),
-  );
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    if (busy) return;
-    notice();
-    const inputs = Array.from(
-      form.querySelectorAll("input:not([type=hidden]),textarea"),
-    );
-    for (const el of inputs) {
-      if (el.required && !el.value.trim()) {
-        el.setAttribute("aria-invalid", "true");
-        el.focus();
-        notice(
-          "Please enter " + el.labels[0].textContent.trim().toLowerCase() + ".",
-        );
-        return;
-      }
-    }
-    const values = Object.fromEntries(new FormData(form));
-    const controls = [...form.elements].filter((el) => !el.disabled);
-    busy = true;
-    controls.forEach((el) => (el.disabled = true));
-    try {
-      await submit(values);
-    } catch (err) {
-      notice(
-        err.status
-          ? err.message
-          : "Connection interrupted. Retry with the same details.",
-      );
-    } finally {
-      busy = false;
-      controls.forEach((el) => (el.disabled = false));
-    }
-  };
-}
-function retryKey() {
-  let last, key;
-  return (payload) => {
-    const next = JSON.stringify(payload);
-    if (last !== next) {
-      last = next;
-      key = crypto.randomUUID();
-    }
-    return { "Idempotency-Key": key };
-  };
-}
+import { $, api, bind, field, notice, retryKey, showError } from "./common.js";
+import { portal } from "./portal.js";
 function loginScreen() {
   const form = $("#login");
   let target;
@@ -105,10 +28,11 @@ function newRequest() {
     $("#screen").innerHTML =
       `<section class="panel login"><span class="eyebrow">Request #${result.number}</span>
   <h1 tabindex="-1">Request received</h1><p>Your reference is #${result.number}. The team can now review your question.</p>
-  <p><a href="/">Open another request</a></p></section>`;
+  <p><a class="button" href="/?requests=${result.id}">View request</a></p><p><a href="/">Open another request</a></p></section>`;
     $("h1").focus();
   });
 }
+if ($("#history")) portal().catch(showError);
 if ($("#login")) loginScreen();
 if ($("#intake")) newRequest();
 if ($("#logout"))
