@@ -95,3 +95,46 @@ test("quality and risk views reflect tracked fixtures and the register", async (
   await expect(page.locator("main")).toContainText("Maya cannot see");
   await expect(page.locator(".list details")).toHaveCount(9);
 });
+test("seven offline views, persistent theme and keyboard picture viewer", async ({
+  page,
+  context,
+}) => {
+  await context.setOffline(true);
+  const faults = [];
+  page.on("pageerror", (e) => faults.push(e.message));
+  await page.goto(home);
+  const theme = page.locator("#theme");
+  await theme.click();
+  const mode = await theme.getAttribute("aria-pressed");
+  await page.reload();
+  await expect(theme).toHaveAttribute("aria-pressed", mode);
+  const links = page.getByRole("navigation").getByRole("link");
+  await expect(links).toHaveCount(7);
+  for (const width of [360, 1024, 1380]) {
+    await page.setViewportSize({ width, height: 830 });
+    for (let i = 0; i < 7; i++) {
+      await links.nth(i).click();
+      await expect(links.nth(i)).toHaveAttribute("aria-current", "page");
+      await expect(page.locator("h1")).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.getByRole("link", { name: "Gallery", exact: true }).click();
+  for (const img of await page.locator(".shots img").all())
+    await img.evaluate((el) => el.decode());
+  await page.locator(".skip").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await expect(page).toHaveURL(/gallery$/);
+  const first = page.getByRole("button", { name: /Enlarge Ask/ });
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#shotTitle")).toContainText("Pick up");
+  await page.keyboard.press("Escape");
+  await expect(first).toBeFocused();
+  expect(faults).toEqual([]);
+});

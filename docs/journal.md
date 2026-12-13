@@ -19,3 +19,10 @@ Product totals cover W0–W5 excluding workflow bookkeeping F06. B0 covers the o
 - [c3code](https://c3code.vortixwave.com/devlog.html) informed short, plain-language updates and explicit next steps.
 
 The visual design, illustration and subject are specific to Freshdesk Lite.
+## Local preview and gallery
+
+Run `npm.cmd run journal` and open [the loopback preview](http://127.0.0.1:4191). No content is published. The static files work equally well from disk. Use the hash links to bookmark a wave, a story, a dated entry or a defect.
+
+To refresh the four prototype screenshots install Chromium via Playwright and run `npm.cmd run gallery`. This starts a separate temporary server on a random loopback port, enters synthetic data in a new browser context and checks that the staff note does not appear in the public timeline. It never touches the active lab session or staged database. Review the images in site/screens before committing any updates.
+
+CI captures fresh images and tests the seven screens. Successful main builds attach a private development journal archive for seven days. Extract the entire archive and open index.html. The snapshot is derived from the checked-out history. Use the local issue export for subsequent status updates.

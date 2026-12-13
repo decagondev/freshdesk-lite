@@ -17,6 +17,7 @@ const pages = {
   plan: ["Plan", plan],
   devlog: ["Devlog", timeline],
   quality: ["Quality", quality],
+  gallery: ["Gallery", gallery],
   bugs: ["Bugs & fixes", bugs],
   guide: ["How it works", guide],
 };
@@ -73,6 +74,7 @@ function render(event) {
   document.title = name + " · Freshdesk Lite";
   $("#main").innerHTML = page(...args);
   if ($(".filters")) filterItems();
+  if (page === gallery) bindGallery();
   $("#stamp").textContent = "Snapshot · " + data.date + " · " + data.source;
   if (event) $("#main").focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -278,6 +280,80 @@ function bugs(pick) {
  ${source("BUGS_AND_MITIGATIONS.md", "Full register")}`
   );
 }
+const screenshots = [
+  [
+    "request",
+    "Customer portal",
+    "Ask about an invoice",
+    "Maya can check a suggested article and still send a request. The subject and question stay together.",
+    "P03",
+  ],
+  [
+    "queue",
+    "Agent inbox",
+    "Pick up a conversation",
+    "Alex sees the same request in Unassigned. Claiming it moves the conversation into Mine.",
+    "I04",
+  ],
+  [
+    "review",
+    "Agent workspace",
+    "Review before sending",
+    "The yellow note is private. The suggested answer cites the invoice article and still needs a person to send it.",
+    "A05",
+  ],
+  [
+    "answer",
+    "Customer timeline",
+    "Read the public answer",
+    "The customer sees two messages and the resolved state. The private staff note stays out of the customer timeline.",
+    "T04",
+  ],
+];
+function gallery() {
+  return (
+    heading(
+      "Prototype gallery",
+      "One conversation in four screens",
+      "Real screenshots from the local workflow lab with synthetic data. Follow Maya and Alex through the same invoice question. Select any screen to enlarge it.",
+    ) +
+    `<div class="shots">${screenshots
+      .map(
+        ([file, who, name, caption, id], i) => `<figure>
+ <button class="zoom" data-index="${i}" aria-label="Enlarge ${esc(name)}"><img src="screens/${file}.png" alt="${esc(name)}"><span aria-hidden="true">↗</span></button>
+ <figcaption><small>0${i + 1} · ${who}</small><h2>${name}</h2><p>${caption}</p><a href="#/plan/${id}">Prototype story ${id} →</a></figcaption></figure>`,
+      )
+      .join("")}</div>
+ <dialog id="viewer" aria-labelledby="shotTitle"><div class="row between"><h2 id="shotTitle"></h2><button id="close">Close</button></div><img alt=""><p></p><div class="row between"><button id="back">← Previous</button><span aria-live="polite"></span><button id="forward">Next →</button></div></dialog>`
+  );
+}
+function bindGallery() {
+  const dialog = $("#viewer");
+  let index = 0;
+  function show(i) {
+    index = (i + screenshots.length) % screenshots.length;
+    const [file, who, title, caption] = screenshots[index];
+    $("#shotTitle").textContent = title;
+    $("#viewer img").src = "screens/" + file + ".png";
+    $("#viewer img").alt = who + " · " + title;
+    $("#viewer p").textContent = caption;
+    $("#viewer span").textContent = index + 1 + " / " + screenshots.length;
+  }
+  document.querySelectorAll(".zoom").forEach(
+    (b) =>
+      (b.onclick = () => {
+        show(Number(b.dataset.index));
+        dialog.showModal();
+      }),
+  );
+  $("#close").onclick = () => dialog.close();
+  $("#back").onclick = () => show(index - 1);
+  $("#forward").onclick = () => show(index + 1);
+  dialog.onkeydown = (e) => {
+    if (e.key === "ArrowLeft") show(index - 1);
+    if (e.key === "ArrowRight") show(index + 1);
+  };
+}
 function guide() {
   return (
     heading(
@@ -331,6 +407,11 @@ if (data) {
     try {
       localStorage.setItem("desk-theme", dark ? "dark" : "light");
     } catch {}
+  };
+  $(".skip").onclick = (event) => {
+    event.preventDefault();
+    $("#main").focus();
+    $("#main").scrollIntoView();
   };
   window.addEventListener("hashchange", render);
   render();
