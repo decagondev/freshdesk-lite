@@ -1,3 +1,4 @@
+import { projectCards } from "./project.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -44,18 +45,7 @@ if (pr) {
   assert.ok(issue.milestone?.title.startsWith(story.wave + " "));
 } else {
   assert.equal(gh("api", "user").login, "decagondev");
-  const board = gh(
-    "project",
-    "item-list",
-    "15",
-    "--owner",
-    "decagondev",
-    "--limit",
-    "1000",
-    "--format",
-    "json",
-  );
-  const card = board.items.find((i) => i.content.url === issue.html_url);
+  const card = projectCards().find((i) => i.url === issue.html_url);
   assert.ok(
     card?.status,
     "Add the issue to the delivery board and set its status",

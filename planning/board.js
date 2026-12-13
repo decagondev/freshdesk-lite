@@ -1,3 +1,4 @@
+import { projectCards } from "./project.js";
 // Read-only audit using the Windows GH session with access to the user project.
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
@@ -21,24 +22,8 @@ const issues = gh(
 )
   .flat()
   .filter((i) => !i.pull_request);
-const project = gh(
-  "project",
-  "item-list",
-  "15",
-  "--owner",
-  "decagondev",
-  "--limit",
-  "1000",
-  "--format",
-  "json",
-);
-assert.equal(
-  project.items.length,
-  project.totalCount,
-  "Incomplete board response",
-);
 const byNumber = new Map(issues.map((i) => [i.number, i]));
-const cards = new Map(project.items.map((i) => [i.content.url, i]));
+const cards = new Map(projectCards().map((i) => [i.url, i]));
 const failures = [];
 const counts = {};
 const expected = new Set();
