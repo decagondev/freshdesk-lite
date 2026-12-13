@@ -21,3 +21,6 @@ A requester posts `{"subject":"Invoice needed","body":"For November."}` to /v1/m
 ## Manage ownership and status
 
 Agents and admins can PATCH /v1/agent/tickets/{id} with an Idempotency-Key, a quoted numeric If-Match such as `"1"`, and one or more of assignee_id, priority or status. Assign to the acting staff ID to claim, to another active colleague to transfer or to null to release. Omit unchanged status. A stale edit returns 412 and the current version. Reload and seek confirmation before retrying with a new key.
+## Read and continue a conversation
+
+GET /v1/me/tickets/{id} returns only the requester's own public history. GET /v1/agent/tickets/{id} also includes staff notes and editing metadata. Append /replies to either path to post a body with a fresh Idempotency-Key. Staff also send If-Match. Internal notes use a separate /notes endpoint on the agent path and accept no recipient fields. Requester replies to closed tickets return a linked new ID.

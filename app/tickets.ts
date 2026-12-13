@@ -5,6 +5,8 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { timelines } from "./timeline.ts";
+import { Problem } from "./http.ts";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -32,6 +34,7 @@ const creation = z
 export async function createTicket(
   { c, user, trace }: Command,
   input: z.infer<typeof creation>,
+  follows: string | null = null,
 ) {
   const w = user.workspace_id;
   const {
@@ -39,9 +42,9 @@ export async function createTicket(
   } = await c.query(
     `WITH counter AS (
     UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 RETURNING last_ticket)
-   INSERT INTO tickets(workspace_id,number,requester_id,subject)
-    SELECT $1,last_ticket,$2,$3 FROM counter RETURNING id,number,version,status`,
-    [w, user.id, input.subject],
+   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id)
+    SELECT $1,last_ticket,$2,$3,$4 FROM counter RETURNING id,number,version,status`,
+    [w, user.id, input.subject, follows],
   );
   await c.query(
     `INSERT INTO messages(workspace_id,ticket_id,author_id,seq,visibility,body)
@@ -51,7 +54,87 @@ export async function createTicket(
   await audit(c, trace, w, user.id, "ticket.created", ticket.id);
   return ticket;
 }
+export async function postMessage(
+  ctx: Command,
+  id: string,
+  text: string,
+  note: boolean,
+  version?: number,
+) {
+  const { c, user, trace } = ctx;
+  const { workspace_id: w } = user;
+  const ticket = await locked(ctx, id, version);
+  const customer = user.role === "requester";
+  if (note && customer) throw new Problem(403, "Staff only");
+  if (ticket.status === "closed") {
+    if (!customer) throw new Problem(409, "Closed history is read-only");
+    const linked = await createTicket(
+      ctx,
+      { subject: ticket.subject, body: text },
+      id,
+    );
+    return { id: linked.id, number: linked.number, status: linked.status };
+  }
+  const changed =
+    customer && ticket.status !== "open"
+      ? await setProperties(ctx, ticket, { status: "open" })
+      : (
+          await c.query(
+            `UPDATE tickets SET updated_at=clock_timestamp(),version=version+1
+   WHERE workspace_id=$1 AND id=$2 RETURNING version,status`,
+            [w, id],
+          )
+        ).rows[0];
+  const {
+    rows: [msg],
+  } = await c.query(
+    `INSERT INTO messages(workspace_id,ticket_id,seq,author_id,visibility,body)
+   VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+    [w, id, changed.version, user.id, note ? "private" : "public", text],
+  );
+  await audit(
+    c,
+    trace,
+    w,
+    user.id,
+    note ? "message.note" : "message.reply",
+    msg.id,
+  );
+  return {
+    id,
+    number: ticket.number,
+    status: changed.status,
+    message_id: msg.id,
+    ...(customer ? {} : { version: changed.version }),
+  };
+}
+
 export function ticketRoutes(app: FastifyInstance, db: Pool) {
+  timelines(app, db);
+  for (const path of [
+    "me/tickets/:id/replies",
+    "agent/tickets/:id/replies",
+    "agent/tickets/:id/notes",
+  ]) {
+    app.post("/v1/" + path, async (req, res) => {
+      const id = ticketId(req.params);
+      const input = z.object({ body }).strict().parse(req.body);
+      const customer = path.startsWith("me/");
+      const version = customer
+        ? undefined
+        : matchVersion(req.headers["if-match"]);
+      const result = await command(
+        db,
+        req,
+        customer ? ["requester"] : ["admin", "agent"],
+        path + ":" + id,
+        { ...input, version },
+        (ctx) =>
+          postMessage(ctx, id, input.body, path.endsWith("notes"), version),
+      );
+      return res.code(201).send(result);
+    });
+  }
   app.patch("/v1/agent/tickets/:id", async (req) => {
     const id = ticketId(req.params);
     const version = matchVersion(req.headers["if-match"]);
