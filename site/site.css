@@ -773,3 +773,53 @@ figcaption p,
     padding: 6px 9px;
   }
 }
+#live {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+#live:before {
+  display: inline-block;
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#live.stale {
+  color: var(--sub);
+}
+.story[data-state="In Progress"] .tag {
+  background: var(--gold);
+  color: #152e3c;
+}
+@media (max-width: 560px) {
+  .utilities {
+    gap: 9px;
+  }
+  .utilities #live {
+    font-size: 11px;
+  }
+  .mast {
+    column-gap: 5px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 16px;
+  }
+  .brand img {
+    width: 27px;
+  }
+}
+@media (max-width: 414px) {
+  #live {
+    position: absolute;
+    top: 116px;
+    right: 5%;
+    background: var(--bg);
+    padding: 0 5px;
+    border-radius: 6px;
+  }
+}

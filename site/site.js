@@ -1,5 +1,5 @@
 "use strict";
-const data = window.JOURNAL;
+let data = window.JOURNAL;
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
   String(s ?? "").replace(
@@ -27,13 +27,16 @@ const delivery = () =>
   data.stories.filter((s) => s.wave.startsWith("W") && s.id !== "F06");
 function home() {
   const scope = delivery();
-  const upcoming = scope.find(
-    (s) =>
-      s.status === "Open" &&
-      s.deps.every((id) =>
-        scope.some((x) => x.id === id && x.status === "Done"),
-      ),
-  );
+  const active = data.stories.find((s) => s.status === "In Progress");
+  const upcoming =
+    active ??
+    scope.find(
+      (s) =>
+        s.status === "Open" &&
+        s.deps.every((id) =>
+          scope.some((x) => x.id === id && x.status === "Done"),
+        ),
+    );
   const latest = [...scope].reverse().find((s) => s.status === "Done");
   const baseline = work("B0");
   const planLink = pages.plan ? "#/plan" : board;
@@ -55,7 +58,7 @@ function home() {
  <p class="fine">Counts exclude website and process work. The <a href="${repo}/milestone/7">prototype and research</a> have their own record of ${complete(baseline)} completed items.</p></section>
  <div class="pair">
  <section><small>Delivered in staging</small>${latest ? `<h2>${esc(latest.feature)}</h2><p>${esc(latest.accept1)}.</p><a href="${issue(latest.number)}">View #${latest.number} and evidence ↗</a>` : "<p>No staging stories completed yet.</p>"}</section>
- <section><small>Next in the plan</small>${upcoming ? `<h2>${esc(upcoming.feature)}</h2><p>${esc(upcoming.accept1)}.</p><a href="${issue(upcoming.number)}">See issue #${upcoming.number} ↗</a>` : "<p>Review remaining gates on the board.</p>"}</section>
+ <section><small>${active ? "In progress" : "Next in the plan"}</small>${upcoming ? `<h2>${esc(upcoming.feature)}</h2><p>${esc(upcoming.accept1)}.</p><a href="${issue(upcoming.number)}">See issue #${upcoming.number} ↗</a>` : "<p>Review remaining gates on the board.</p>"}</section>
  </div><p class="fine">Local staging uses simulated providers. Live delivery and external pilot sign-off remain unverified.</p>`;
 }
 function theme(dark) {
@@ -76,7 +79,8 @@ function render(event) {
   if ($(".filters")) filterItems();
   if (page === gallery) bindGallery();
   $("#stamp").textContent = "Snapshot · " + data.date + " · " + data.source;
-  if (event) $("#main").focus({ preventScroll: true });
+  if (event && event !== "refresh") $("#main").focus({ preventScroll: true });
+  if (event === "refresh") return;
   window.scrollTo(0, 0);
   $(".linked")?.scrollIntoView({ block: "center" });
 }
@@ -122,7 +126,11 @@ function plan(pick) {
   const form = filters("Ticket, topic or keyword", [
     ["Wave", "wave", waves],
     ["Epic", "epic", epics],
-    ["Status", "state", ["Done", "Open", "Deferred"].map((a) => [a, a])],
+    [
+      "Status",
+      "state",
+      ["Done", "In Progress", "Open", "Deferred"].map((a) => [a, a]),
+    ],
   ]);
   return (
     heading(
@@ -143,7 +151,7 @@ function plan(pick) {
  ${items
    .map((s) => {
      const epic = data.epics.find((e) => e.epic === s.id[0]);
-     return `<details data-epic="${epic.epic}" data-wave="${w.wave}" data-state="${s.status}" class="item story ${pick === s.id ? "linked" : ""}" ${pick === s.id ? "open" : ""}>
+     return `<details data-key="${s.id}" data-epic="${epic.epic}" data-wave="${w.wave}" data-state="${s.status}" class="item story ${pick === s.id ? "linked" : ""}" ${pick === s.id ? "open" : ""}>
  <summary><span class="ref">${s.id}</span><strong>${esc(s.feature)}</strong><span class="tag ${s.status}">${s.status}</span></summary>
  <div class="inside"><small>${esc(epic.name)} · ${s.priority} · Size ${s.size}</small>
  <p>As ${/^[aeiou]/.test(s.story) ? "an" : "a"} ${esc(s.story)}.</p>
@@ -184,7 +192,7 @@ function timeline(pick) {
         const id =
           entry.issue || entry.title.toLowerCase().replaceAll(" ", "-");
         const selected = String(id) === pick;
-        return `<article class="item entry ${selected ? "linked" : ""}" data-month="${entry.date.slice(0, 7)}">
+        return `<article data-key="${esc(id)}" class="item entry ${selected ? "linked" : ""}" data-month="${entry.date.slice(0, 7)}">
  <div><small>${entry.date}</small>${s ? `<div><a href="#/plan/${s.id}">${s.wave} · ${s.id}</a></div>` : ""}</div>
  <div><h2><a href="#/devlog/${esc(id)}">${esc(entry.title)}</a></h2>
  <p>${prose(entry.bullets[0] || "")}</p>
@@ -268,7 +276,7 @@ function bugs(pick) {
      ({
        row: [id, build, severity, title, owner, state, fix, proof],
        section,
-     }) => `<details class="item ${id === pick ? "linked" : ""}" data-kind="Defect" data-state="${esc(state)}" ${id === pick ? "open" : ""}>
+     }) => `<details data-key="${esc(id)}" class="item ${id === pick ? "linked" : ""}" data-kind="Defect" data-state="${esc(state)}" ${id === pick ? "open" : ""}>
  <summary>${esc(id)} · ${esc(title)} <span class="tag">${esc(state)}</span></summary>
  <small>${esc(severity)} · ${esc(build)}</small><p>${prose(section || fix)}</p>
  <p><b>Mitigation</b> · ${prose(fix)}</p><p><b>Verification</b> · ${prose(proof)}</p>
@@ -415,4 +423,120 @@ if (data) {
   };
   window.addEventListener("hashchange", render);
   render();
+}
+// The local preview opts in. A downloaded snapshot never calls a server.
+function applyUpdate(value) {
+  if (!data) {
+    data = value;
+    window.location.reload();
+    return;
+  }
+  if (JSON.stringify(value) === JSON.stringify(data)) return;
+  const controls = () =>
+    Array.from(document.querySelectorAll(".filters input,.filters select"));
+  const previous = controls().map((el) => el.value);
+  const focused = document.activeElement;
+  const key = (el) =>
+    el.closest("[data-key]")?.dataset.key ??
+    el.querySelector("summary")?.textContent;
+  const state = new Map(
+    Array.from(document.querySelectorAll("main details"), (el) => [
+      key(el),
+      el.open,
+    ]),
+  );
+  const position = scrollY;
+  const focusKey = focused.closest("details")
+    ? key(focused.closest("details"))
+    : null;
+  const sel = controls().indexOf(focused);
+  const caret = focused.selectionStart;
+  const href = focused.getAttribute("href");
+  const anchor = Array.from(document.querySelectorAll("[data-key]")).find(
+    (el) =>
+      !el.hidden &&
+      el.getBoundingClientRect().bottom > 0 &&
+      el.getBoundingClientRect().height,
+  );
+  const delta = anchor?.getBoundingClientRect().top;
+  data = value;
+  window.JOURNAL = value;
+  render("refresh");
+  controls().forEach((el, i) => {
+    el.value = previous[i] ?? "";
+  });
+  $(".filters")?.dispatchEvent(new Event("input"));
+  for (const el of document.querySelectorAll("main details"))
+    if (state.has(key(el))) el.open = state.get(key(el));
+  const next =
+    sel >= 0
+      ? controls()[sel]
+      : href
+        ? Array.from(document.links).find(
+            (el) => el.getAttribute("href") === href,
+          )
+        : focusKey
+          ? Array.from(document.querySelectorAll("main details"))
+              .find((el) => key(el) === focusKey)
+              ?.querySelector("summary")
+          : null;
+  next?.focus({ preventScroll: true });
+  if (next && caret != null && next.type === "search")
+    next.setSelectionRange(caret, caret);
+  const restored =
+    anchor &&
+    Array.from(document.querySelectorAll("[data-key]")).find(
+      (el) => !el.hidden && el.dataset.key === anchor.dataset.key,
+    );
+  if (restored && restored.getBoundingClientRect().height)
+    window.scrollBy(0, restored.getBoundingClientRect().top - delta);
+  else window.scrollTo(0, position);
+}
+
+if (document.body.hasAttribute("data-live")) {
+  const badge = document.createElement("span");
+  badge.id = "live";
+  badge.textContent = "Syncing";
+  $(".utilities").prepend(badge);
+  let tag = "",
+    busy = false;
+  async function sync() {
+    if (busy || document.hidden || $("dialog[open]")) return;
+    busy = true;
+    try {
+      const response = await fetch("live.json", {
+        cache: "no-store",
+        headers: tag ? { "If-None-Match": tag } : {},
+        signal: AbortSignal.timeout(25000),
+      });
+      if (response.status !== 304) {
+        if (!response.ok) throw Error("Update unavailable");
+        const value = await response.json();
+        if ($("dialog[open]")) return;
+        applyUpdate(value);
+        tag = response.headers.get("etag");
+      }
+      const checked = new Date(Number(response.headers.get("x-checked")));
+      badge.textContent = "Live";
+      badge.title = "Last checked " + checked.toLocaleTimeString();
+      badge.className = "";
+      $("#stamp").textContent =
+        "Live · " + data.source + " · Checked " + checked.toLocaleTimeString();
+    } catch {
+      badge.className = "stale";
+      badge.textContent = "Retrying";
+      badge.title = "Showing the last available snapshot";
+      $("#stamp").textContent =
+        "Refresh unavailable · " +
+        (data
+          ? "Showing the last snapshot from " + data.date
+          : "Waiting for the first snapshot");
+    } finally {
+      busy = false;
+    }
+  }
+  sync();
+  setInterval(sync, 10000);
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("hashchange", sync);
 }

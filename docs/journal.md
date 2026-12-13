@@ -2,6 +2,14 @@
 
 The standalone site is a private, readable export of the Freshdesk Lite repository. Keep its contents on a trusted local machine. It does not require a server, CDN, sign-in, live API connection or browser-side GitHub credentials.
 
+## Continuous local updates
+
+Use [the live local journal](http://127.0.0.1:4191/) while the build is underway. Start it with `npm.cmd run journal` if it is stopped. The Live badge distinguishes this preview from the portable copy.
+
+While the tab is visible it checks every ten seconds. Tracked plan, handover, register and fixture changes trigger a fresh export. GitHub issue and project status changes are checked at least once per minute during normal operation. The Windows GH session stays on the server. The tab retains its route, search, expanded items and scroll position. A failed export shows Retrying and keeps the previous working content. A hidden tab checks again when it becomes visible. The gallery waits until the enlarged view closes.
+
+The portable copy stays independent of the preview server. A successful local ticket closeout runs the issue export again. Main builds also produce a new downloadable snapshot. An already-open file or a downloaded archive is static.
+
 ## Refresh and read
 
 1. From a checkout with Node 24 and Windows GH signed into decagondev run `npm.cmd run site`. The exporter uses GitHub issue states and the tracked story records. It emits only selected project data into site/content.js. No contact, ticket or mail database is read.

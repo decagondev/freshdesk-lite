@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Rehearse a tagged staging deployment, restore and rollback (see #14 for current verification and status).
-- **Next** · #15 · Create a ticket and its first message atomically for a verified requester.
+- **Stage** · Keep the open journal in sync with delivery (see #74 for current verification and status).
+- **Next** · #15 · Return to atomic ticket creation after confirming journal refresh.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#74](https://github.com/decagondev/freshdesk-lite/issues/74) · Keep the open journal in sync with delivery
+
+- The local preview now follows tracked records and GitHub status changes while the tab is open. It keeps filters, focus and expanded cards, and holds the last good snapshot during outages. Ticket closeout also rebuilds the portable snapshot.
+- **Verification** · Simulate two ticket transitions, a failed export and recovery in Chromium. Check retained state, conditional requests and a mobile layout. Compare the live endpoint to the current board. See the linked PR for results.
+- The preview uses loopback only. Offline archives make no network requests. Fall back to the static export if the live endpoint is unavailable.
+- **Next** · #15 · Return to atomic ticket creation after confirming journal refresh.
 
 ## 2026-12-13 · [#14](https://github.com/decagondev/freshdesk-lite/issues/14) · Rehearse a tagged staging deployment, restore and rollback
 
