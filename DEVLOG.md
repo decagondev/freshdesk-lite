@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Discovery and local reference workflow complete. No production story closed.
-- **Next** · [F01 — bootstrap service and Postgres](https://github.com/decagondev/freshdesk-lite/issues/11), then [F02 — verified roles](https://github.com/decagondev/freshdesk-lite/issues/12).
-- **First exit** · Prove two-workspace isolation and restore in W0 before the W1 portal pilot.
+- **Stage** · Bootstrap PostgreSQL staging and service readiness (see #11 for current verification and status).
+- **Next** · #12 · Verify sign-in, workspace membership and revocation.
+- **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#11](https://github.com/decagondev/freshdesk-lite/issues/11) · Bootstrap PostgreSQL staging and service readiness
+
+- Added a TypeScript service and a repeatable Compose bootstrap for two synthetic workspaces. Each migration and seed batch runs in a transaction. Tests use randomly named isolated schemas.
+- **Verification** · Run stage twice, then check empty and drifted schema 503s, current schema 200 and build ID, repeat migrations twice and compare seeded identities. Run board and the full check suite. See the linked PR for results.
+- Revert the service build if needed. Stop the dedicated container with stage:stop and preserve its volume. No live data is involved.
+- **Next** · #12 · Verify sign-in, workspace membership and revocation.
 
 ## 2026-12-13 · F06 · Reconcile board history
 
@@ -39,4 +46,4 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - **Decision** · Evidence, trade-off and any superseded assumption
 - **Verification** · Build, environment, commands, counts and evidence link
 - **Defects** · IDs, mitigation and residual risk
-- **Next** · Next ready issue, owner, blockers and decision date
+- **Next** · #12 · Verify sign-in, workspace membership and revocation.

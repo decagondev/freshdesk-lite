@@ -2,18 +2,19 @@
 
 ## Running today
 
-Use Node 24 and the pinned Playwright package. On Windows use npm.cmd and npx.cmd if PowerShell script execution is restricted. Run commands at repository root.
+Use Docker Compose, Node 24 and the pinned Playwright package. On Windows use npm.cmd and npx.cmd if PowerShell script execution is restricted. Run commands at repository root.
 
 | Command | Evidence |
 | --- | --- |
 | `npm ci` then `npx playwright install chromium` | Clean install and matching browser |
+| `npm run stage` then `npm run service` | Bootstrap loopback Postgres and run service checks in disposable per-test schemas |
 | `npm run smoke` | Real loopback HTTP server, shell, create, note, reply and visibility |
 | `npm run regression` | State, roles, invalid writes, stale versions, draft privacy, withdrawal and backlog checks |
 | `npm run eval` | Exact routing and structured suggestion checks on synthetic examples |
 | `npm run e2e` | Chromium starts an isolated server on port 4187. Separate browser sessions exercise portal and agent workflows. |
-| `npm run check` | All Node tests, golden sets and browser journeys in sequence, fail on any error |
+| `npm run check` | Type check, Node tests, golden sets, service checks and browser journeys in sequence, fail on any error |
 
-[CI](../.github/workflows/quality.yml) runs on push, PR and manual dispatch. Investigate browser failures with `npx playwright show-trace path/to/trace.zip`. Only synthetic inputs belong in traces or fixtures. Retain failed CI traces for seven days. Do not mask failures with automatic test retries.
+[CI](../.github/workflows/quality.yml) runs on main push, PR and manual dispatch. Investigate browser failures with `npx playwright show-trace path/to/trace.zip`. Only synthetic inputs belong in traces or fixtures. Retain failed CI traces for seven days. Do not mask failures with automatic test retries.
 
 The lab checks its implemented slice. It has no database, real identity provider, SMTP transport, live LLM or production integrations. A passing suite is insufficient to open a pilot.
 

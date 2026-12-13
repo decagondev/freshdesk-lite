@@ -12,11 +12,24 @@
     "regression": "node --test tests/regression.test.js",
     "eval": "node evals/run.js",
     "e2e": "playwright test",
-    "check": "npm test && npm run eval && npm run e2e",
+    "check": "npm run types && npm test && npm run eval && npm run service && npm run e2e",
     "ticket": "node planning/verify-ticket.js",
-    "board": "node planning/board.js"
+    "board": "node planning/board.js",
+    "stage": "node ops/stage.ts",
+    "stage:stop": "node ops/stage.ts --stop",
+    "serve": "node --env-file=.local/staging.env app/main.ts",
+    "service": "node --env-file=.local/staging.env --test tests/service/*.test.ts",
+    "types": "tsc"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "fastify": "5.12.9",
+    "pg": "8.23.1"
   }
 }

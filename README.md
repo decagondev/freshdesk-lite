@@ -20,6 +20,21 @@ Ship a verified customer portal and an agent inbox with assignment, public repli
 | Latest changes and next step | [Living devlog](DEVLOG.md) |
 | Defects, known limitations and prevention | [Bugs and mitigations](BUGS_AND_MITIGATIONS.md) |
 
+## Run the staged application
+
+Use Node 24 and Docker Compose with Linux containers. From the checkout run
+
+```powershell
+npm.cmd ci
+npm.cmd run stage
+npm.cmd run serve
+```
+
+[Readiness](http://127.0.0.1:4190/ready) returns a build identifier and HTTP 200 only with the expected migrations. Set DESK_BUILD to the release identifier when deploying. The TypeScript service and its database are separate from the disposable lab.
+
+The stage command starts PostgreSQL 17 on loopback port 55437, applies pending SQL in filename order and seeds synthetic North and South workspaces. Each has an administrator, an agent and a requester. Credentials generated on first run live in the ignored .local/staging.env file. Keep this file with the local volume and out of Git. Re-running the command preserves rows. Run npm.cmd run stage:stop to stop the local database without deleting it. Never point staging or fixture commands at a production service.
+
+
 ## Try the local lab
 
 Use Node.js 24. From PowerShell in the repository root run
@@ -36,6 +51,7 @@ The lab binds to loopback. Use synthetic data only. Roles are selectable, ticket
 ## Verify
 
 ```powershell
+npm.cmd run stage
 npx.cmd playwright install chromium
 npm.cmd run check
 ```
