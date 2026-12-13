@@ -8,6 +8,8 @@ Use thin vertical slices. One story should produce an observable behaviour, a fa
 
 The [closed B0 milestone](https://github.com/decagondev/freshdesk-lite/milestone/7) records ten previously delivered items under their existing epics. Its evidence covers research, planning, the workflow lab, quality checks and the runtime fix. B0 is a historical baseline outside the six release waves. The [prior-work label](https://github.com/decagondev/freshdesk-lite/issues?q=is%3Aissue%20label%3Aprior-work) identifies open stories with reusable evidence. Each explains the remaining scope.
 
+The [devlog website epic](https://github.com/decagondev/freshdesk-lite/issues/64) tracks D01–04 independently from the six product waves. It presents these same delivery records in a standalone site.
+
 ## Slices and sequencing
 
 | Wave | Slice | Stories | Demonstration and stopping point |

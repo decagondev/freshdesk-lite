@@ -9,3 +9,4 @@ A|Assisted replies|Agents can review grounded suggestions or abstentions without
 R|Simple routing|A lead can test and enable a small set of deterministic creation rules.
 X|Connectors|Operators can notify Slack and escalate to GitHub with explicit scope and delivery history.
 C|Widget, messaging and voice|Pilot additional channels against the same timeline while preserving identity and channel boundaries.
+D|Devlog website|Readers can see what works, what changed, what was verified and what comes next in a separate static site.

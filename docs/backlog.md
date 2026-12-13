@@ -14,6 +14,7 @@ Generated from [planning data](../planning). GitHub tracks live status. IDs link
 - [R](https://github.com/decagondev/freshdesk-lite/issues/8) **Simple routing** — A lead can test and enable a small set of deterministic creation rules.
 - [X](https://github.com/decagondev/freshdesk-lite/issues/9) **Connectors** — Operators can notify Slack and escalate to GitHub with explicit scope and delivery history.
 - [C](https://github.com/decagondev/freshdesk-lite/issues/10) **Widget, messaging and voice** — Pilot additional channels against the same timeline while preserving identity and channel boundaries.
+- [D](https://github.com/decagondev/freshdesk-lite/issues/64) **Devlog website** — Readers can see what works, what changed, what was verified and what comes next in a separate static site.
 
 ## B0 · Discovery and working prototype
 
@@ -587,3 +588,52 @@ As an operator, I need missed calls routed for review if call volume justifies i
 - Ignore audio and transcript fields and disabling ingestion preserves existing work.
 
 **Verify** · Replay out-of-order ringing, missed and completed events and verify one final outcome.
+
+
+## D0 · Devlog website
+
+Open the static site offline, follow all seven views and original evidence, and regenerate from project records with no client credentials.
+
+### [D01](https://github.com/decagondev/freshdesk-lite/issues/65) · Build the standalone devlog home and data export
+
+P1 · M · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires no earlier story
+
+As a reader, I want a concise overview of the product, its current state and its next deliverable.
+
+- Provide responsive HTML, CSS and JavaScript that work from disk with private repository and board links.
+- Generate a dated snapshot from project records with separate delivery and prototype counts and no runtime GitHub access.
+
+**Verify** · Rebuild from a clean checkout, compare totals to source data and open the home page offline at narrow and wide widths.
+
+### [D02](https://github.com/decagondev/freshdesk-lite/issues/66) · Explore the plan and searchable development timeline
+
+P1 · M · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires [D01](https://github.com/decagondev/freshdesk-lite/issues/65)
+
+As a reader, I want to go from a wave to an individual change and see the remaining work.
+
+- Show wave outcomes, epic and status filters, acceptance checks, dependencies and ticket links.
+- Render the living log newest first with search, next steps and links to related work.
+
+**Verify** · Compare generated stories to the backlog, exercise filters, empty results, deep links and browser navigation.
+
+### [D03](https://github.com/decagondev/freshdesk-lite/issues/67) · Explain quality, bugs, mitigations and how the service works
+
+P1 · M · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires [D01](https://github.com/decagondev/freshdesk-lite/issues/65)
+
+As a maintainer, I need evidence and limitations in plain language to judge readiness.
+
+- Show test layers and golden case counts, pilot gates, defects and risks with mitigations.
+- Explain the ticket lifecycle, module boundaries and development process with links to source documents.
+
+**Verify** · Check counts against fixtures and register, exercise filters and verify local versus live claims.
+
+### [D04](https://github.com/decagondev/freshdesk-lite/issues/68) · Publish a local gallery and verify the complete static bundle
+
+P1 · M · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires [D02](https://github.com/decagondev/freshdesk-lite/issues/66), [D03](https://github.com/decagondev/freshdesk-lite/issues/67)
+
+As a reader, I want real annotated product screenshots so I can understand the workflow before running it.
+
+- Capture representative screens from a clean synthetic workflow, label their implementation stage and show accessible enlarged views.
+- Document refresh and local preview, include the site in CI and validate all seven views with no external runtime dependency.
+
+**Verify** · Regenerate screenshots and test navigation, keyboard focus, theme persistence, offline use and mobile layout.
