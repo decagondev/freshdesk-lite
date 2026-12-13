@@ -7,6 +7,12 @@ import { priority, status } from "./lifecycle.ts";
 const filters = z
   .object({
     queue: z.enum(["mine", "unassigned", "all"]).default("all"),
+    q: z
+      .string()
+      .trim()
+      .max(160)
+      .regex(/^[^\x00\r\n]*$/)
+      .default(""),
     priority: priority.optional(),
     status: status.optional(),
     before: z
@@ -21,7 +27,9 @@ const filters = z
 export function inbox(app: FastifyInstance, db: Pool) {
   app.get("/v1/agent/tickets", async (req) => {
     const user = await actor(db, req, ["agent", "admin"]);
-    const { queue, priority, status, before } = filters.parse(req.query);
+    const { queue, priority, status, before, q } = filters.parse(req.query);
+    const lookup = /^#?([0-9]+)$/.exec(q);
+    const exact = lookup ? lookup[1].replace(/^0+(?=\d)/, "") : null;
     // Same snapshot for the badges and page. Keep the database timestamp precision in the cursor.
     const {
       rows: [result],
@@ -29,6 +37,7 @@ export function inbox(app: FastifyInstance, db: Pool) {
       `WITH filtered AS NOT MATERIALIZED (
     SELECT * FROM tickets WHERE workspace_id=$1
       AND ($3::text IS NULL OR status=$3) AND ($4::text IS NULL OR priority=$4)
+      AND (CASE WHEN $8::text IS NOT NULL THEN number::text=$8 ELSE strpos(lower(subject),lower($9::text))>0 END)
    ), page AS (
     SELECT t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,
       to_char(t.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
@@ -51,6 +60,8 @@ export function inbox(app: FastifyInstance, db: Pool) {
         queue,
         before?.[0] ?? null,
         before?.[1] ?? null,
+        exact,
+        q,
       ],
     );
     const items = result.items ?? [];

@@ -35,6 +35,7 @@ export async function inbox() {
    .join("")}</aside>
  <section class="panel queue"><form class="row filters" method="get">
  <input type="hidden" name="queue" value="${queue}">
+ <label class="search">Find a ticket<input type="search" name="q" maxlength="160" placeholder="#123 or subject" value="${h(params.get("q") || "")}"></label>
  <label>Status<select name="status"><option value="">Any status</option>${options(states, params.get("status"))}</select></label>
  <label>Priority<select name="priority"><option value="">Any priority</option>${options(priorities, params.get("priority"))}</select></label>
  <button>Apply</button><a href="/">Reset</a></form>
@@ -48,7 +49,7 @@ export async function inbox() {
  <div>${t.assignee ? h(t.assignee) : t.status === "closed" ? "Unassigned" : `<button class="secondary" data-claim="${t.id}" aria-label="Claim #${t.number}">Claim</button>`}</div></article>`,
      )
      .join("") ||
-   '<p class="empty">No tickets here. <a href="/">Reset filters</a></p>'
+   '<p class="empty">No tickets match these filters. <a href="/">Reset filters</a></p>'
  }
  <div class="line">${params.has("before") ? `<a href="${page(queue)}">Newest</a>` : ""}
  ${result.next ? `<a href="${page(queue, result.next)}">Older tickets →</a>` : ""}</div>
