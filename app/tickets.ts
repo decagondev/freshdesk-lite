@@ -35,6 +35,7 @@ export async function createTicket(
   { c, user, trace }: Command,
   input: z.infer<typeof creation>,
   follows: string | null = null,
+  source = "portal",
 ) {
   const w = user.workspace_id;
   const {
@@ -42,9 +43,9 @@ export async function createTicket(
   } = await c.query(
     `WITH counter AS (
     UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 RETURNING last_ticket)
-   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id)
-    SELECT $1,last_ticket,$2,$3,$4 FROM counter RETURNING id,number,version,status`,
-    [w, user.id, input.subject, follows],
+   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source)
+    SELECT $1,last_ticket,$2,$3,$4,$5 FROM counter RETURNING id,number,version,status`,
+    [w, user.id, input.subject, follows, source],
   );
   await c.query(
     `INSERT INTO messages(workspace_id,ticket_id,author_id,seq,visibility,body)
@@ -72,6 +73,7 @@ export async function postMessage(
       ctx,
       { subject: ticket.subject, body: text },
       id,
+      ticket.source,
     );
     return { id: linked.id, number: linked.number, status: linked.status };
   }

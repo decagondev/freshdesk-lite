@@ -1,3 +1,4 @@
+import { threadNext } from "../app/mail/threading.ts";
 import { randomBytes, randomUUID } from "node:crypto";
 import { database } from "../app/database.ts";
 import { service } from "../app/server.ts";
@@ -56,6 +57,11 @@ try {
     const result = await fetchNext(db, reader);
     if (!result) break;
     console.log(result);
+  }
+  for (let i = 0; i < 25; i++) {
+    const decision = await threadNext(db);
+    if (!decision) break;
+    console.log(decision);
   }
 } finally {
   await app.close();

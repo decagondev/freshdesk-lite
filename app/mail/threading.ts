@@ -1,0 +1,159 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { Pool, PoolClient } from "pg";
+import { tx } from "../database.ts";
+import { audit } from "../audit.ts";
+import { createTicket, postMessage } from "../tickets.ts";
+import type { Actor } from "../identity.ts";
+
+type Content = {
+  address: string | null;
+  subject: string;
+  text: string;
+  headers: { name: string; value: string }[];
+};
+export type Inbound = {
+  id: string;
+  workspace_id: string;
+  mailbox: string;
+  content: Content;
+};
+const token = /<[^<>\s@]+@[^<>\s@]+>/g;
+function parse(content: Content, mailbox: string) {
+  const get = (name: string) =>
+    content.headers.filter((h) => h.name === name).map((h) => h.value.trim());
+  const ids = get("message-id");
+  const chain = [...get("in-reply-to"), ...get("references")];
+  const parents = [...new Set(chain.flatMap((h) => h.match(token) ?? []))];
+  const hints = [
+    ...new Set(
+      Array.from(content.subject.matchAll(/#([1-9]\d*)\b/g), (m) => m[1]),
+    ),
+  ];
+  const automated =
+    content.address === mailbox ||
+    get("return-path").includes("<>") ||
+    get("auto-submitted").some((v) => !/^no(?:;|$)/i.test(v)) ||
+    get("precedence").some((v) => /^(bulk|junk|list)$/i.test(v)) ||
+    get("content-type").some((v) => /^multipart\/report/i.test(v)) ||
+    get("x-auto-response-suppress").length > 0;
+  const invalid =
+    ids.length !== 1 ||
+    ids[0].length > 500 ||
+    ids[0].replace(token, "") !== "" ||
+    ids[0].match(token)?.length !== 1 ||
+    chain.some((v) => !v || v.replace(token, "").trim()) ||
+    parents.length > 100 ||
+    hints.length > 1;
+  const fingerprint = createHash("sha256")
+    .update(
+      JSON.stringify([content.address, content.subject, content.text, parents]),
+    )
+    .digest("hex");
+  return {
+    internetId: ids[0],
+    parents,
+    hint: hints[0],
+    automated,
+    invalid,
+    fingerprint,
+  };
+}
+async function contact(c: PoolClient, row: Inbound): Promise<Actor> {
+  const { workspace_id: w, mailbox, content } = row;
+  const {
+    rows: [actor],
+  } = await c.query(
+    `INSERT INTO members (workspace_id,email,name,role,active,channel,channel_address)
+ VALUES($1,$2,$3,'requester',false,$4,$3)
+ ON CONFLICT(workspace_id,channel,channel_address) DO UPDATE SET channel_address=excluded.channel_address
+ RETURNING id,name,role,workspace_id,(SELECT slug FROM workspaces WHERE id=$1) AS workspace`,
+    [w, randomUUID() + "@channel.invalid", content.address, "email:" + mailbox],
+  );
+  return actor;
+}
+export async function routeMail(c: PoolClient, row: Inbound, trace: string) {
+  const { workspace_id: w, mailbox, content } = row;
+  const { internetId, parents, hint, automated, invalid, fingerprint } = parse(
+    content,
+    mailbox,
+  );
+  if (automated) return { state: "ignored", reason: "automated" };
+  if (!content.address || invalid)
+    return { state: "held", reason: "ambiguous_headers" };
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+    w + mailbox + internetId,
+  ]);
+  const {
+    rows: [seen],
+  } = await c.query(
+    "SELECT fingerprint FROM mail_links WHERE workspace_id=$1 AND mailbox=$2 AND internet_id=$3",
+    [w, mailbox, internetId],
+  );
+  if (seen)
+    return seen.fingerprint === fingerprint
+      ? { state: "ignored", reason: "duplicate" }
+      : { state: "held", reason: "id_conflict" };
+  const { rows } = await c.query(
+    `SELECT t.id,t.number,t.status,m.channel,m.channel_address
+ FROM tickets t JOIN members m ON (m.workspace_id,m.id)=(t.workspace_id,t.requester_id)
+ WHERE t.workspace_id=$1 AND t.id IN (SELECT ticket_id FROM mail_links
+ WHERE workspace_id=$1 AND mailbox=$2 AND internet_id=ANY($3::text[])) ORDER BY t.id FOR UPDATE OF t`,
+    [w, mailbox, parents],
+  );
+  const match = rows[0];
+  if (
+    parents.length === 0
+      ? hint || /^(?:re|fw|fwd)\s*:/i.test(content.subject)
+      : rows.length !== 1 ||
+        match.channel !== "email:" + mailbox ||
+        match.channel_address !== content.address ||
+        (hint && hint !== String(match.number))
+  )
+    return { state: "held", reason: "uncertain_thread" };
+  const ctx = { c, user: await contact(c, row), trace };
+  const result = match
+    ? await postMessage(ctx, match.id, content.text, false)
+    : await createTicket(
+        ctx,
+        { subject: content.subject, body: content.text },
+        null,
+        "email",
+      );
+  const reason = !match
+    ? "new"
+    : match.status === "closed"
+      ? "followup"
+      : match.status === "open"
+        ? "append"
+        : "reopen";
+  await c.query(
+    `INSERT INTO mail_links(workspace_id,mailbox,internet_id,ticket_id,message_id,fingerprint)
+  SELECT $1,$2,$3,$4,id,$5 FROM messages WHERE workspace_id=$1 AND ticket_id=$4 ORDER BY seq DESC LIMIT 1`,
+    [w, mailbox, internetId, result.id, fingerprint],
+  );
+  return { state: "processed", reason, ticketId: result.id };
+}
+export async function threadNext(db: Pool) {
+  return tx(db, async (c) => {
+    const {
+      rows: [item],
+    } = await c.query<Inbound>(`SELECT * FROM inbound_mail WHERE state='ready'
+    ORDER BY received_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`);
+    if (!item) return null;
+    const trace = randomUUID();
+    const result = await routeMail(c, item, trace);
+    await c.query(
+      "UPDATE inbound_mail SET state=$2,reason=$3,ticket_id=$4 WHERE id=$1",
+      [item.id, result.state, result.reason, result.ticketId ?? null],
+    );
+    await audit(
+      c,
+      trace,
+      item.workspace_id,
+      null,
+      "mail." + result.state,
+      item.id,
+    );
+    return result;
+  });
+}
