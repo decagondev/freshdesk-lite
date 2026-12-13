@@ -1,3 +1,4 @@
+import { web } from "./web.ts";
 import { ticketRoutes } from "./tickets.ts";
 import { randomUUID } from "node:crypto";
 import { diagnostics, type Diagnostic } from "./diagnostics.ts";
@@ -25,6 +26,7 @@ export function service(
   app.register(async (routes) => {
     identity(routes, pool, deliver);
     ticketRoutes(routes, pool);
+    web(routes, pool);
   });
   app.get("/live", async () => ({ alive: true }));
   app.get("/ready", async (_req, res) => {
