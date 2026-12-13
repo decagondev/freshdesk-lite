@@ -1,3 +1,4 @@
+import { ticketRoutes } from "./tickets.ts";
 import { randomUUID } from "node:crypto";
 import { diagnostics, type Diagnostic } from "./diagnostics.ts";
 import Fastify from "fastify";
@@ -23,6 +24,7 @@ export function service(
   setupHttp(app);
   app.register(async (routes) => {
     identity(routes, pool, deliver);
+    ticketRoutes(routes, pool);
   });
   app.get("/live", async () => ({ alive: true }));
   app.get("/ready", async (_req, res) => {
