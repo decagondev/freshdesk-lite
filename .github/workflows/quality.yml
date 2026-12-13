@@ -27,6 +27,7 @@ jobs:
         run: node planning/verify-ticket.js
       - run: npm ci
       - run: npm run stage
+      - run: npm run recovery
       - run: npx playwright install --with-deps chromium
       - run: npm run gallery
       - run: npm run check

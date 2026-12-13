@@ -39,6 +39,8 @@ npm.cmd run serve
 The stage command starts PostgreSQL 17 on loopback port 55437, applies pending SQL in filename order and seeds synthetic North and South workspaces. Each has an administrator, an agent and a requester. Credentials generated on first run live in the ignored .local/staging.env file. Keep this file with the local volume and out of Git. Re-running the command preserves rows. Run npm.cmd run stage:stop to stop the local database without deleting it. Never point staging or fixture commands at a production service.
 
 
+See the [staging recovery runbook](docs/recovery.md) for backup and rollback evidence.
+
 See [local sign-in and member administration](docs/identity.md) for the simulated mailbox and API.
 
 ## Try the local lab
