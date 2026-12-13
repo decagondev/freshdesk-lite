@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Launch the local development journal (see #65 for current verification and status).
-- **Next** · #66 · Connect the plan and development timeline. #14 remains the next product story.
+- **Stage** · Connect the delivery plan and searchable timeline (see #66 for current verification and status).
+- **Next** · #67 · Connect quality, mitigations and the guide. #14 remains the next product story.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#66](https://github.com/decagondev/freshdesk-lite/issues/66) · Connect the delivery plan and searchable timeline
+
+- The plan groups linked stories by wave with acceptance, dependency and verification details. The devlog uses dated Markdown entries and preserves what was known at the time.
+- **Verification** · Open the static files in Chromium, check the plan count against source, test combined filters, reset, dependency links, browser Back and a specific historical handover. BUG-006 documents corrected test assumptions. See the linked PR for results.
+- The export derives status per issue. An open issue can be queued or in progress. Use the board for live assignments. Roll back the static assets and regenerate if needed.
+- **Next** · #67 · Connect quality, mitigations and the guide. #14 remains the next product story.
 
 ## 2026-12-13 · [#65](https://github.com/decagondev/freshdesk-lite/issues/65) · Launch the local development journal
 

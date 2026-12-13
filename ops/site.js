@@ -65,7 +65,21 @@ const next = handover
   ?.split(" · ")
   .slice(1)
   .join(" · ");
+const entries = text("DEVLOG.md")
+  .split(/^## /m)
+  .flatMap((block) => {
+    const [heading, ...lines] = block.trim().split("\n");
+    if (!/^\d{4}-\d\d-\d\d · /.test(heading)) return [];
+    const [date, ...labels] = heading.split(" · ");
+    const issue = Number(heading.match(/\[#(\d+)\]/)?.[1] ?? ids[labels[0]]);
+    if (issue) labels.shift();
+    const bullets = lines
+      .filter((l) => l.startsWith("- "))
+      .map((l) => l.slice(2));
+    return [{ date, title: labels.join(" · "), issue: issue || null, bullets }];
+  });
 const snapshot = {
+  entries,
   date: new Date().toISOString().slice(0, 10),
   source: live ? "GitHub issues" : "Merge history",
   waves,

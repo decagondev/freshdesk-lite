@@ -32,3 +32,38 @@ test("static journal works from disk with accurate scope at desktop and phone wi
   }
   expect(requests).toEqual([]);
 });
+test("plan links, dependency navigation, filters and immutable handover history", async ({
+  page,
+}) => {
+  await page.goto(home + "#/plan");
+  await expect(page.locator(".story")).toHaveCount(stories.length);
+  await page
+    .getByRole("combobox", { name: "Wave", exact: true })
+    .selectOption("B0");
+  await page
+    .getByRole("combobox", { name: "Status", exact: true })
+    .selectOption("Done");
+  await expect(page.locator(".story:visible")).toHaveCount(
+    stories.filter((s) => s.wave === "B0").length,
+  );
+  await page
+    .getByRole("combobox", { name: "Epic", exact: true })
+    .selectOption("D");
+  await expect(page.getByRole("status")).toContainText("No results");
+  await page.getByText("Clear", { exact: true }).click();
+  await expect(page.locator(".story:visible")).toHaveCount(stories.length);
+  await page.goto(home + "#/plan/T01");
+  await expect(page.locator(".linked")).toContainText("stable reference");
+  await page.locator(".linked").getByRole("link", { name: "F03" }).click();
+  await expect(page.locator(".linked")).toContainText("redacted logs");
+  await page.goBack();
+  await expect(page.locator(".linked")).toContainText("stable reference");
+  await page.getByRole("navigation").getByText("Devlog").click();
+  await page.locator("#find").fill("one-time sign-in");
+  await expect(page.locator(".entry:visible")).toHaveCount(1);
+  await page.locator(".entry:visible h2 a").click();
+  await expect(page).toHaveURL(/devlog\/12$/);
+  await expect(page.locator(".linked")).toContainText(
+    "redacted request diagnostics",
+  );
+});
