@@ -16,6 +16,9 @@ const pages = {
   "": ["Home", home],
   plan: ["Plan", plan],
   devlog: ["Devlog", timeline],
+  quality: ["Quality", quality],
+  bugs: ["Bugs & fixes", bugs],
+  guide: ["How it works", guide],
 };
 const complete = (list) => list.filter((s) => s.status === "Done").length;
 const work = (wave) => data.stories.filter((s) => s.wave === wave);
@@ -69,7 +72,7 @@ function render(event) {
     .join("");
   document.title = name + " · Freshdesk Lite";
   $("#main").innerHTML = page(...args);
-  if (page === plan || page === timeline) filterItems();
+  if ($(".filters")) filterItems();
   $("#stamp").textContent = "Snapshot · " + data.date + " · " + data.source;
   if (event) $("#main").focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -192,6 +195,126 @@ function timeline(pick) {
  </details></div></article>`;
       })
       .join("")}</div>`
+  );
+}
+function source(file, label) {
+  return `<a href="${repo}/blob/main/${file}">${esc(label)} ↗</a>`;
+}
+function panels(rows) {
+  return `<div class="panels">${rows.map(([label, title, body, link]) => `<section><small>${esc(label)}</small><h3>${esc(title)}</h3><p>${prose(body)}</p>${link ?? ""}</section>`).join("")}</div>`;
+}
+function quality() {
+  return (
+    heading(
+      "Verification",
+      "How we know it works",
+      "A check can prove a specific behaviour. A live pilot needs more evidence. These counts describe the examples in the test suite, not a pass rate.",
+    ) +
+    panels([
+      [
+        "Routing",
+        data.mail + " email cases",
+        "Check whether a normalised message starts, joins or reopens a request. Ambiguous matches go to review.",
+        source("evals/thread.json", "Thread fixtures"),
+      ],
+      [
+        "Drafts",
+        data.drafts + " reply cases",
+        "Check source selection, abstention and private content markers against synthetic examples.",
+        source("evals/draft.json", "Draft fixtures"),
+      ],
+      [
+        "Release boundary",
+        "Local staging",
+        "A passing test run cannot establish inbox placement, production performance or the quality of a hosted model.",
+        `<a href="${repo}/actions/workflows/quality.yml">Latest CI runs ↗</a>`,
+      ],
+    ]) +
+    `<h2 class="topic">What runs on a change</h2><ol class="steps">
+ <li><h3>Check the plan and types</h3><p>Verify ticket links, generated plans and TypeScript before exercising the service.</p></li>
+ <li><h3>Smoke and regression tests</h3><p>Send real requests to the lab and check earlier failures. Service tests create isolated PostgreSQL schemas.</p></li>
+ <li><h3>Golden sets and browser journeys</h3><p>Compare each routing and draft decision to a labelled answer, then exercise the interface as a user would.</p></li>
+ </ol><h2 class="topic">Release gates</h2><p>Open a wave to see what the team must demonstrate before promotion.</p><div class="list">
+ ${data.gates.map(([id, gate]) => `<details><summary>${esc(id)} · ${esc(data.waves.find((w) => w.wave === id)?.name)}</summary><p>${prose(gate)}</p><a href="#/plan/${esc(id)}">See the stories →</a></details>`).join("")}
+ </div><div class="row">${source("docs/quality.md", "Test strategy")}${source("docs/email.md", "Mailbox pilot")}<a href="#/bugs">Bugs and mitigations →</a></div>`
+  );
+}
+function bugs(pick) {
+  const kinds = [
+    ["Defect", "Confirmed defect"],
+    ["Limit", "Lab limitation"],
+    ["Risk", "Risk to test"],
+  ];
+  const states = [...new Set(data.defects.map((d) => d.row[5]))].map((s) => [
+    s,
+    s,
+  ]);
+  return (
+    heading(
+      "Engineering records",
+      "Bugs and mitigations",
+      "Separate observed defects from known lab limitations and risks to test. Each entry explains how the team contains the problem or checks for it.",
+    ) +
+    filters("Find a symptom, ID or check", [
+      ["Category", "kind", kinds],
+      ["Defect state", "state", states],
+    ]) +
+    `<section class="group"><h2 class="topic">Confirmed defects</h2><div class="list">
+ ${[...data.defects]
+   .reverse()
+   .map(
+     ({
+       row: [id, build, severity, title, owner, state, fix, proof],
+       section,
+     }) => `<details class="item ${id === pick ? "linked" : ""}" data-kind="Defect" data-state="${esc(state)}" ${id === pick ? "open" : ""}>
+ <summary>${esc(id)} · ${esc(title)} <span class="tag">${esc(state)}</span></summary>
+ <small>${esc(severity)} · ${esc(build)}</small><p>${prose(section || fix)}</p>
+ <p><b>Mitigation</b> · ${prose(fix)}</p><p><b>Verification</b> · ${prose(proof)}</p>
+ <div class="row">${prose(owner)}<a href="#/bugs/${esc(id)}">Permalink</a></div></details>`,
+   )
+   .join("")}</div></section>
+ <section class="group"><h2 class="topic">Lab limitations</h2><div class="list">${data.limits.map(([id, limit, action]) => `<details class="item" data-kind="Limit"><summary>${esc(id)} · ${esc(limit)}</summary><p>${prose(action)}</p></details>`).join("")}</div></section>
+ <section class="group"><h2 class="topic">Risks to test</h2><div class="list">${data.risks.map(([risk, signal, action, proof]) => `<details class="item" data-kind="Risk"><summary>${esc(risk)}</summary><p><b>Watch for</b> · ${prose(signal)}</p><p>${prose(action)}</p><p><b>Check</b> · ${prose(proof)}</p></details>`).join("")}</div></section>
+ ${source("BUGS_AND_MITIGATIONS.md", "Full register")}`
+  );
+}
+function guide() {
+  return (
+    heading(
+      "Field guide",
+      "One request, two views",
+      "The customer sees a public conversation. Staff share the same history with room for private notes. This is the intended workflow, illustrated by the local prototype.",
+    ) +
+    `<ol class="steps">
+ <li><h3>Maya opens a request</h3><p>She needs a copy of her invoice. If the article does not answer her question, she sends it to the desk and gets a ticket number.</p></li>
+ <li><h3>Alex claims it</h3><p>It moves from Unassigned to Mine. Alex leaves a private note for the team. Maya cannot see that note.</p></li>
+ <li><h3>A person reviews the answer</h3><p>Alex can insert a greeting and an article suggestion, edit the wording and send a public reply. A suggestion by itself sends nothing.</p></li>
+ <li><h3>The conversation continues</h3><p>Alex resolves the ticket. A new question from Maya reopens it. The full design keeps closed tickets immutable and links later follow-ups.</p></li>
+ </ol><div class="row"><a href="#/plan/T03">Follow the conversation story →</a>${source("docs/architecture.md", "Architecture and roles")}</div>
+ <h2 class="topic">Inside the service</h2><p>One service owns the workflow. These planned modules keep responsibilities explicit. Check the plan for implementation status.</p>
+ <div class="list">${data.modules.map(([name, owns, contract]) => `<details><summary>${esc(name)}</summary><p><b>Owns</b> · ${prose(owns)}</p><p>${prose(contract)}</p></details>`).join("")}</div>
+ <h2 class="topic">How a change ships</h2>` +
+    panels([
+      [
+        "01 · Plan",
+        "Start with an issue",
+        "Assign a child to its epic and move it into progress before editing.",
+        `<a href="#/plan">Plan →</a>`,
+      ],
+      [
+        "02 · Verify",
+        "Build a small slice",
+        "Use a numbered branch, include a failure case, update the devlog and run the quality checks.",
+        `<a href="#/quality">Quality →</a>`,
+      ],
+      [
+        "03 · Record",
+        "Link the evidence",
+        "Review the diff, wait for CI and merge the linked PR. Verify issue closure and the board status.",
+        source("AGENTS.md", "Delivery rules"),
+      ],
+    ]) +
+    `<div class="row">${source("README.md", "Run locally")}${source("docs/journal.md", "Refresh this journal")}${source("docs/research.md", "Research notes")}</div>`
   );
 }
 if (data) {
