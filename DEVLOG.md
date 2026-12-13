@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Protect ownership, priority and lifecycle edits (see #16 for current verification and status).
-- **Next** · #17 · Public replies and staff notes with safe follow-ups.
+- **Stage** · Separate staff notes from public conversations (see #17 for current verification and status).
+- **Next** · #18 · Deliver the verified portal intake form.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#17](https://github.com/decagondev/freshdesk-lite/issues/17) · Separate staff notes from public conversations
+
+- The requester projection selects only public messages. Staff can record internal notes or answer publicly. A requester reply reopens pending or resolved work and creates a linked follow-up when history is closed.
+- **Verification** · Replay each follow-up concurrently and compare public JSON before and after a private change. Verify same-workspace and foreign ownership, response metadata, stale updates and read-only closed history. See the linked PR for results.
+- These portal actions produce no outbound delivery. Roll back the reply routes to stop writes while retaining the linked records.
+- **Next** · #18 · Deliver the verified portal intake form.
 
 ## 2026-12-13 · [#16](https://github.com/decagondev/freshdesk-lite/issues/16) · Protect ownership, priority and lifecycle edits
 
