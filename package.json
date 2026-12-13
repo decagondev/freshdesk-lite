@@ -26,6 +26,7 @@
     "gallery": "node ops/capture.js",
     "journal": "node ops/preview.js",
     "recovery": "node ops/recovery.ts",
+    "pilot": "node --env-file=.local/staging.env ops/pilot.ts",
     "journeys": "node --env-file=.local/staging.env --test --test-concurrency=1 tests/journeys/*.test.ts"
   },
   "devDependencies": {
