@@ -1,3 +1,4 @@
+import type { Diagnostic } from "../../app/diagnostics.ts";
 import type { TestContext } from "node:test";
 import { strict as assert } from "node:assert";
 import { empty } from "./fixture.ts";
@@ -11,9 +12,15 @@ export async function staged(t: TestContext) {
   await migrate(db);
   await seed(db);
   const mailbox: LoginMail[] = [];
-  const app = service(db, "test", async (m) => {
-    mailbox.push(m);
-  });
+  const records: Diagnostic[] = [];
+  const app = service(
+    db,
+    "test",
+    async (m) => {
+      mailbox.push(m);
+    },
+    (entry) => records.push(entry),
+  );
   t.after(() => app.close());
   function call(
     method: "POST" | "GET" | "DELETE" | "PATCH",
@@ -46,5 +53,5 @@ export async function staged(t: TestContext) {
     assert.equal(res.json().workspace, workspace);
     return res.headers["set-cookie"]!.toString().split(";")[0];
   }
-  return { db, app, call, login, mailbox };
+  return { db, app, call, login, mailbox, records };
 }

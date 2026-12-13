@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { diagnostics, type Diagnostic } from "./diagnostics.ts";
 import Fastify from "fastify";
 import type { Pool } from "pg";
 import { ready } from "./database.ts";
@@ -10,8 +12,14 @@ export function service(
   deliver: DeliverLogin = async () => {
     throw Error("Delivery not configured");
   },
+  record: (entry: Diagnostic) => void = () => {},
 ) {
-  const app = Fastify({ bodyLimit: 64 * 1024 });
+  const app = Fastify({
+    genReqId: () => randomUUID(),
+    requestIdHeader: false,
+    bodyLimit: 64 * 1024,
+  });
+  diagnostics(app, pool, record);
   setupHttp(app);
   app.register(async (routes) => {
     identity(routes, pool, deliver);

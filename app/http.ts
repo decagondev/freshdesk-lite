@@ -36,25 +36,21 @@ export function setupHttp(app: FastifyInstance) {
   });
   app.setErrorHandler((error, req, res) => {
     if (error instanceof z.ZodError)
-      return res
-        .code(400)
-        .send({
-          error: "Invalid input",
-          fields: error.issues.map((i) => i.path.join(".")),
-        });
+      return res.code(400).send({
+        error: "Invalid input",
+        fields: error.issues.map((i) => i.path.join(".")),
+      });
     const code = Number((error as { statusCode?: number }).statusCode);
     const status = code >= 400 && code <= 599 ? code : 500;
-    res
-      .code(status)
-      .send({
-        error:
-          error instanceof Problem
-            ? error.message
-            : status >= 500
-              ? "Service unavailable"
-              : status === 429
-                ? "Please retry later"
-                : "Invalid request",
-      });
+    res.code(status).send({
+      error:
+        error instanceof Problem
+          ? error.message
+          : status >= 500
+            ? "Service unavailable"
+            : status === 429
+              ? "Please retry later"
+              : "Invalid request",
+    });
   });
 }

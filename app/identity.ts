@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
+import { audit } from "./audit.ts";
 import { tx } from "./database.ts";
 import { Problem, missing } from "./http.ts";
 
@@ -54,8 +55,8 @@ export async function actor(
 }
 
 async function challenge(
-  db: Pool,
-  deliver: DeliverLogin,
+  db: PoolClient,
+  correlation: string,
   workspace: string,
   address: string,
 ) {
@@ -63,10 +64,20 @@ async function challenge(
   const result = await db.query(
     `INSERT INTO login_challenges (workspace_id,member_id,digest)
   SELECT m.workspace_id,m.id,$3 FROM members m JOIN workspaces w ON w.id=m.workspace_id
-  WHERE w.slug=$1 AND m.email=$2 AND m.active`,
+  WHERE w.slug=$1 AND m.email=$2 AND m.active RETURNING workspace_id,member_id`,
     [workspace, address, digest(code)],
   );
-  if (result.rowCount) await deliver({ workspace, email: address, code });
+  if (!result.rowCount) return;
+  const info = result.rows[0];
+  await audit(
+    db,
+    correlation,
+    info.workspace_id,
+    null,
+    "login.requested",
+    info.member_id,
+  );
+  return { workspace, email: address, code };
 }
 
 export function identity(
@@ -76,7 +87,8 @@ export function identity(
 ) {
   app.post("/v1/login", loginLimit, async (req, res) => {
     const { workspace, email } = target.parse(req.body);
-    await challenge(db, deliver, workspace, email);
+    const mail = await tx(db, (c) => challenge(c, req.id, workspace, email));
+    if (mail) await deliver(mail);
     return res.code(202).send({ requested: true });
   });
   app.post("/v1/verify", loginLimit, async (req, res) => {
@@ -100,6 +112,14 @@ export function identity(
         "INSERT INTO sessions(workspace_id,member_id,digest) VALUES ($1,$2,$3)",
         [member.workspace_id, member.id, digest(session)],
       );
+      await audit(
+        c,
+        req.id,
+        member.workspace_id,
+        member.id,
+        "login.verified",
+        member.id,
+      );
       return member;
     });
     res.setCookie(cookie, session, {
@@ -112,9 +132,23 @@ export function identity(
   });
   app.get("/v1/me", (req) => actor(db, req));
   app.post("/v1/logout", async (req, res) => {
-    await db.query("DELETE FROM sessions WHERE digest=$1", [
-      digest(req.cookies[cookie] || ""),
-    ]);
+    await tx(db, async (c) => {
+      const {
+        rows: [record],
+      } = await c.query(
+        "DELETE FROM sessions WHERE digest=$1 RETURNING workspace_id,member_id",
+        [digest(req.cookies[cookie] || "")],
+      );
+      if (record)
+        await audit(
+          c,
+          req.id,
+          record.workspace_id,
+          record.member_id,
+          "login.ended",
+          record.member_id,
+        );
+    });
     res.clearCookie(cookie, { path: "/" });
     return res.code(204).send();
   });
@@ -138,18 +172,30 @@ export function identity(
       })
       .strict()
       .parse(req.body);
-    const {
-      rows: [member],
-    } = await db.query(
-      `INSERT INTO members(workspace_id,email,name,role)
+    const created = await tx(db, async (c) => {
+      const {
+        rows: [member],
+      } = await c.query(
+        `INSERT INTO members(workspace_id,email,name,role)
     VALUES ($1,$2,$3,$4)
     ON CONFLICT (workspace_id,email) DO UPDATE SET active=true,name=EXCLUDED.name
     WHERE NOT members.active AND members.role=EXCLUDED.role RETURNING id,name,role`,
-      [user.workspace_id, input.email, input.name, input.role],
-    );
-    if (!member) throw new Problem(409, "Membership already exists");
-    await challenge(db, deliver, user.workspace, input.email);
-    return res.code(201).send(member);
+        [user.workspace_id, input.email, input.name, input.role],
+      );
+      if (!member) throw new Problem(409, "Membership already exists");
+      await audit(
+        c,
+        req.id,
+        user.workspace_id,
+        user.id,
+        "membership.invited",
+        member.id,
+      );
+      const mail = await challenge(c, req.id, user.workspace, input.email);
+      return { member, mail };
+    });
+    if (created.mail) await deliver(created.mail);
+    return res.code(201).send(created.member);
   });
   app.delete("/v1/admin/members/:id", async (req, res) => {
     const user = await actor(db, req, ["admin"]);
@@ -162,6 +208,14 @@ export function identity(
         keys,
       );
       if (!changed.rowCount) missing();
+      await audit(
+        c,
+        req.id,
+        user.workspace_id,
+        user.id,
+        "membership.removed",
+        keys[1],
+      );
       await c.query(
         "DELETE FROM sessions WHERE workspace_id=$1 AND member_id=$2",
         keys,
