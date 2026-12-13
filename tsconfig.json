@@ -9,5 +9,10 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["app/**/*.ts", "ops/**/*.ts", "tests/service/**/*.ts"]
+  "include": [
+    "app/**/*.ts",
+    "ops/**/*.ts",
+    "tests/service/**/*.ts",
+    "tests/journeys/**/*.ts"
+  ]
 }

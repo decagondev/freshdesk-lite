@@ -1,0 +1,73 @@
+import { readFileSync } from "node:fs";
+import type { FastifyInstance } from "fastify";
+import type { Pool } from "pg";
+import { actor, type Actor } from "./identity.ts";
+import { Problem } from "./http.ts";
+
+export function html(text: string) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+const signIn = `<section class="login panel">
+ <span class="eyebrow">Support desk</span><h1>Welcome back</h1>
+ <p>Use a one-time code to open your workspace.</p>
+ <form id="login">
+ <label>Workspace<input name="workspace" required maxlength="64" autocomplete="organization" placeholder="north"></label>
+ <label>Email address<input type="email" name="email" required autocomplete="email" placeholder="requester@north.example"></label>
+ <div hidden id="verify"><label>Verification code<input name="code" autocomplete="one-time-code" maxlength="32"></label>
+ <p class="hint">Use the latest code from your local test mailbox. It expires after ten minutes.</p></div>
+ <button id="continue">Request code →</button><button type="button" class="secondary" id="reset" hidden>Start again</button>
+ </form></section>`;
+const intake = `<section class="intake">
+ <div><span class="eyebrow">New request</span><h1>How can we help?</h1>
+ <p>Tell the support team what happened and what you were trying to do.</p></div>
+ <form id="intake" class="panel">
+ <label>Subject<input name="subject" maxlength="160" required placeholder="What do you need help with?"></label>
+ <label>Message<textarea name="body" maxlength="10000" required rows="7" placeholder="Describe the issue and what you’ve tried so far."></textarea></label>
+ <p class="hint">Please leave out passwords, payment details and private account information.</p>
+ <div><button>Submit request →</button></div>
+ </form></section>`;
+function layout(user: Actor | undefined, content: string) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Freshdesk Lite · Support</title><link rel="stylesheet" href="/assets/desk.css"><link rel="icon" href="/assets/mark.svg">
+ <script type="module" src="/assets/desk.js"></script></head>
+ <body data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}">
+ <a class="skip" href="#main">Skip to content</a>
+ <header><a class="brand" href="/"><img alt="" width="38" height="38" src="/assets/mark.svg"> Freshdesk Lite</a>
+ ${
+   user
+     ? `<span class="team">${html(user.workspace)}</span>
+ <span class="user">${html(user.name)}</span><button id="logout" class="secondary">Sign out</button>`
+     : '<span class="team">Local staging</span>'
+ }</header>
+ <main id="main"><p role="alert" id="warning" tabindex="-1"></p>
+ <div id="screen">${content}</div></main></body></html>`;
+}
+
+export function web(app: FastifyInstance, pool: Pool) {
+  for (const file of ["desk.css", "desk.js", "mark.svg"]) {
+    const data = readFileSync(new URL("../web/" + file, import.meta.url));
+    const type = file.endsWith(".css")
+      ? "text/css"
+      : file.endsWith(".svg")
+        ? "image/svg+xml"
+        : "text/javascript";
+    app.get("/assets/" + file, async (_req, res) => res.type(type).send(data));
+  }
+  app.get("/", async (req, res) => {
+    const user = await actor(pool, req).catch((e) => {
+      if (e instanceof Problem && e.statusCode === 401) return undefined;
+      throw e;
+    });
+    const screen = !user
+      ? signIn
+      : user.role === "requester"
+        ? intake
+        : `<section class="panel login"><span class="eyebrow">${user.role}</span><h1>Signed in</h1><p>${html(user.name)}, you have staff access to ${html(user.workspace)}.</p></section>`;
+    return res.type("text/html").send(layout(user, screen));
+  });
+}

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Separate staff notes from public conversations (see #17 for current verification and status).
-- **Next** · #18 · Deliver the verified portal intake form.
+- **Stage** · Submit a verified support request (see #18 for current verification and status).
+- **Next** · #19 adds personal history, replies and closed follow-ups.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#18](https://github.com/decagondev/freshdesk-lite/issues/18) · Submit a verified support request
+
+- The staged portal now signs customers in with the local mailbox and accepts a subject and message. An interrupted submission keeps the text and reuses its original request key on retry in the same form.
+- **Verification** · A narrow Chromium session submits from the keyboard, fixes blank input, drops a committed response, retries and confirms one ticket, one message and a focused confirmation. It signs out at the end. See the linked PR for results.
+- Retry protection lasts for the current form. Use the local mailbox only. Revert the web routes and assets together to restore the API-only service.
+- **Next** · #19 adds personal history, replies and closed follow-ups.
 
 ## 2026-12-13 · [#17](https://github.com/decagondev/freshdesk-lite/issues/17) · Separate staff notes from public conversations
 

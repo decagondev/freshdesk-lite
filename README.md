@@ -34,6 +34,8 @@ npm.cmd run stage
 npm.cmd run serve
 ```
 
+Open the [staged portal](http://127.0.0.1:4190/), enter `north` and `requester@north.example` and request a code. In another terminal run `npm.cmd run inbox -- north requester@north.example`. Enter the latest code and submit a support request. No mail leaves the machine. Use `npm.cmd run journeys` for the browser suite against disposable schemas.
+
 [Readiness](http://127.0.0.1:4190/ready) returns a build identifier and HTTP 200 only with the expected migrations. Set DESK_BUILD to the release identifier when deploying. The TypeScript service and its database are separate from the disposable lab.
 
 The stage command starts PostgreSQL 17 on loopback port 55437, applies pending SQL in filename order and seeds synthetic North and South workspaces. Each has an administrator, an agent and a requester. Credentials generated on first run live in the ignored .local/staging.env file. Keep this file with the local volume and out of Git. Re-running the command preserves rows. Run npm.cmd run stage:stop to stop the local database without deleting it. Never point staging or fixture commands at a production service.

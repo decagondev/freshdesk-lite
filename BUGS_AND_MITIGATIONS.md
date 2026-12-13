@@ -16,6 +16,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-006 | 2026-12-13 / #66 | S3 | Journal filter test assumed every current story was finished | [#66](https://github.com/decagondev/freshdesk-lite/issues/66) | Fixed | Filter the closed baseline and locate controls by accessible role | tests/journal.spec.js |
 | BUG-007 | 2026-12-13 / #68 | S3 | Skip to content could reset the selected journal page | [#68](https://github.com/decagondev/freshdesk-lite/issues/68) | Fixed | Focus main without changing the route | tests/journal.spec.js |
 | BUG-008 | 2026-12-13 / #76 | S2 | GraphQL quota interrupted the D05 closeout audit | [#76](https://github.com/decagondev/freshdesk-lite/issues/76) | Fixed | Use the REST status field in a shared paginated reader | tests/project.test.js |
+| BUG-009 | 2026-12-13 / #18 | S3 | Browser run could stall after successful assertions | [#18](https://github.com/decagondev/freshdesk-lite/issues/18) | Fixed | Close Chromium before the staging server | tests/journeys/intake.test.ts |
+
+### BUG-009 · Browser run could stall after successful assertions
+
+The intake journey finished but the runner waited for outstanding browser connections. Register browser teardown first so the test closes all clients before shutting down its isolated service.
+
 
 ### BUG-008 · GraphQL quota interrupted the D05 closeout audit
 
@@ -55,7 +61,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-009 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-010 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
