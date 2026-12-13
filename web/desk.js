@@ -1,4 +1,5 @@
 import { $, api, bind, field, notice, retryKey, showError } from "./common.js";
+import { inbox } from "./inbox.js";
 import { portal } from "./portal.js";
 function loginScreen() {
   const form = $("#login");
@@ -32,6 +33,7 @@ function newRequest() {
     $("h1").focus();
   });
 }
+if ($("#inbox")) inbox().catch(showError);
 if ($("#history")) portal().catch(showError);
 if ($("#login")) loginScreen();
 if ($("#intake")) newRequest();

@@ -3,8 +3,8 @@ import { Problem, missing } from "./http.ts";
 import { audit } from "./audit.ts";
 import type { Command } from "./commands.ts";
 
-const status = z.enum(["open", "pending", "resolved", "closed"]);
-const priority = z.enum(["low", "normal", "high", "urgent"]);
+export const status = z.enum(["open", "pending", "resolved", "closed"]);
+export const priority = z.enum(["low", "normal", "high", "urgent"]);
 export const properties = z
   .object({
     status: status.optional(),

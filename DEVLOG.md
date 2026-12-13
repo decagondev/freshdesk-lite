@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Read and continue your own requests (see #19 for current verification and status).
-- **Next** · #20 adds filtered staff queues and versioned claims.
+- **Stage** · Triage the team inbox and claim a request (see #20 for current verification and status).
+- **Next** · #21 puts a conversation and its editable properties in one view.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#20](https://github.com/decagondev/freshdesk-lite/issues/20) · Triage the team inbox and claim a request
+
+- Agents can filter All, Mine and Unassigned by status and priority. Counts and rows use the same database snapshot. A claim includes the version the agent read. A competing claim refreshes the queue and explains the conflict without losing the filters.
+- **Verification** · Tested 27 matching requests with identical microsecond timestamps across two pages, role and workspace boundaries and a simultaneous claim from two independent desktop and narrow browser sessions. Only one change was committed. See the linked PR for results.
+- The inbox reflects the last refresh. Requests can move up as colleagues work. Revert this read route and its web assets to remove the queues without changing stored assignments.
+- **Next** · #21 puts a conversation and its editable properties in one view.
 
 ## 2026-12-13 · [#19](https://github.com/decagondev/freshdesk-lite/issues/19) · Read and continue your own requests
 

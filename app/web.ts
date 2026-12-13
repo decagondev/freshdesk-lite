@@ -55,6 +55,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "desk.js",
     "common.js",
     "portal.js",
+    "inbox.js",
     "mark.svg",
   ]) {
     const data = readFileSync(new URL("../web/" + file, import.meta.url));
@@ -76,7 +77,7 @@ export function web(app: FastifyInstance, pool: Pool) {
         ? Object.hasOwn(req.query as object, "requests")
           ? '<section class="intake" id="history" aria-live="polite">Loading requests…</section>'
           : intake
-        : `<section class="panel login"><span class="eyebrow">${user.role}</span><h1>Signed in</h1><p>${html(user.name)}, you have staff access to ${html(user.workspace)}.</p></section>`;
+        : '<div id="inbox">Loading inbox…</div>';
     return res.type("text/html").send(layout(user, screen));
   });
 }
