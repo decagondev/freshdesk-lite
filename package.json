@@ -22,7 +22,9 @@
     "types": "tsc",
     "inbox": "node ops/mailbox.ts",
     "site": "node ops/site.js --github",
-    "site:offline": "node ops/site.js"
+    "site:offline": "node ops/site.js",
+    "gallery": "node ops/capture.js",
+    "journal": "node ops/preview.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

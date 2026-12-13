@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Explain test coverage, defect history and service boundaries (see #67 for current verification and status).
-- **Next** · #68 · Add a verified screenshot gallery and check the full bundle. #14 follows for the product.
+- **Stage** · Add a four-screen gallery and verify all seven journal views (see #68 for current verification and status).
+- **Next** · #14 · Exercise staging release, recovery and rollback before portal work.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#68](https://github.com/decagondev/freshdesk-lite/issues/68) · Add a four-screen gallery and verify all seven journal views
+
+- Added reproducible Playwright screenshots from an isolated invoice workflow. The keyboard viewer links each image to a prototype story. The site opens from disk or the local preview. Main builds retain a private archive.
+- **Verification** · Run the capture script, check the public screenshot omits the private note, navigate all seven views offline at three widths, test theme persistence, skip navigation, arrow keys, Escape and focus return. See BUG-007. See the linked PR for results.
+- Local only. No application or provider changes. Regenerate the bundle or revert its assets if necessary.
+- **Next** · #14 · Exercise staging release, recovery and rollback before portal work.
 
 ## 2026-12-13 · [#67](https://github.com/decagondev/freshdesk-lite/issues/67) · Explain test coverage, defect history and service boundaries
 
