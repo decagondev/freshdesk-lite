@@ -9,3 +9,9 @@ Start with `npm run stage` and `npm run serve`. Local mail is simulated in the i
 - An admin can GET /v1/admin/members, POST name, email and role (agent or requester) to that collection, or DELETE /v1/admin/members/{id} with an empty JSON object. Re-inviting the same address and role restores the original membership. Previous sessions and unused invitations stay invalid.
 
 The server derives workspace access from freshly checked membership on each protected request. Database rows store digests for sign-in codes and sessions. The test suite supplies an in-memory delivery port for independent workspaces.
+
+## Trace a change
+
+Each HTTP response carries a server-generated X-Correlation-Id. The staged service writes one JSON record with this ID, the route pattern, method, response status and duration in milliseconds. Raw URLs, names, addresses, headers and message bodies are excluded.
+
+Administrators can request GET /v1/admin/audit for the latest 50 events in their workspace and use the returned next value as the before parameter. The event stores a workspace, actor, target, timestamp and correlation ID. A login challenge request has a system actor because the caller has yet to prove identity. Successful verification, logout, invitations and removals record the acting member. Events and their database writes commit together. The local mailbox receives notifications after commit.
