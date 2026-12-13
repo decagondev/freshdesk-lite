@@ -648,3 +648,14 @@ As a reader, I want project changes to appear in the open journal without reload
 - Update an open page while preserving route, filters, focus and scroll and keep the offline export independent.
 
 **Verify** · Simulate two successive changes and an outage, check browser state and verify a refresh from real project data.
+
+### [D06](https://github.com/decagondev/freshdesk-lite/issues/76) · Keep journal refresh and board audits within API limits
+
+P0 · S · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires [D05](https://github.com/decagondev/freshdesk-lite/issues/74)
+
+As a maintainer, I want cheap project reads so ongoing updates do not interrupt delivery.
+
+- Use paginated REST requests through Windows GH for journal and board reads.
+- Verify status mapping and issue closure without an expensive full GraphQL query.
+
+**Verify** · Audit every card after a completed story and confirm a live export with the same statuses.

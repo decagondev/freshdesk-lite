@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Keep the open journal in sync with delivery (see #74 for current verification and status).
-- **Next** · #15 · Return to atomic ticket creation after confirming journal refresh.
+- **Stage** · Reduce GitHub requests for the journal and board audit (see #76 for current verification and status).
+- **Next** · #15 · Resume creation of a ticket and first message.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#76](https://github.com/decagondev/freshdesk-lite/issues/76) · Reduce GitHub requests for the journal and board audit
+
+- Use a single paginated REST read of project status and issue state in the local feed. The same mapping now supports ticket checks and board audits.
+- **Verification** · After BUG-008, verified #74 as Done, the current active card, every board row and the regenerated site. The regression simulates multiple pages, missing status fields and a deferred issue. See the linked PR for results.
+- If GitHub is unavailable, keep the last valid export visible and retry. The live preview does not require a browser token.
+- **Next** · #15 · Resume creation of a ticket and first message.
 
 ## 2026-12-13 · [#74](https://github.com/decagondev/freshdesk-lite/issues/74) · Keep the open journal in sync with delivery
 

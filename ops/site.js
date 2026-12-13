@@ -1,3 +1,4 @@
+import { projectCards, journalStatus } from "../planning/project.js";
 // Export public-facing fields only. No raw API responses, issue descriptions or contacts.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -7,53 +8,9 @@ const text = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const live = process.argv.includes("--github");
 function states() {
   if (live) {
-    const issues = JSON.parse(
-      execFileSync(
-        "gh",
-        [
-          "api",
-          "--paginate",
-          "--slurp",
-          "repos/decagondev/freshdesk-lite/issues?state=all&per_page=100",
-        ],
-        { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
-      ),
-    );
     const byIssue = new Map(
-      issues
-        .flat()
-        .map((i) => [
-          i.number,
-          i.state_reason === "completed"
-            ? "Done"
-            : i.state === "open"
-              ? "Open"
-              : "Deferred",
-        ]),
+      projectCards().map((c) => [c.number, journalStatus(c)]),
     );
-    const cards = JSON.parse(
-      execFileSync(
-        "gh",
-        [
-          "project",
-          "item-list",
-          "15",
-          "--owner",
-          "decagondev",
-          "--limit",
-          "1000",
-          "--format",
-          "json",
-          "--jq",
-          '[.items[] | select(.content.repository=="decagondev/freshdesk-lite" and .content.type=="Issue") | {number:.content.number,status:.status}]',
-        ],
-        { encoding: "utf8" },
-      ),
-    );
-    if (cards.length === 0) throw Error("Project data missing");
-    for (const card of cards)
-      if (card.status === "In Progress" && byIssue.get(card.number) === "Open")
-        byIssue.set(card.number, "In Progress");
     return byIssue;
   }
   // CI can also build without user credentials from a full merge history.
