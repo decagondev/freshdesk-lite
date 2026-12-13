@@ -1,4 +1,5 @@
 wave|name|exit
+B0|Discovery and working prototype|Retrospective records under the owning epics. Original commits and verification are linked on each issue. Production acceptance is tracked separately.
 W0|Foundation|Two workspaces pass isolation and recovery checks on a disposable database. Deploy and roll back a staging build.
 W1|Portal pilot|A verified requester and an agent finish a ticket in staging including concurrent edits and private notes. Pass the pilot checklist.
 W2|Email pilot|Round-trip real test mail through one approved mailbox. Prove duplicate handling, suppression and recovery before inviting customers.

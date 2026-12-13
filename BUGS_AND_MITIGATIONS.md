@@ -8,13 +8,18 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 
 | ID | First seen / build | Severity | Symptom | Owner / issue | State | Containment | Regression evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| BUG-001 | 2026-12-13 / 9fff24c | S3 | Runner warned about Node 20 actions | Build tooling | Fixed | Move workflow actions to Node 24 releases | Compare Actions annotations on subsequent runs |
+| BUG-001 | 2026-12-13 / 9fff24c | S3 | Runner warned about Node 20 actions | [#53](https://github.com/decagondev/freshdesk-lite/issues/53) | Verified | Move workflow actions to Node 24 releases | [Clean run](https://github.com/decagondev/freshdesk-lite/actions/runs/49168415542) |
+| BUG-002 | 2026-12-13 / 9fff24c | S2 | Prototype, planning and CI work missing from board | [#49](https://github.com/decagondev/freshdesk-lite/issues/49) | Fixed | Backfill linked evidence under each epic and require a ticket before edits | Board audit, tests/ticket.test.js and PR check |
 
 ### BUG-001 · Workflow runtime warning
 
-The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168289274) passed. GitHub reported forcing older checkout and setup actions onto Node 24. The application tests already used Node 24. No user data or service was affected. Updated checkout, setup-node and artifact upload actions to Node 24 versions. Verify that the [next clean run](https://github.com/decagondev/freshdesk-lite/actions/workflows/quality.yml) passes without runtime warnings. If a new action fails, restore the last passing workflow and review its runtime requirements.
+The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168289274) passed. GitHub reported forcing older checkout and setup actions onto Node 24. The application tests already used Node 24. No user data or service was affected. Updated checkout, setup-node and artifact upload actions to Node 24 versions. [Run 49168415542](https://github.com/decagondev/freshdesk-lite/actions/runs/49168415542) passed with zero job annotations. If a new action fails, restore the last passing workflow and review its runtime requirements.
 
-Use BUG-002 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+### BUG-002 · Missing board history
+
+The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
+
+Use BUG-003 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

@@ -12,10 +12,11 @@ Ship a verified customer portal and an agent inbox with assignment, public repli
 | --- | --- |
 | Freshdesk behaviour, sources and product trade-offs | [Research](docs/research.md) |
 | Six waves, vertical slices and definition of done | [Roadmap](docs/roadmap.md) |
-| 10 epics, 38 stories, dependencies and acceptance tests | [Backlog](docs/backlog.md) |
+| 10 epics, 38 production stories, baseline work and delivery process | [Backlog](docs/backlog.md) |
 | Module boundaries, permissions, state transitions and data contracts | [Architecture](docs/architecture.md) |
 | Threading decisions, deliverability and mailbox recovery | [Email pilot](docs/email.md) |
 | Test commands, golden sets, model evaluation and release gates | [Quality](docs/quality.md) |
+| Issue, branch, verification and PR workflow | [Ticket-first instructions](AGENTS.md) |
 | Latest changes and next step | [Living devlog](DEVLOG.md) |
 | Defects, known limitations and prevention | [Bugs and mitigations](BUGS_AND_MITIGATIONS.md) |
 
