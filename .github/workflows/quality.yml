@@ -28,9 +28,17 @@ jobs:
       - run: npm ci
       - run: npm run stage
       - run: npm run recovery
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run gallery
       - run: npm run check
+      - run: npm run pilot
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: portal-pilot
+          path: .local/portal-pilot.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
       - if: github.event_name == 'push'
         uses: actions/upload-artifact@v7.0.2
         with:

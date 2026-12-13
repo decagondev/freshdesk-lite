@@ -19,6 +19,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-009 | 2026-12-13 / #18 | S3 | Browser run could stall after successful assertions | [#18](https://github.com/decagondev/freshdesk-lite/issues/18) | Fixed | Close Chromium before the staging server | tests/journeys/intake.test.ts |
 | BUG-010 | 2026-12-13 / #19 | S3 | History test used a relative URL without a browser base | [#19](https://github.com/decagondev/freshdesk-lite/issues/19) | Fixed | Use the isolated server’s assigned origin | tests/journeys/history.test.ts and tests/service/portal.test.ts |
 | BUG-011 | 2026-12-13 / #20 | S3 | Inbox test waited for a select label including all option text | [#20](https://github.com/decagondev/freshdesk-lite/issues/20) | Fixed | Locate the combo box by its accessible name | tests/journeys/inbox.test.ts |
+| BUG-012 | 2026-12-13 / #23 | S3 | Pilot started before two browser downloads completed | [#23](https://github.com/decagondev/freshdesk-lite/issues/23) | Fixed | Preflight all three executables before starting the matrix | npm run pilot and tests/journeys/pilot.test.ts |
+
+### BUG-012 · Pilot started before two browser downloads completed
+
+A preliminary direct test invocation passed Chromium but could not launch Firefox or WebKit while installation was in progress. The pilot command now reports the installation prerequisite up front. CI explicitly installs all engines. The full local matrix passed once the browser files were available.
+
 
 ### BUG-011 · Inbox test waited for a select label including all option text
 
@@ -73,7 +79,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-012 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-013 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Find a ticket and return to the same queue (see #22 for current verification and status).
-- **Next** · #23 rehearses the full W1 pilot across browser engines and measures the inbox under load.
+- **Stage** · Rehearse the portal pilot on three browser engines (see #23 for current verification and status).
+- **Next** · #24 starts local mailbox feasibility. Keep the real domain and inbox checks open.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#23](https://github.com/decagondev/freshdesk-lite/issues/23) · Rehearse the portal pilot on three browser engines
+
+- The local W1 rehearsal covers four signed-in people in two workspaces from keyboard intake to a closed follow-up. It checks narrow screens, private visibility, claim conflicts and handoff. A separate drill reads 10,000 synthetic tickets with ten concurrent sessions and replays the previous build. See [the retained report](docs/portal-pilot.md).
+- **Verification** · Chromium, Firefox and WebKit passed. Inbox p95 was 122 ms and detail p95 42 ms across 100 reads each. Rollback to 83e2f01 and forward reads passed. The separate W0 restore took 760 ms with zero missing rows. BUG-012 was cleared after installing the engines. See the linked PR for results.
+- Local staging owner is decagondev. Freeze writes and return to the previous compatible build on a failed check. No local W1 blocker remains. No live deployment or real delivery has been verified.
+- **Next** · #24 starts local mailbox feasibility. Keep the real domain and inbox checks open.
 
 ## 2026-12-13 · [#22](https://github.com/decagondev/freshdesk-lite/issues/22) · Find a ticket and return to the same queue
 

@@ -28,9 +28,11 @@ async function api(path, method = "GET", body, headers = {}) {
 function bind(form, submit) {
   if (!form) return;
   let busy = false;
-  form.addEventListener("input", (e) =>
-    e.target.removeAttribute("aria-invalid"),
-  );
+  form.addEventListener("input", (e) => {
+    e.target.removeAttribute("aria-invalid");
+    if (e.target.getAttribute("aria-describedby") === "warning")
+      e.target.removeAttribute("aria-describedby");
+  });
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (busy) return;
@@ -41,6 +43,7 @@ function bind(form, submit) {
     for (const el of inputs) {
       if (el.required && !el.value.trim()) {
         el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", "warning");
         el.focus();
         notice(
           "Please enter " + el.labels[0].textContent.trim().toLowerCase() + ".",
