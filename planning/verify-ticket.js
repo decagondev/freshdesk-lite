@@ -69,3 +69,9 @@ console.log(
   "under #" + parentNumber,
   status ?? "PR link verified",
 );
+// Keep the portable copy aligned with verified delivery. Never query project 15 in CI.
+if (done && !pr) {
+  execFileSync(process.execPath, ["ops/site.js", "--github"], {
+    stdio: "inherit",
+  });
+}

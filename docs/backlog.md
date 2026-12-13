@@ -637,3 +637,14 @@ As a reader, I want real annotated product screenshots so I can understand the w
 - Document refresh and local preview, include the site in CI and validate all seven views with no external runtime dependency.
 
 **Verify** · Regenerate screenshots and test navigation, keyboard focus, theme persistence, offline use and mobile layout.
+
+### [D05](https://github.com/decagondev/freshdesk-lite/issues/74) · Keep the local journal current during development
+
+P1 · M · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires [D04](https://github.com/decagondev/freshdesk-lite/issues/68)
+
+As a reader, I want project changes to appear in the open journal without reloading or losing my place.
+
+- Refresh local data after tracked records or delivery state change and show last known good data during outages.
+- Update an open page while preserving route, filters, focus and scroll and keep the offline export independent.
+
+**Verify** · Simulate two successive changes and an outage, check browser state and verify a refresh from real project data.

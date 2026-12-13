@@ -19,7 +19,7 @@ function states() {
         { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
       ),
     );
-    return new Map(
+    const byIssue = new Map(
       issues
         .flat()
         .map((i) => [
@@ -31,6 +31,30 @@ function states() {
               : "Deferred",
         ]),
     );
+    const cards = JSON.parse(
+      execFileSync(
+        "gh",
+        [
+          "project",
+          "item-list",
+          "15",
+          "--owner",
+          "decagondev",
+          "--limit",
+          "1000",
+          "--format",
+          "json",
+          "--jq",
+          '[.items[] | select(.content.repository=="decagondev/freshdesk-lite" and .content.type=="Issue") | {number:.content.number,status:.status}]',
+        ],
+        { encoding: "utf8" },
+      ),
+    );
+    if (cards.length === 0) throw Error("Project data missing");
+    for (const card of cards)
+      if (card.status === "In Progress" && byIssue.get(card.number) === "Open")
+        byIssue.set(card.number, "In Progress");
+    return byIssue;
   }
   // CI can also build without user credentials from a full merge history.
   const log = execFileSync(
@@ -109,17 +133,21 @@ const snapshot = {
   drafts: JSON.parse(text("evals/draft.json")).length,
   entries,
   date: new Date().toISOString().slice(0, 10),
-  source: live ? "GitHub issues" : "Merge history",
+  source: live ? "GitHub issues and board" : "Merge history",
   waves,
   epics,
   stories: work,
   ids,
   next,
 };
-writeFileSync(
-  "site/content.js",
-  "window.JOURNAL = " +
-    JSON.stringify(snapshot).replaceAll("<", "\\u003c") +
-    ";\n",
-);
-console.log("Exported", work.length, "stories from", snapshot.source);
+if (process.argv.includes("--json"))
+  process.stdout.write(JSON.stringify(snapshot));
+else {
+  writeFileSync(
+    "site/content.js",
+    "window.JOURNAL = " +
+      JSON.stringify(snapshot).replaceAll("<", "\\u003c") +
+      ";\n",
+  );
+  console.log("Exported", work.length, "stories from", snapshot.source);
+}
