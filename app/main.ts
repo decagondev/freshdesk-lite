@@ -1,7 +1,8 @@
+import { localDelivery } from "../ops/mailbox.ts";
 import { database } from "./database.ts";
 import { service } from "./server.ts";
 const pool = database();
-const app = service(pool, process.env.DESK_BUILD || "local");
+const app = service(pool, process.env.DESK_BUILD || "local", localDelivery);
 app.addHook("onClose", () => pool.end());
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.once(signal, () => void app.close());

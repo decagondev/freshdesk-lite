@@ -4,17 +4,24 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Bootstrap PostgreSQL staging and service readiness (see #11 for current verification and status).
-- **Next** · #12 · Verify sign-in, workspace membership and revocation.
+- **Stage** · Verify workspace identities and membership changes (see #12 for current verification and status).
+- **Next** · #13 · Add audit events and redacted request diagnostics.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#12](https://github.com/decagondev/freshdesk-lite/issues/12) · Verify workspace identities and membership changes
+
+- Added one-time sign-in through a simulated mailbox, scoped sessions, member invitations and immediate revocation. No external emails are sent.
+- **Verification** · Exercise all three roles in two workspaces, missing versus foreign membership, active-session removal, re-invitation, code expiry, single use, logout and rate limits. BUG-003 records a fixed registration-order defect. See the linked PR for results.
+- The staging inbox is local only. Revert the application to disable sign-in while preserving additive tables. Live identity transport remains unverified.
+- **Next** · #13 · Add audit events and redacted request diagnostics.
 
 ## 2026-12-13 · [#11](https://github.com/decagondev/freshdesk-lite/issues/11) · Bootstrap PostgreSQL staging and service readiness
 
 - Added a TypeScript service and a repeatable Compose bootstrap for two synthetic workspaces. Each migration and seed batch runs in a transaction. Tests use randomly named isolated schemas.
 - **Verification** · Run stage twice, then check empty and drifted schema 503s, current schema 200 and build ID, repeat migrations twice and compare seeded identities. Run board and the full check suite. See the linked PR for results.
 - Revert the service build if needed. Stop the dedicated container with stage:stop and preserve its volume. No live data is involved.
-- **Next** · #12 · Verify sign-in, workspace membership and revocation.
+- **Next** · #13 · Add audit events and redacted request diagnostics.
 
 ## 2026-12-13 · F06 · Reconcile board history
 
@@ -46,4 +53,4 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - **Decision** · Evidence, trade-off and any superseded assumption
 - **Verification** · Build, environment, commands, counts and evidence link
 - **Defects** · IDs, mitigation and residual risk
-- **Next** · #12 · Verify sign-in, workspace membership and revocation.
+- **Next** · #13 · Add audit events and redacted request diagnostics.

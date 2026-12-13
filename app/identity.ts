@@ -1,0 +1,176 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { Pool, PoolClient } from "pg";
+import { z } from "zod";
+import { tx } from "./database.ts";
+import { Problem, missing } from "./http.ts";
+
+export type Role = "admin" | "agent" | "requester";
+export type Actor = {
+  workspace_id: string;
+  id: string;
+  role: Role;
+  name: string;
+  workspace: string;
+};
+export type LoginMail = { workspace: string; email: string; code: string };
+export type DeliverLogin = (mail: LoginMail) => Promise<void>;
+const cookie = "desk_session";
+const token = () => randomBytes(24).toString("base64url");
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+const email = z.string().trim().toLowerCase().max(254).email();
+const target = z
+  .object({ workspace: z.string().trim().min(1).max(64), email })
+  .strict();
+const loginLimit = {
+  config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+};
+const publicFields = "m.id,m.workspace_id,m.name,m.role,w.slug AS workspace";
+
+export async function actor(
+  db: Pool | PoolClient,
+  req: FastifyRequest,
+  roles?: Role[],
+): Promise<Actor> {
+  const value = req.cookies[cookie];
+  if (value) {
+    const {
+      rows: [user],
+    } = await db.query<Actor>(
+      `SELECT ${publicFields} FROM sessions s
+     JOIN members m ON (s.workspace_id,s.member_id)=(m.workspace_id,m.id)
+     JOIN workspaces w ON m.workspace_id=w.id
+     WHERE s.digest=$1 AND s.expires_at>now() AND m.active`,
+      [digest(value)],
+    );
+    if (user) {
+      if (roles && !roles.includes(user.role))
+        throw new Problem(403, "Permission required");
+      return user;
+    }
+  }
+  throw new Problem(401, "Sign in required");
+}
+
+async function challenge(
+  db: Pool,
+  deliver: DeliverLogin,
+  workspace: string,
+  address: string,
+) {
+  const code = token();
+  const result = await db.query(
+    `INSERT INTO login_challenges (workspace_id,member_id,digest)
+  SELECT m.workspace_id,m.id,$3 FROM members m JOIN workspaces w ON w.id=m.workspace_id
+  WHERE w.slug=$1 AND m.email=$2 AND m.active`,
+    [workspace, address, digest(code)],
+  );
+  if (result.rowCount) await deliver({ workspace, email: address, code });
+}
+
+export function identity(
+  app: FastifyInstance,
+  db: Pool,
+  deliver: DeliverLogin,
+) {
+  app.post("/v1/login", loginLimit, async (req, res) => {
+    const { workspace, email } = target.parse(req.body);
+    await challenge(db, deliver, workspace, email);
+    return res.code(202).send({ requested: true });
+  });
+  app.post("/v1/verify", loginLimit, async (req, res) => {
+    const { workspace, email, code } = target
+      .extend({ code: z.string().trim().length(32) })
+      .strict()
+      .parse(req.body);
+    const session = token();
+    const user = await tx(db, async (c) => {
+      const {
+        rows: [member],
+      } = await c.query<Actor>(
+        `DELETE FROM login_challenges a USING members m,workspaces w
+       WHERE (a.workspace_id,a.member_id)=(m.workspace_id,m.id)
+       AND w.id=m.workspace_id AND w.slug=$1 AND m.email=$2 AND m.active
+       AND a.digest=$3 AND a.expires_at>now() RETURNING ${publicFields}`,
+        [workspace, email, digest(code)],
+      );
+      if (!member) throw new Problem(401, "Invalid or expired code");
+      await c.query(
+        "INSERT INTO sessions(workspace_id,member_id,digest) VALUES ($1,$2,$3)",
+        [member.workspace_id, member.id, digest(session)],
+      );
+      return member;
+    });
+    res.setCookie(cookie, session, {
+      httpOnly: true,
+      sameSite: "strict",
+      path: "/",
+      maxAge: 28800,
+    });
+    return user;
+  });
+  app.get("/v1/me", (req) => actor(db, req));
+  app.post("/v1/logout", async (req, res) => {
+    await db.query("DELETE FROM sessions WHERE digest=$1", [
+      digest(req.cookies[cookie] || ""),
+    ]);
+    res.clearCookie(cookie, { path: "/" });
+    return res.code(204).send();
+  });
+
+  app.get("/v1/admin/members", async (req) => {
+    const user = await actor(db, req, ["admin"]);
+    return (
+      await db.query(
+        "SELECT id,name,email,role,active FROM members WHERE workspace_id=$1 ORDER BY name,id",
+        [user.workspace_id],
+      )
+    ).rows;
+  });
+  app.post("/v1/admin/members", async (req, res) => {
+    const user = await actor(db, req, ["admin"]);
+    const input = z
+      .object({
+        email,
+        name: z.string().trim().min(1).max(100),
+        role: z.enum(["agent", "requester"]),
+      })
+      .strict()
+      .parse(req.body);
+    const {
+      rows: [member],
+    } = await db.query(
+      `INSERT INTO members(workspace_id,email,name,role)
+    VALUES ($1,$2,$3,$4)
+    ON CONFLICT (workspace_id,email) DO UPDATE SET active=true,name=EXCLUDED.name
+    WHERE NOT members.active AND members.role=EXCLUDED.role RETURNING id,name,role`,
+      [user.workspace_id, input.email, input.name, input.role],
+    );
+    if (!member) throw new Problem(409, "Membership already exists");
+    await challenge(db, deliver, user.workspace, input.email);
+    return res.code(201).send(member);
+  });
+  app.delete("/v1/admin/members/:id", async (req, res) => {
+    const user = await actor(db, req, ["admin"]);
+    const parsed = z.object({ id: z.uuid() }).safeParse(req.params);
+    if (!parsed.success) return missing();
+    const keys = [user.workspace_id, parsed.data.id];
+    await tx(db, async (c) => {
+      const changed = await c.query(
+        "UPDATE members SET active=false WHERE workspace_id=$1 AND id=$2 AND active AND role<>'admin'",
+        keys,
+      );
+      if (!changed.rowCount) missing();
+      await c.query(
+        "DELETE FROM sessions WHERE workspace_id=$1 AND member_id=$2",
+        keys,
+      );
+      await c.query(
+        "DELETE FROM login_challenges WHERE workspace_id=$1 AND member_id=$2",
+        keys,
+      );
+    });
+    return res.code(204).send();
+  });
+}
