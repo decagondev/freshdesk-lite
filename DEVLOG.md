@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Route parsed mail into the correct conversation (see #26 for current verification and status).
-- **Next** · #27 adds the transactional outbox and delivery status for staff email replies.
+- **Stage** · Queue public email replies and recover uncertain sends (see #27 for current verification and status).
+- **Next** · #28 records delivery feedback and checks suppression before enqueue and dispatch.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#27](https://github.com/decagondev/freshdesk-lite/issues/27) · Queue public email replies and recover uncertain sends
+
+- A public reply to an email ticket now commits with one outbox row. The simulated worker preserves the recipient, reply chain, body and send key across restarts. Staff see queued, uncertain or accepted after refreshing. Private notes and portal-only replies stay out of mail.
+- **Verification** · Forced a failed enqueue and verified rollback. Dropped the response after acceptance and retried with two workers. The durable receiver contained one email with the expected parent and matching final Message-ID. Browser checks covered all three labels. Late retries stopped outside the local safety window. See the linked PR for results.
+- Pause by stopping the local send command. Retain uncertain rows for reconciliation. A simulated acceptance is no evidence of live delivery.
+- **Next** · #28 records delivery feedback and checks suppression before enqueue and dispatch.
 
 ## 2026-12-13 · [#26](https://github.com/decagondev/freshdesk-lite/issues/26) · Route parsed mail into the correct conversation
 

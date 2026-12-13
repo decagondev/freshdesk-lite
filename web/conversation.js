@@ -49,7 +49,7 @@ function properties(t) {
 function composer(t) {
   return `<div class="composer">
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
- <form id="replies"><label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ <form id="replies">${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Send reply</button></div></form>
  <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Add private note</button></div></form></div>`;
@@ -138,7 +138,9 @@ export async function conversation(previous = {}, feedback = "") {
         ? "Changes saved."
         : name === "notes"
           ? "Private note added."
-          : "Reply posted.";
+          : t.source === "email"
+            ? "Reply queued for simulated delivery."
+            : "Reply posted.";
       try {
         try {
           await api(
