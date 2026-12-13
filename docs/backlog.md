@@ -1,0 +1,463 @@
+# Delivery backlog
+
+Generated from [planning data](../planning). GitHub tracks live status. IDs link to issues. See the [roadmap](roadmap.md) for scope and sequencing.
+
+## Epics
+
+- [F](https://github.com/decagondev/freshdesk-lite/issues/1) **Workspace and operations** — A small team can operate a private, recoverable helpdesk and identify failures without reading customer bodies.
+- [T](https://github.com/decagondev/freshdesk-lite/issues/2) **Ticket lifecycle** — One history and owner survive edits, reassignment, retries and customer follow-ups.
+- [P](https://github.com/decagondev/freshdesk-lite/issues/3) **Customer portal** — Verified customers can request help and follow only their own conversations.
+- [I](https://github.com/decagondev/freshdesk-lite/issues/4) **Agent inbox** — Agents can find work, claim it, collaborate privately and send a deliberate public answer.
+- [M](https://github.com/decagondev/freshdesk-lite/issues/5) **Email bridge** — One support mailbox turns real mail into tickets and safe, traceable replies.
+- [K](https://github.com/decagondev/freshdesk-lite/issues/6) **Knowledge and templates** — Customers can find published guidance and agents can reuse approved wording.
+- [A](https://github.com/decagondev/freshdesk-lite/issues/7) **Assisted replies** — Agents can review grounded suggestions or abstentions without giving a model authority to send.
+- [R](https://github.com/decagondev/freshdesk-lite/issues/8) **Simple routing** — A lead can test and enable a small set of deterministic creation rules.
+- [X](https://github.com/decagondev/freshdesk-lite/issues/9) **Connectors** — Operators can notify Slack and escalate to GitHub with explicit scope and delivery history.
+- [C](https://github.com/decagondev/freshdesk-lite/issues/10) **Widget, messaging and voice** — Pilot additional channels against the same timeline while preserving identity and channel boundaries.
+
+## W0 · Foundation
+
+Two workspaces pass isolation and recovery checks on a disposable database. Deploy and roll back a staging build.
+
+### [F01](https://github.com/decagondev/freshdesk-lite/issues/11) · Bootstrap the service and database
+
+P0 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires no earlier story
+
+As a developer, I need a reproducible staging skeleton so changes can be exercised from a clean checkout.
+
+- One command migrates Postgres and seeds two isolated demo workspaces with an agent and requester each.
+- Readiness fails if schema is behind and reports the build version after migration.
+
+**Verify** · CI builds an empty database, reruns migrations twice and checks both readiness states.
+
+### [F02](https://github.com/decagondev/freshdesk-lite/issues/12) · Bind identity and roles to a workspace
+
+P0 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires [F01](https://github.com/decagondev/freshdesk-lite/issues/11)
+
+As an administrator, I want to invite and remove staff so access follows current membership.
+
+- Verified sign-in resolves server-side requester, agent and admin grants for the selected workspace.
+- Revocation takes effect on the next request and accessing a foreign resource returns the same result as missing.
+
+**Verify** · Exercise every role against two workspaces including membership removal during an active session.
+
+### [F03](https://github.com/decagondev/freshdesk-lite/issues/13) · Record activity and diagnose failed requests
+
+P0 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires [F02](https://github.com/decagondev/freshdesk-lite/issues/12)
+
+As an operator, I need to trace changes without exposing message bodies.
+
+- Each write records actor, time, workspace, target, event and correlation ID atomically.
+- Only admins can inspect their audit feed and application logs omit content and addresses.
+
+**Verify** · Force rollback and assert no orphan event then correlate a successful change with redacted logs.
+
+### [F04](https://github.com/decagondev/freshdesk-lite/issues/14) · Deploy and restore a staging workspace
+
+P0 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires [F03](https://github.com/decagondev/freshdesk-lite/issues/13)
+
+As an operator, I want a tested recovery path before storing real requests.
+
+- A tagged release deploys with isolated configuration and rolls back to the prior compatible build.
+- Restore a backup into an empty environment with outbound sends disabled and record elapsed time and missing records.
+
+**Verify** · Compare seeded counts and visibility before and after restore and document recovery objectives.
+
+
+## W1 · Portal pilot
+
+A verified requester and an agent finish a ticket in staging including concurrent edits and private notes. Pass the pilot checklist.
+
+### [T01](https://github.com/decagondev/freshdesk-lite/issues/15) · Create a ticket and first message
+
+P0 · M · Epic [T](https://github.com/decagondev/freshdesk-lite/issues/2) · Requires [F03](https://github.com/decagondev/freshdesk-lite/issues/13)
+
+As a requester, I want a stable reference to my question so I can follow it.
+
+- A valid subject and body create one open unassigned ticket, a workspace number and a public first message in one transaction.
+- Repeating the same request key returns the original ticket and conflicting reuse fails.
+
+**Verify** · Submit twice concurrently then fail message insertion and verify no partial ticket.
+
+### [T02](https://github.com/decagondev/freshdesk-lite/issues/16) · Maintain ownership and ticket state
+
+P0 · M · Epic [T](https://github.com/decagondev/freshdesk-lite/issues/2) · Requires [T01](https://github.com/decagondev/freshdesk-lite/issues/15)
+
+As an agent, I need to claim and prioritise work so another agent can see its state.
+
+- Agent can claim, hand off to active staff, change priority and move through the documented lifecycle.
+- Version conflicts return the current version without overwriting ownership and inactive assignees are refused.
+
+**Verify** · Race two claims and exercise every legal and forbidden transition.
+
+### [T03](https://github.com/decagondev/freshdesk-lite/issues/17) · Append public replies and internal notes
+
+P0 · M · Epic [T](https://github.com/decagondev/freshdesk-lite/issues/2) · Requires [T02](https://github.com/decagondev/freshdesk-lite/issues/16)
+
+As an agent, I want separate public and private messages so collaboration stays private.
+
+- Notes are staff-only across all projections and never schedule outbound delivery.
+- Requester replies reopen pending or resolved tickets and closed history stays immutable with a linked follow-up.
+
+**Verify** · Replay a requester reply twice and verify one public event and no note text in customer JSON.
+
+### [P01](https://github.com/decagondev/freshdesk-lite/issues/18) · Open a request in the portal
+
+P0 · S · Epic [P](https://github.com/decagondev/freshdesk-lite/issues/3) · Requires [T01](https://github.com/decagondev/freshdesk-lite/issues/15)
+
+As a customer, I want an accessible form so I can report a problem.
+
+- Verified users submit subject and text and reach a confirmation with a ticket number.
+- Validation preserves input, blocks blank content and prevents duplicate submissions.
+
+**Verify** · Keyboard-submit a valid request then simulate a dropped response and retry.
+
+### [P02](https://github.com/decagondev/freshdesk-lite/issues/19) · Read and continue my requests
+
+P0 · M · Epic [P](https://github.com/decagondev/freshdesk-lite/issues/3) · Requires [P01](https://github.com/decagondev/freshdesk-lite/issues/18), [T03](https://github.com/decagondev/freshdesk-lite/issues/17)
+
+As a customer, I need a list and timeline so I can follow up.
+
+- List and detail show only my tickets and public events in stable order with a reply action.
+- A closed ticket offers a linked follow-up and no customer route returns staff-only fields.
+
+**Verify** · Use two browser contexts to check filtering, private notes, reopen and closed follow-up.
+
+### [I01](https://github.com/decagondev/freshdesk-lite/issues/20) · Triage unassigned and owned queues
+
+P0 · M · Epic [I](https://github.com/decagondev/freshdesk-lite/issues/4) · Requires [T02](https://github.com/decagondev/freshdesk-lite/issues/16)
+
+As an agent, I need an ordered inbox so I can pick the next request.
+
+- Mine, Unassigned and All support status and priority filters with updated time and ID tie-break.
+- Claiming from a row updates counts and conflicts preserve the losing agent’s filters.
+
+**Verify** · Seed equal timestamps across pages and race two agents on a single row.
+
+### [I02](https://github.com/decagondev/freshdesk-lite/issues/21) · Work a conversation in one view
+
+P0 · M · Epic [I](https://github.com/decagondev/freshdesk-lite/issues/4) · Requires [I01](https://github.com/decagondev/freshdesk-lite/issues/20), [T03](https://github.com/decagondev/freshdesk-lite/issues/17)
+
+As an agent, I want the timeline and properties together so I can answer in context.
+
+- Requester, source, priority, assignee, state and history are readable and editable where permitted.
+- Composer always labels recipient or private mode and switching modes never copies a note into a reply.
+
+**Verify** · Post a note then a public reply in separate modes and inspect both sides in browsers.
+
+### [I03](https://github.com/decagondev/freshdesk-lite/issues/22) · Find a ticket and resume triage
+
+P1 · S · Epic [I](https://github.com/decagondev/freshdesk-lite/issues/4) · Requires [I02](https://github.com/decagondev/freshdesk-lite/issues/21)
+
+As an agent, I need direct lookup and stable filters so I can return to work.
+
+- Search matches exact number or subject text within the current workspace and combines with filters.
+- Back navigation restores the previous query and a no-match state offers a reset.
+
+**Verify** · Check matching numbers across workspaces, query escaping and browser history.
+
+### [F05](https://github.com/decagondev/freshdesk-lite/issues/23) · Rehearse the portal pilot
+
+P0 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires [P02](https://github.com/decagondev/freshdesk-lite/issues/19), [I02](https://github.com/decagondev/freshdesk-lite/issues/21), [F04](https://github.com/decagondev/freshdesk-lite/issues/14)
+
+As a release lead, I need evidence that a small team can use the service safely.
+
+- Run the complete portal journey on staging including keyboard navigation, narrow screens, isolation and conflicts.
+- Record response timings, alert owner, rollback drill and any blockers in the living logs.
+
+**Verify** · Run the W1 gate in docs/quality.md against a fresh build and retain its report.
+
+
+## W2 · Email pilot
+
+Round-trip real test mail through one approved mailbox. Prove duplicate handling, suppression and recovery before inviting customers.
+
+### [M01](https://github.com/decagondev/freshdesk-lite/issues/24) · Prove one receiving and sending domain
+
+P0 · S · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [F05](https://github.com/decagondev/freshdesk-lite/issues/23)
+
+As an operator, I need a verified pilot mailbox to establish mail feasibility.
+
+- Record DNS and alignment checks for a dedicated test subdomain plus actual provider identifiers and retrieved headers.
+- Confirm how trusted sender evidence is obtained and fail closed to review if unavailable.
+
+**Verify** · Send controlled round trips to Gmail and Outlook test inboxes and compare original raw headers.
+
+### [M02](https://github.com/decagondev/freshdesk-lite/issues/25) · Accept inbound events durably
+
+P0 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M01](https://github.com/decagondev/freshdesk-lite/issues/24)
+
+As an agent, I need inbound mail retained even if processing stalls.
+
+- Verified events are stored once before acknowledgement and unrecognised mailboxes create no tickets.
+- A worker fetches headers and text, handles fetch failures and holds unsupported parts for review.
+
+**Verify** · Replay one event and a second event for the same email, interrupt fetch then resume.
+
+### [M03](https://github.com/decagondev/freshdesk-lite/issues/26) · Thread or hold incoming mail
+
+P0 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M02](https://github.com/decagondev/freshdesk-lite/issues/25)
+
+As an agent, I need replies attached only when the matching conversation is clear.
+
+- Normalised parent IDs and verified participant checks select exactly one in-scope ticket or create a fresh request.
+- Conflicts, unknown reply chains and weak matches enter review and automated messages never start loops.
+
+**Verify** · Run the threading golden set through the real adapter and inspect open, resolved and closed cases.
+
+### [M04](https://github.com/decagondev/freshdesk-lite/issues/27) · Queue and send a public email reply
+
+P0 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M01](https://github.com/decagondev/freshdesk-lite/issues/24), [I02](https://github.com/decagondev/freshdesk-lite/issues/21)
+
+As an agent, I want to see whether my reply was accepted without duplicating it.
+
+- Commit a public email message and one outbox row atomically and display queued, accepted or uncertain status.
+- Send with stable idempotency and threading headers, persist the actual sent Message-ID and never send internal notes.
+
+**Verify** · Fail after provider acceptance then restart the worker and prove one received email.
+
+### [M05](https://github.com/decagondev/freshdesk-lite/issues/28) · Handle delivery feedback and suppression
+
+P0 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M04](https://github.com/decagondev/freshdesk-lite/issues/27)
+
+As an operator, I want bounces and complaints visible so failed addresses stop receiving sends.
+
+- Verified events update per-recipient delivery history and terminal suppression survives late delivered events.
+- Both composer and worker block suppressed addresses and explain the next action.
+
+**Verify** · Simulate duplicate, delayed, transient, hard bounce and complaint events in different orders.
+
+### [M06](https://github.com/decagondev/freshdesk-lite/issues/29) · Recover held mail and rehearse cutover
+
+P0 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M03](https://github.com/decagondev/freshdesk-lite/issues/26), [M05](https://github.com/decagondev/freshdesk-lite/issues/28)
+
+As an operator, I need a review queue and a switch to pause sends.
+
+- Authorised reviewers can release as new, confirm a valid match or dismiss with an audited reason and no automatic reply.
+- Show oldest queued age, failed attempts and suppression totals and verify pause and resume without replaying completed sends.
+
+**Verify** · Run the mail pilot matrix with a worker outage, record proof and rehearse reverting the mailbox route.
+
+### [M07](https://github.com/decagondev/freshdesk-lite/issues/30) · Handle small attachments behind a flag
+
+P2 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As a customer, I want to share a screenshot without publishing a file URL.
+
+- Allow bounded supported types only after scanning, with short-lived access checked against ticket visibility.
+- Failed checks leave a visible placeholder and private attachments inherit note visibility.
+
+**Verify** · Check expiry, oversized and unsupported files, scanner outage and cross-requester isolation.
+
+
+## W3 · Self-service and assistance
+
+Publish an article, answer with a template and separately qualify the optional draft feature. Keep drafts off if evaluation fails.
+
+### [K01](https://github.com/decagondev/freshdesk-lite/issues/31) · Author and publish guidance
+
+P1 · M · Epic [K](https://github.com/decagondev/freshdesk-lite/issues/6) · Requires [F05](https://github.com/decagondev/freshdesk-lite/issues/23)
+
+As an editor, I want to maintain articles so users see approved instructions.
+
+- Staff draft a revision under a category and folder and an admin publishes or withdraws it.
+- Editing a published article creates a draft without changing the public version until approval.
+
+**Verify** · Publish v1, save v2, compare public views and withdraw while a search is active.
+
+### [K02](https://github.com/decagondev/freshdesk-lite/issues/32) · Search articles before submitting
+
+P1 · M · Epic [K](https://github.com/decagondev/freshdesk-lite/issues/6) · Requires [K01](https://github.com/decagondev/freshdesk-lite/issues/31), [P02](https://github.com/decagondev/freshdesk-lite/issues/19)
+
+As a customer, I want relevant guidance while retaining a clear route to support.
+
+- Portal lists public categories and ranks published title and body matches with stable links.
+- Empty results offer ticket creation with input preserved and withdrawn content disappears from reads and search.
+
+**Verify** · Run labelled queries in two workspaces and compare top results, no-match and withdrawal.
+
+### [K03](https://github.com/decagondev/freshdesk-lite/issues/33) · Maintain a reply library
+
+P1 · S · Epic [K](https://github.com/decagondev/freshdesk-lite/issues/6) · Requires [I02](https://github.com/decagondev/freshdesk-lite/issues/21)
+
+As a team lead, I want shared replies so common answers stay consistent.
+
+- Agents manage personal snippets and admins manage team snippets with names, folders and permitted placeholders.
+- Unknown placeholders fail validation and personal text stays invisible to colleagues.
+
+**Verify** · Exercise create, edit, archive and visibility with two staff accounts.
+
+### [K04](https://github.com/decagondev/freshdesk-lite/issues/34) · Insert an editable canned response
+
+P1 · S · Epic [K](https://github.com/decagondev/freshdesk-lite/issues/6) · Requires [K03](https://github.com/decagondev/freshdesk-lite/issues/33)
+
+As an agent, I want a preview so I can personalise a reply.
+
+- Search accessible snippets, substitute only approved values and insert into the public draft at the cursor.
+- Missing values block insertion and no selection or edit can send a reply.
+
+**Verify** · Test punctuation, missing names, repeated tokens and explicit send in the browser.
+
+### [A01](https://github.com/decagondev/freshdesk-lite/issues/35) · Retrieve eligible evidence for a draft
+
+P1 · M · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Requires [K02](https://github.com/decagondev/freshdesk-lite/issues/32), [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As an agent, I want suggestions based only on current public guidance.
+
+- Explicit request selects up to three published revisions in the ticket workspace from public text only.
+- No match, withdrawn content and restricted topics produce structured abstention with no model call.
+
+**Verify** · Use labelled support questions to measure recall and inspect the exact provider-bound payload.
+
+### [A02](https://github.com/decagondev/freshdesk-lite/issues/36) · Generate a bounded suggestion
+
+P1 · M · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Requires [A01](https://github.com/decagondev/freshdesk-lite/issues/35)
+
+As an agent, I need a cited draft or a clear reason to write manually.
+
+- A disabled-by-default provider returns text and source IDs under a timeout and per-workspace budget with no tools.
+- Reject missing or unrelated citations, unsupported commitments and stale revisions and fall back on provider failure.
+
+**Verify** · Run candidate output against the draft harness and simulate unavailable, malformed and late responses.
+
+### [A03](https://github.com/decagondev/freshdesk-lite/issues/37) · Review, edit or discard a suggestion
+
+P1 · S · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Requires [A02](https://github.com/decagondev/freshdesk-lite/issues/36), [K04](https://github.com/decagondev/freshdesk-lite/issues/34)
+
+As an agent, I need to compare the draft with its sources before sending.
+
+- Show evidence links, generation label and editable insert alongside discard with no automatic delivery.
+- New customer activity or article withdrawal invalidates stale suggestions and actions record minimal audit data.
+
+**Verify** · Verify generation, insertion, editing and discard create no outbox item until the normal send action.
+
+### [A04](https://github.com/decagondev/freshdesk-lite/issues/38) · Qualify or disable draft assistance
+
+P1 · M · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Requires [A03](https://github.com/decagondev/freshdesk-lite/issues/37)
+
+As a release lead, I want a repeatable decision before exposing suggestions.
+
+- Freeze a held-out set, record versioned model and prompt results and reconcile two independent human reviews.
+- Publish quality, latency and cost results with rollback evidence and leave the flag off on any hard failure.
+
+**Verify** · Run the AI release protocol in docs/quality.md and compare with canned-only handling.
+
+
+## W4 · Optional routing and connectors
+
+Enable only requested connectors. Demonstrate independent disable, replay safety and removal per integration.
+
+### [R01](https://github.com/decagondev/freshdesk-lite/issues/39) · Preview ordered routing rules
+
+P2 · M · Epic [R](https://github.com/decagondev/freshdesk-lite/issues/8) · Requires [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As a lead, I want simple creation rules so repeatable triage is consistent.
+
+- Admin can order and disable conditions on mailbox and subject with assignment or priority actions.
+- Dry run explains the first match without writing and invalid targets block publication.
+
+**Verify** · Run overlapping, disabled and no-match examples and compare the preview to expected actions.
+
+### [R02](https://github.com/decagondev/freshdesk-lite/issues/40) · Apply routing once on creation
+
+P2 · S · Epic [R](https://github.com/decagondev/freshdesk-lite/issues/8) · Requires [R01](https://github.com/decagondev/freshdesk-lite/issues/39)
+
+As an agent, I want to know why a ticket reached me.
+
+- Record rule version and result once per new ticket and never chain events or send messages.
+- Inactive targets leave work unassigned with a reason and disabling rules restores manual triage.
+
+**Verify** · Replay a creation event and confirm manual reassignment is preserved.
+
+### [X01](https://github.com/decagondev/freshdesk-lite/issues/41) · Deliver a minimal integration event
+
+P2 · M · Epic [X](https://github.com/decagondev/freshdesk-lite/issues/9) · Requires [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As an administrator, I want a controllable connector so retries are traceable.
+
+- Configure an approved destination and emit signed versioned event IDs and ticket references without body or requester fields.
+- Bounded retries end in a review queue with audited replay and per-destination pause.
+
+**Verify** · Consumer contract test covers timeout, duplicate delivery, removal and payload minimisation.
+
+### [X02](https://github.com/decagondev/freshdesk-lite/issues/42) · Notify a Slack channel
+
+P2 · S · Epic [X](https://github.com/decagondev/freshdesk-lite/issues/9) · Requires [X01](https://github.com/decagondev/freshdesk-lite/issues/41)
+
+As a lead, I want a short alert when urgent work arrives.
+
+- An opted-in workspace posts a reference, priority and staff-only link to one selected channel.
+- Disable stops new dispatch and rejected destinations surface a configuration error.
+
+**Verify** · Use a fake receiver to verify urgent-only filtering and the timeout policy without exposing note text.
+
+### [X03](https://github.com/decagondev/freshdesk-lite/issues/43) · Escalate a ticket to GitHub
+
+P2 · M · Epic [X](https://github.com/decagondev/freshdesk-lite/issues/9) · Requires [X01](https://github.com/decagondev/freshdesk-lite/issues/41)
+
+As an agent, I need a linked engineering issue with a reviewed summary.
+
+- An authorised agent previews an edited summary and confirms a single issue in an approved repository.
+- Store the issue URL on the staff timeline and hold uncertain creates for reconciliation before retry.
+
+**Verify** · Mock success, denied installation, ambiguous timeout and repeated clicks and verify one external link.
+
+
+## W5 · Optional channels
+
+Validate each channel separately with a pilot owner, a fallback path and evidence of demand before expansion.
+
+### [C01](https://github.com/decagondev/freshdesk-lite/issues/44) · Embed articles and an offline form
+
+P2 · M · Epic [C](https://github.com/decagondev/freshdesk-lite/issues/10) · Requires [K02](https://github.com/decagondev/freshdesk-lite/issues/32), [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As a site owner, I want a small support widget that works when agents are offline.
+
+- An approved origin loads an accessible widget offering public search and verified ticket submission.
+- Use the portal as a fallback if embedding fails and do not expose previous requests to anonymous visitors.
+
+**Verify** · Test allowed and unlisted origins, keyboard close, mobile layout and offline submission.
+
+### [C02](https://github.com/decagondev/freshdesk-lite/issues/45) · Pilot live chat handoff
+
+P2 · M · Epic [C](https://github.com/decagondev/freshdesk-lite/issues/10) · Requires [C01](https://github.com/decagondev/freshdesk-lite/issues/44)
+
+As a visitor, I want a conversation that survives reconnects.
+
+- A scoped session maps ordered chat messages to a single ticket with acknowledgement and resume cursor.
+- Agent unavailability offers an asynchronous follow-up and ending chat prevents further writes to that session.
+
+**Verify** · Disconnect after send, replay the last event and reconnect from two windows without duplicate messages.
+
+### [C03](https://github.com/decagondev/freshdesk-lite/issues/46) · Pilot one messaging adapter
+
+P2 · M · Epic [C](https://github.com/decagondev/freshdesk-lite/issues/10) · Requires [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As an agent, I want to answer opted-in messaging customers in their original channel.
+
+- Deduplicate provider IDs and keep verified channel identity separate from email identity.
+- Show send eligibility, reject unsupported outbound templates or expired windows and honour opt-out.
+
+**Verify** · Use a simulated clock at the provider window boundary plus duplicate and opted-out fixtures.
+
+### [C04](https://github.com/decagondev/freshdesk-lite/issues/47) · Log a call or callback request
+
+P2 · S · Epic [C](https://github.com/decagondev/freshdesk-lite/issues/10) · Requires [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As an agent, I want a ticket trail for phone enquiries.
+
+- Capture a manual call outcome, optional callback and customer-confirmed reference with a private summary.
+- No recording or automatic contact merging and an unknown caller can start an unlinked request.
+
+**Verify** · Test shared phone numbers, repeated submissions and requester-visible history.
+
+### [C05](https://github.com/decagondev/freshdesk-lite/issues/48) · Trial a provider call event
+
+P2 · M · Epic [C](https://github.com/decagondev/freshdesk-lite/issues/10) · Requires [C04](https://github.com/decagondev/freshdesk-lite/issues/47)
+
+As an operator, I need missed calls routed for review if call volume justifies it.
+
+- An opted-in adapter associates a provider call ID with one callback task and explicit staff confirmation.
+- Ignore audio and transcript fields and disabling ingestion preserves existing work.
+
+**Verify** · Replay out-of-order ringing, missed and completed events and verify one final outcome.

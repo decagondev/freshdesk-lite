@@ -1,0 +1,54 @@
+# One-mailbox pilot
+
+Scope · M01–07. This is a design and a test plan. No DNS or mailbox changes have been made.
+
+## Provider decision
+
+Trial a managed inbound and outbound service on a dedicated test subdomain. Resend is the first candidate because it documents [inbound content retrieval](https://resend.com/docs/dashboard/receiving/get-email-content), [sent Message-ID access](https://resend.com/changelog/message-id-for-sent-emails) and [idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys). Keep an adapter with receive, fetch, send and delivery-event mapping operations. Compare against the team's existing mail provider if domain control, trusted authentication results, regional processing, retention or pricing fail the pilot. Avoid running an SMTP server.
+
+1. Use controlled test accounts and a dedicated routing address. Record current configuration and the rollback owner. Verify receiving route, return path and sender domain independently. Leave primary business MX records alone.
+2. Check SPF, DKIM, DMARC alignment, transport encryption and actual received headers. Follow [Google sender guidance](https://support.google.com/mail/answer/81126), including requirements that vary by volume and type. Use a stable From identity and monitored Reply-To. Keep support traffic separate from promotions. Recheck requirements before rollout.
+3. Prove both directions with two mailbox providers. Confirm the receiving service supplies trustworthy sender-authentication evidence. A verified provider callback authenticates the event source only. A From string by itself cannot establish requester identity. If evidence is insufficient, hold for verification via the portal. Validate forwarding behaviour before accepting forwarded traffic.
+
+## Inbound sequence
+
+Check the [provider signature](https://resend.com/docs/webhooks/verify-webhooks-requests) against the original event bytes. Resolve the mailbox from configured envelope routing. Reject invalid events. Save the event ID with a unique provider/account constraint and commit before acknowledging. A duplicate already committed is safe to acknowledge. On database failure let delivery retry. Fetch body and headers in the worker because the notification carries metadata. Cap fetch size, retries and time. Preserve a reviewable error on failure.
+
+Use a second unique key for the provider email within the mailbox. Index the actual Internet Message-ID separately from the provider record ID. If identical Internet IDs arrive under different provider IDs, compare sender and a content fingerprint. Identical retransmission is a no-op and conflicting reuse goes to review. Parse MIME with a maintained library, prefer plain text, render sanitised content and show omitted attachment placeholders. Keep quote trimming reversible. Avoid storing raw MIME indefinitely.
+
+Use [RFC 5322 `3.6.4](https://www.rfc-editor.org/rfc/rfc5322.html#section-3.6.4) to parse In-Reply-To and References into a set of parent identifiers. Preserve identifier case and remove syntax consistently. Evaluate in this order within one workspace and mailbox. The [golden set](../evals/thread.json) starts after normalisation.
+
+| Evidence | Decision |
+| --- | --- |
+| Committed duplicate | Return previous outcome without a second append |
+| Bounce, complaint, auto-response or own loop | Route delivery events separately, suppress automatic replies and omit from customer intake. See [RFC 3834](https://www.rfc-editor.org/rfc/rfc3834.html). |
+| Sender evidence missing, multiple destination mailboxes or unverified forwarded identity | Hold for review |
+| Trusted new message with no parents and no ticket hint | Create one open ticket, with a channel identity scoped to that mailbox |
+| Hint alone, all parents unknown, multiple local matches, different requester or conflicting hint | Hold without disclosing any candidate history |
+| Exactly one local match and verified original requester | Append when open, reopen pending or resolved, create a linked follow-up for a closed ticket |
+
+Unknown older references alongside one valid match are tolerated. Never match by similar subjects, display names, phone numbers or a CC alone. A reviewer may dismiss, create new or confirm a verified association with an audit reason. Re-evaluate against current state under lock. If a sent ID is still being recorded, recheck the held reply before manual review.
+
+## Outbound sequence
+
+The public reply and outbox entry commit together with a stable logical send key. Portal-only conversations stay in the portal unless a separate notification policy is enabled. Notes produce no send job. Show destination, queued state and subsequent outcome to staff. Use the last public mail parent for In-Reply-To and its reference chain plus parent for References. Save the final Internet Message-ID returned by the provider. A subject reference helps the user recognise the ticket.
+
+A worker leases pending jobs and rechecks workspace, recipient suppression and pause state. Freeze recipient and body for each idempotency key. On timeout retry the same payload and key within the provider window. Proposed delays are 1, 5, 20 and 60 minutes with jitter, respecting provider backoff. Resend documents a 24-hour key lifetime. Stop automatic retries earlier than expiry. Reconcile uncertain submissions with provider records before any new send. No exactly-once guarantee across providers.
+
+| Event | Staff view and next step |
+| --- | --- |
+| Accepted | Await recipient-server feedback. Do not promise inbox placement. |
+| Delivered | Record delivery time. Late acceptance must not downgrade delivery. |
+| Deferred | Wait for provider outcome while the provider is still attempting delivery. |
+| Permanent bounce or complaint | Suppress further sends to that address within scope, including pending jobs. Show a reason and require reviewed correction. |
+| Late event after suppression | Preserve history without clearing suppression. Hold unmatched events for reconciliation. |
+
+## Pilot runbook
+
+Use a synthetic mailbox and record provider ID, Internet IDs, expected ticket, observed ticket, agent-visible state and timestamp for each run. Redact bodies and addresses in evidence.
+
+- Round-trip plain text, HTML, changed subjects, stripped headers, long references, out-of-order replies and different senders. Expect the decision table above.
+- Replay the same event, replay a message via a different event and interrupt the worker after acceptance. Prove one public reply and no unintended second send.
+- Simulate a complaint, a hard bounce and a late success using provider test fixtures. Confirm that queued work honours suppression.
+- Check inbox and spam placement manually for the controlled recipients. Record actual authentication results. No production cutover with an unresolved alignment failure or unexplained cross-thread append.
+- For rollback, pause dispatch, restore the previous test route, reconcile queued and accepted IDs and resume only reviewed work. Keep inbound evidence available for review.

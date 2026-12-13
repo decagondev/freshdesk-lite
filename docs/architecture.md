@@ -1,0 +1,109 @@
+# Architecture and product contracts
+
+**Target** · Small support team, one initial mailbox, English UI, verified customers. The lab is a disposable reference implementation. Its user selector, in-memory store and keyword matcher must stay local. W0 introduces production foundations in a separate application.
+
+## Decisions
+
+| Decision | Rationale and cost | Revisit when |
+| --- | --- | --- |
+| One modular TypeScript application, Node 24, server-rendered web UI with interactive components, JSON endpoints and a worker from the same repository | One language across browser, server and tests. One migration path and shared transactions. Worker can scale separately. Enforce imports at module boundaries. | A measured bottleneck, independent availability requirement or separate owning team justifies splitting a module. |
+| Postgres for primary data, text search and transactional outbox | One recovery point. Avoid synchronising several stores. Polling adds latency and requires indexes and job leases. | Search relevance or job backlog misses a measured target after tuning. |
+| Managed identity and managed email behind interfaces | Reduce account lifecycle and delivery operations. Still need local membership checks, recovery procedures and provider contract tests. | Residency, cost, trusted sender signals or integration requirements fail pilot checks. |
+| Plain text first and explicit channel selection | Reduces formatting surprises and makes the recipient visible. No reply-all, attachment downloads, message merge or auto-forward by default. | Pilot feedback and isolation tests justify each addition. |
+
+### Critical path
+
+```mermaid
+flowchart LR
+  Portal[Portal] --> Access[Identity and access]
+  Inbox[Agent inbox] --> Access
+  Access --> Tickets[Tickets and conversations]
+  Inbox --> Assist[Draft assistant]
+  Portal --> KB[Public knowledge]
+  Assist --> KB
+  Assist --> Preview[Agent review]
+  Preview --> Access
+  Mail[Verified mail intake] --> Queue[Durable receipt]
+  Queue --> Match[Thread decision]
+  Match --> Tickets
+  Match --> Hold[Review queue]
+  Tickets --> DB[(Postgres commit)]
+  DB --> Worker[Outbox worker]
+  Worker --> Sender[Mail provider]
+  Worker --> Links[Optional connectors]
+```
+
+The diagram shows logical flow. All browser requests pass through access checks. The draft module has no send capability. Writes go through the owning module. A service operation can share a database transaction with other module operations without letting one module update another's tables directly.
+
+## Ownership and invariants
+
+All business rows carry workspace_id. Use opaque IDs and composite foreign keys including workspace_id. Ticket numbers are unique only inside the workspace. Store UTC timestamps and a per-ticket sequence for timeline order.
+
+| Module | Owns | Contract |
+| --- | --- | --- |
+| Identity | Workspace, membership, contact, verified channel identity | Derive actor and workspace from the session. Resolve a contact separately from a staff login. Recheck active membership on read, write and export. |
+| Tickets | Ticket, participant, message, activity, command receipt | Own all lifecycle changes. Unique ticket sequence. Require a version for staff edits and an idempotency key for retryable writes. A private note can never be reclassified by editing. |
+| Portal and inbox | Read projections and query preferences | Use distinct public and staff serializers. Never send hidden notes to the browser for client-side filtering. Paginate by updated_at and ID. |
+| Mail | Mailbox, external message map, inbound receipt, suppression, delivery history | Normalise sender and references, then call a ticket command. Separate logical messages, provider acceptance and recipient outcomes. See [mail contract](email.md). |
+| Knowledge | Category, folder, article, revision, publication pointer | Search and retrieval read only current eligible revisions. Withdrawal removes access immediately. Keep version references for audit. |
+| Templates | Snippet and team or personal scope | Substitute approved fields once, escape for the output context, reject missing fields and keep preview editable. |
+| Assistance | Evidence selection, ephemeral suggestion, feedback | Input is limited to necessary public context and published sources. Output is a suggestion or abstention. No tools, direct customer actions, account decisions or automatic send. |
+| Operations | Audit events, delivery outbox, leases, failed jobs | Commit mutation, audit and pending work together. No external network calls inside a write transaction. |
+| Optional modules | Rule versions, connector subscriptions, channel conversations | Consume allowlisted events or invoke the same ticket commands. Disabled by default per workspace. |
+
+### Access matrix
+
+| Capability | Visitor | Verified requester | Agent | Admin |
+| --- | --- | --- | --- | --- |
+| Published guidance | Public only | Public only | Yes | Yes |
+| Open and read requests | No | Own only | Workspace | Workspace |
+| Reply | No | Own public thread | Workspace, visible recipient | Same |
+| Notes, claim, resolve | No | No | Workspace | Workspace |
+| Draft articles and personal snippets | No | No | Yes | Yes |
+| Publish, manage team snippets, review held mail, configure staff and integrations | No | No | No | Yes |
+
+No implicit access via a company domain, guessed ticket number, phone number or CC. Apply the same visibility rules to counts, search, attachments, exports, notifications, logs and retrieval. Contacts across channels remain separate until verified and deliberately linked.
+
+## Lifecycle
+
+1. Creation commits an open ticket at normal priority, unassigned, with its first public message. Priority options are low, normal, high and urgent. Assignment is independent from state.
+2. Agents can move open to pending or resolved, pending to open or resolved, and resolved to open or closed. Pending means waiting for the requester. Closing is a deliberate staff action. No timer runs.
+3. A public customer reply keeps open open and returns pending or resolved to open. A response to a closed ticket starts a linked new request. Private notes never change state or create delivery work. A public agent response leaves state unchanged unless the agent explicitly selects a legal transition.
+4. Closed history is immutable. Duplicate commands return the prior result. Record actor, original time, cause and previous and next values for state changes. Keep note bodies out of the audit feed.
+
+## HTTP and event sketch
+
+| Operation | Input and result |
+| --- | --- |
+| POST /v1/me/tickets | Subject, body and Idempotency-Key. Derive requester. Return 201 with ID, number and version. Same key and payload returns original result. Reject conflicting reuse. |
+| GET /v1/me/tickets and /v1/me/tickets/{id} | Owner-scoped public projection and cursor. Missing and foreign tickets return 404. |
+| POST /v1/me/tickets/{id}/replies | Append as requester with request key. Return new linked number for closed tickets. |
+| GET /v1/agent/tickets | Queue, status, priority, query and cursor. Return scoped rows, counts and next cursor. |
+| PATCH /v1/agent/tickets/{id} | Owner, state or priority plus If-Match version. Stale writes return 412. Reload, preserve local edits and explicitly reconfirm. |
+| POST /v1/agent/tickets/{id}/replies or /notes | Separate commands, version and key. Public sends return message and optional pending delivery ID. Reject recipient fields on notes. |
+| GET /v1/articles?q=… | Published title, excerpt and revision ID. Recheck visibility on detail reads. |
+| POST /v1/agent/tickets/{id}/suggestions | Return draft, cited revisions and ticket version or a reason for abstention. Recheck source eligibility on insert. |
+
+Validate bounds and workflow state on the server. Invalid input returns field errors. Log correlation IDs instead of bodies. A retry key is scoped to workspace, actor and operation with a payload fingerprint. Store a unique constraint and serialize state changes at ticket level. Within a transaction, check for a completed retry before rejecting an old version.
+
+Example event for internal dispatch, with synthetic identifiers only.
+
+```json
+{"event_id":"evt_01","type":"ticket.created.v1","workspace_id":"ws_1","ticket_id":"t_42","version":1,"occurred_at":"2026-12-13T12:00:00Z","correlation_id":"c_55"}
+```
+
+A worker leases rows, increments attempts, calls adapters outside locks and records completion. Consumers deduplicate event IDs. Recheck current permissions and subscription state on replay. An out-of-order event cannot undo newer state. Index pending jobs by next attempt and queue reads by workspace, owner, state, updated time and ID. Rehearse migration rollback with additive schema changes before removal.
+
+## Optional ports
+
+- **Rules.** On creation only, evaluate a bounded ordered list of mailbox equality and literal subject contains conditions. First enabled match wins. Apply assignment or priority once before publishing the created event. Record version and decision. No chained actions.
+- **Outbound events.** Per-workspace approved destinations, minimal payload, delivery ID, timestamp and signature. Rotate credentials through managed configuration. Retry transient failures only for idempotent destinations. Show paused, failed and replayed states.
+- **Slack.** One approved channel using [incoming webhooks](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/). Post urgent reference, priority and staff link. No customer text. Review ambiguous timeouts manually.
+- **GitHub.** One approved repository via a scoped installation with [Issues write access](https://docs.github.com/en/rest/issues/issues). Agent reviews a redacted summary before creation. Store one link per escalation and reconcile uncertain outcomes. The Windows GH account used to manage this development project is separate from any future runtime integration.
+- **Chat.** Embedded form first. For live handoff use a scoped conversation ID, client message UUID, server sequence, reconnect cursor and expiry. Start with HTTP posts and server-sent events. Fall back to the form if unstaffed. Never replay a prior visitor's history on a shared browser.
+- **Messaging.** Map provider conversation and message IDs, consent and last inbound time. For a WhatsApp pilot enforce the [customer service window](https://www.twilio.com/docs/whatsapp/key-concepts) at dispatch as well as compose. Initially reject outbound messages outside the 24-hour window. Recheck current provider rules at launch.
+- **Voice.** Manual callback first. A later provider adapter may ingest call state and timestamps only. Confirm identity before linking. Keep audio, transcription and automated calling out of scope.
+
+## Operations before live data
+
+Choose a deployment region, define backup retention and restore targets, document who can export or erase records, and test deletion propagation through derived data. Keep local, staging and production identities and destinations isolated. Require reviewed configuration for outbound traffic. Rate-limit intake and generation per workspace. Alert on sustained queue age, provider rejection, unprocessed receipts and repeated worker failures. Every alert needs a named responder, pause procedure and recovery check. These are operational health checks independent of any SLA engine.

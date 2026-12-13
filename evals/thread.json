@@ -1,0 +1,210 @@
+{
+  "base": {
+    "mailbox": "help",
+    "sender": "maya",
+    "trusted": true,
+    "tickets": [
+      {
+        "id": "T1",
+        "state": "open",
+        "ids": [
+          "one"
+        ],
+        "requester": "maya",
+        "mailbox": "help"
+      },
+      {
+        "id": "T2",
+        "state": "resolved",
+        "ids": [
+          "two"
+        ],
+        "requester": "maya",
+        "mailbox": "help"
+      },
+      {
+        "id": "T3",
+        "state": "closed",
+        "ids": [
+          "three"
+        ],
+        "requester": "maya",
+        "mailbox": "help"
+      },
+      {
+        "id": "T4",
+        "state": "pending",
+        "ids": [
+          "four"
+        ],
+        "requester": "maya",
+        "mailbox": "help"
+      },
+      {
+        "id": "T5",
+        "state": "open",
+        "ids": [
+          "foreign"
+        ],
+        "requester": "maya",
+        "mailbox": "other"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "fresh",
+      "input": {},
+      "expected": "new"
+    },
+    {
+      "id": "parent",
+      "input": {
+        "parents": [
+          "one"
+        ]
+      },
+      "expected": "append:T1"
+    },
+    {
+      "id": "old-chain",
+      "input": {
+        "parents": [
+          "unknown",
+          "one",
+          "one"
+        ]
+      },
+      "expected": "append:T1"
+    },
+    {
+      "id": "resolution",
+      "input": {
+        "parents": [
+          "two"
+        ]
+      },
+      "expected": "reopen:T2"
+    },
+    {
+      "id": "pending",
+      "input": {
+        "parents": [
+          "four"
+        ]
+      },
+      "expected": "reopen:T4"
+    },
+    {
+      "id": "follow-up",
+      "input": {
+        "parents": [
+          "three"
+        ]
+      },
+      "expected": "followup:T3"
+    },
+    {
+      "id": "two-matches",
+      "input": {
+        "parents": [
+          "one",
+          "two"
+        ]
+      },
+      "expected": "review"
+    },
+    {
+      "id": "subject-only",
+      "input": {
+        "hint": "T1"
+      },
+      "expected": "review"
+    },
+    {
+      "id": "conflict",
+      "input": {
+        "parents": [
+          "one"
+        ],
+        "hint": "T2"
+      },
+      "expected": "review"
+    },
+    {
+      "id": "right-hint",
+      "input": {
+        "parents": [
+          "one"
+        ],
+        "hint": "T1"
+      },
+      "expected": "append:T1"
+    },
+    {
+      "id": "unknown",
+      "input": {
+        "parents": [
+          "?"
+        ]
+      },
+      "expected": "review"
+    },
+    {
+      "id": "wrong-person",
+      "input": {
+        "sender": "sam",
+        "parents": [
+          "one"
+        ]
+      },
+      "expected": "review"
+    },
+    {
+      "id": "different-mailbox",
+      "input": {
+        "parents": [
+          "foreign"
+        ]
+      },
+      "expected": "review"
+    },
+    {
+      "id": "auto",
+      "input": {
+        "automated": true,
+        "parents": [
+          "one"
+        ]
+      },
+      "expected": "ignore"
+    },
+    {
+      "id": "duplicate",
+      "input": {
+        "duplicate": true,
+        "parents": [
+          "two"
+        ]
+      },
+      "expected": "duplicate"
+    },
+    {
+      "id": "trust",
+      "input": {
+        "trusted": false,
+        "parents": [
+          "one"
+        ]
+      },
+      "expected": "review"
+    },
+    {
+      "id": "unverified-new",
+      "input": {
+        "trusted": false
+      },
+      "expected": "review"
+    }
+  ]
+}

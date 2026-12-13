@@ -1,0 +1,46 @@
+# Bugs and mitigations
+
+Living register. Record every observed defect, including development, CI, flaky tests, pilot failures and production incidents. Keep suspected risks separate from reproduced bugs. Use synthetic data and redacted evidence. Preserve closed entries and link each recurrence.
+
+## Confirmed defects
+
+No confirmed product defects recorded at initial baseline. Add a row at discovery and a detail section for each investigation.
+
+| ID | First seen / build | Severity | Symptom | Owner / issue | State | Containment | Regression evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+Use BUG-001 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+
+### Investigation template
+
+- ID, first and last affected builds, environment, owner and linked issue
+- Minimal steps and synthetic input, expected result, observed result and frequency
+- Affected users or records, severity, containment, rollback and recovery check
+- Root cause, permanent change and linked PR
+- Reproducing test or golden case before fix, passing evidence after fix, reviewer and closure date
+- Follow-up monitoring and residual risk
+
+## Known lab limitations
+
+| ID | Current boundary | Mitigation and production story |
+| --- | --- | --- |
+| L01 | A role selector emulates sign-in. Any local user can select Alex. | Use only synthetic data on loopback. Replace with verified membership in F02. |
+| L02 | Process restart discards requests. The lab has one workspace and one agent. | Never use for real intake. Persist and test restore in F01–04. |
+| L03 | Refresh and switching tickets can discard unsent text. There is no live sync. | Complete one edit at a time. Test preserved drafts on conflict in I02 and F05. |
+| L04 | Offline suggestion and normalised thread examples omit real provider behaviour. | Keep sends and generation disconnected. Qualify M01–06 and A01–04 before enabling. |
+
+## Risks to test
+
+| Risk | Early signal | Prevention and containment | Evidence or target |
+| --- | --- | --- | --- |
+| Wrong requester or workspace sees a ticket | Mismatched owner in any projection | Deny by default, scope reads and pause affected surfaces on disclosure | F02, P02, two-workspace tests |
+| Note appears publicly | Staff-only marker in portal, model input or outbound payload | Separate commands and projections, pause sends and check history | HTTP smoke, T03, A01 |
+| Lost concurrent changes | Conflicting assignees or duplicate replies | Version checks, idempotency receipts and explicit reload | Regression tests, T01–02 |
+| Wrong mail merge | Conflicting parents, participant or mailbox | Hold uncertain matches, disconnect route and review associations | Thread golden set, M03 |
+| Duplicate or looping send | Repeated provider ID or auto-reply burst | Pause outbox, deduplicate and reconcile before retry | M02, M04, M06 |
+| Suppressed recipient receives mail | Complaint followed by a new attempt | Recheck suppression at dispatch and stop affected jobs | M05, reordered event tests |
+| Unpublished content surfaces | Stale source revision or draft marker | Recheck visibility at read and insert, invalidate suggestions | K01–02, A03 |
+| Unsupported AI promises | Missing evidence or unauthorised action | Abstain, require review and disable drafts | Draft set and A04 held-out gate |
+| Routing or connector duplication | Repeated rule application or external issue | First-match version record, bounded retries and manual reconciliation | R02, X01–03 |
+| Session confusion or messaging after opt-out | Reused conversation or invalid window | Stop channel, reverify identity and enforce dispatch-time policy | C01–05 |
+| Failed restore or stalled worker | Missing records or growing queue age | Disable outbound traffic, restore in isolation and reconcile work | F04 and M06 |

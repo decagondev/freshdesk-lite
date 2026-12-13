@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support desk · Workflow lab</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <b><span class="mark">✳</span> Support desk</b
+      ><span>Local demo · Synthetic data only</span>
+      <label
+        >View as
+        <select id="actor">
+          <option value="maya">Maya · Customer</option>
+          <option value="sam">Sam · Customer</option>
+          <option value="agent">Alex · Agent</option>
+        </select></label
+      >
+    </header>
+    <main>
+      <div class="bar">
+        <h1></h1>
+        <button id="refresh" class="muted">Refresh</button>
+      </div>
+      <div role="alert"></div>
+      <div class="grid">
+        <aside></aside>
+        <section></section>
+      </div>
+    </main>
+  </body>
+</html>

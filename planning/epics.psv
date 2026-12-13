@@ -1,0 +1,11 @@
+epic|name|outcome
+F|Workspace and operations|A small team can operate a private, recoverable helpdesk and identify failures without reading customer bodies.
+T|Ticket lifecycle|One history and owner survive edits, reassignment, retries and customer follow-ups.
+P|Customer portal|Verified customers can request help and follow only their own conversations.
+I|Agent inbox|Agents can find work, claim it, collaborate privately and send a deliberate public answer.
+M|Email bridge|One support mailbox turns real mail into tickets and safe, traceable replies.
+K|Knowledge and templates|Customers can find published guidance and agents can reuse approved wording.
+A|Assisted replies|Agents can review grounded suggestions or abstentions without giving a model authority to send.
+R|Simple routing|A lead can test and enable a small set of deterministic creation rules.
+X|Connectors|Operators can notify Slack and escalate to GitHub with explicit scope and delivery history.
+C|Widget, messaging and voice|Pilot additional channels against the same timeline while preserving identity and channel boundaries.
