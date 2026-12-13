@@ -158,6 +158,7 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
       input,
       (ctx) => createTicket(ctx, input),
     );
-    return res.code(201).send(result);
+    const { id, number, status } = result;
+    return res.code(201).send({ id, number, status });
   });
 }

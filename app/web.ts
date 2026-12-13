@@ -44,12 +44,19 @@ function layout(user: Actor | undefined, content: string) {
  <span class="user">${html(user.name)}</span><button id="logout" class="secondary">Sign out</button>`
      : '<span class="team">Local staging</span>'
  }</header>
+ ${user?.role === "requester" ? '<nav aria-label="Requests"><a href="/">New request</a><a href="/?requests">My requests</a></nav>' : ""}
  <main id="main"><p role="alert" id="warning" tabindex="-1"></p>
  <div id="screen">${content}</div></main></body></html>`;
 }
 
 export function web(app: FastifyInstance, pool: Pool) {
-  for (const file of ["desk.css", "desk.js", "mark.svg"]) {
+  for (const file of [
+    "desk.css",
+    "desk.js",
+    "common.js",
+    "portal.js",
+    "mark.svg",
+  ]) {
     const data = readFileSync(new URL("../web/" + file, import.meta.url));
     const type = file.endsWith(".css")
       ? "text/css"
@@ -66,7 +73,9 @@ export function web(app: FastifyInstance, pool: Pool) {
     const screen = !user
       ? signIn
       : user.role === "requester"
-        ? intake
+        ? Object.hasOwn(req.query as object, "requests")
+          ? '<section class="intake" id="history" aria-live="polite">Loading requests…</section>'
+          : intake
         : `<section class="panel login"><span class="eyebrow">${user.role}</span><h1>Signed in</h1><p>${html(user.name)}, you have staff access to ${html(user.workspace)}.</p></section>`;
     return res.type("text/html").send(layout(user, screen));
   });
