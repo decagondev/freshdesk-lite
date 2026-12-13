@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Reduce GitHub requests for the journal and board audit (see #76 for current verification and status).
-- **Next** · #15 · Resume creation of a ticket and first message.
+- **Stage** · Create a ticket and first public message atomically (see #15 for current verification and status).
+- **Next** · #16 · Ownership, priority, lifecycle and concurrent updates.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#15](https://github.com/decagondev/freshdesk-lite/issues/15) · Create a ticket and first public message atomically
+
+- Added requester-only intake with per-workspace numbering, command receipts and a first public message. A conflicting retry receives a conflict response.
+- **Verification** · Race two identical HTTP submissions. Force a database error during message insertion and check that the ticket, counter, receipt and audit event roll back. Run the complete suite and board audit. See the linked PR for results.
+- Revert the API to disable intake. Preserve migration 004 and committed conversations.
+- **Next** · #16 · Ownership, priority, lifecycle and concurrent updates.
 
 ## 2026-12-13 · [#76](https://github.com/decagondev/freshdesk-lite/issues/76) · Reduce GitHub requests for the journal and board audit
 

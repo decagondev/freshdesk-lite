@@ -15,3 +15,6 @@ The server derives workspace access from freshly checked membership on each prot
 Each HTTP response carries a server-generated X-Correlation-Id. The staged service writes one JSON record with this ID, the route pattern, method, response status and duration in milliseconds. Raw URLs, names, addresses, headers and message bodies are excluded.
 
 Administrators can request GET /v1/admin/audit for the latest 50 events in their workspace and use the returned next value as the before parameter. The event stores a workspace, actor, target, timestamp and correlation ID. A login challenge request has a system actor because the caller has yet to prove identity. Successful verification, logout, invitations and removals record the acting member. Events and their database writes commit together. The local mailbox receives notifications after commit.
+## Submit a ticket
+
+A requester posts `{"subject":"Invoice needed","body":"For November."}` to /v1/me/tickets with an Idempotency-Key. Reuse the key only for a retry of that action. A changed payload with the same key receives 409. An accepted submission returns its opaque ID, workspace-local number, version and open status. Staff cannot submit on another person's behalf through this route.
