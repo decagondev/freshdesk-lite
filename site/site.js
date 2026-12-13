@@ -12,7 +12,11 @@ const esc = (s) =>
 const repo = "https://github.com/decagondev/freshdesk-lite";
 const issue = (n) => repo + "/issues/" + n;
 const board = "https://github.com/users/decagondev/projects/15/views/2";
-const pages = { "": ["Home", home] };
+const pages = {
+  "": ["Home", home],
+  plan: ["Plan", plan],
+  devlog: ["Devlog", timeline],
+};
 const complete = (list) => list.filter((s) => s.status === "Done").length;
 const work = (wave) => data.stories.filter((s) => s.wave === wave);
 const delivery = () =>
@@ -65,9 +69,130 @@ function render(event) {
     .join("");
   document.title = name + " · Freshdesk Lite";
   $("#main").innerHTML = page(...args);
+  if (page === plan || page === timeline) filterItems();
   $("#stamp").textContent = "Snapshot · " + data.date + " · " + data.source;
   if (event) $("#main").focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  $(".linked")?.scrollIntoView({ block: "center" });
+}
+function heading(kicker, title, intro) {
+  return `<section class="sectionHead"><div class="kicker">${esc(kicker)}</div><h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p></section>`;
+}
+function filters(placeholder, options = []) {
+  return `<form class="filters" role="search"><label>Search<input type="search" id="find" placeholder="${esc(placeholder)}"></label>
+ ${options.map(([label, key, rows]) => `<label>${esc(label)}<select name="${key}"><option value="">All</option>${rows.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join("")}</select></label>`).join("")}
+ <button type="reset">Clear</button></form><div class="results fine" role="status"></div>`;
+}
+function filterItems() {
+  const form = $(".filters");
+  if (!form) return;
+  const items = [...document.querySelectorAll(".item")];
+  const update = () => {
+    const needle = $("#find").value.trim().toLowerCase();
+    const values = [...new FormData(form)];
+    let total = 0;
+    for (const item of items) {
+      const match =
+        values.every(([k, v]) => !v || item.dataset[k] === v) &&
+        item.textContent.toLowerCase().includes(needle);
+      item.hidden = !match;
+      if (match) total++;
+    }
+    document
+      .querySelectorAll(".group")
+      .forEach((g) => (g.hidden = !g.querySelector(".item:not([hidden])")));
+    $(".results").textContent = total
+      ? total + " of " + items.length + " shown"
+      : "No results. Clear the filters or try another term.";
+  };
+  form.oninput = update;
+  form.onreset = () => setTimeout(update, 0);
+  form.onsubmit = (e) => e.preventDefault();
+  update();
+}
+function plan(pick) {
+  const waves = data.waves.map((w) => [w.wave, w.wave + " · " + w.name]);
+  const epics = data.epics.map((e) => [e.epic, e.name]);
+  const wave = data.waves.find((w) => w.wave === pick);
+  const form = filters("Ticket, topic or keyword", [
+    ["Wave", "wave", waves],
+    ["Epic", "epic", epics],
+    ["Status", "state", ["Done", "Open", "Deferred"].map((a) => [a, a])],
+  ]);
+  return (
+    heading(
+      "Delivery plan",
+      "From request to resolution",
+      "Each wave has an outcome. Open a story for the customer need, acceptance criteria, dependencies and the test that proves it.",
+    ) +
+    (wave
+      ? form.replace(
+          'value="' + wave.wave + '"',
+          'selected value="' + wave.wave + '"',
+        )
+      : form) +
+    data.waves
+      .map((w) => {
+        const items = work(w.wave);
+        return `<section class="group wave"><div class="row between"><h2>${w.wave} · ${esc(w.name)}</h2><span class="tag">${complete(items)} of ${items.length} done</span></div><p>${esc(w.exit)}</p>
+ ${items
+   .map((s) => {
+     const epic = data.epics.find((e) => e.epic === s.id[0]);
+     return `<details data-epic="${epic.epic}" data-wave="${w.wave}" data-state="${s.status}" class="item story ${pick === s.id ? "linked" : ""}" ${pick === s.id ? "open" : ""}>
+ <summary><span class="ref">${s.id}</span><strong>${esc(s.feature)}</strong><span class="tag ${s.status}">${s.status}</span></summary>
+ <div class="inside"><small>${esc(epic.name)} · ${s.priority} · Size ${s.size}</small>
+ <p>As ${/^[aeiou]/.test(s.story) ? "an" : "a"} ${esc(s.story)}.</p>
+ <h3>Acceptance criteria</h3><ul><li>${esc(s.accept1)}.</li><li>${esc(s.accept2)}.</li></ul>
+ <p><b>Verification</b> · ${esc(s.verification)}.</p>
+ ${s.deps.length ? `<p>Depends on ${s.deps.map((d) => `<a href="#/plan/${d}">${d}</a>`).join(", ")}</p>` : ""}
+ <div class="row"><a href="${issue(s.number)}">Issue #${s.number} ↗</a><a href="${issue(data.ids[epic.epic])}">Epic #${data.ids[epic.epic]} ↗</a><a href="#/plan/${s.id}">Permalink</a></div></div></details>`;
+   })
+   .join("")}</section>`;
+      })
+      .join("")
+  );
+}
+function prose(line) {
+  // Render text, emphasis and local issue numbers. Only create links to this repository.
+  return esc(
+    line
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replaceAll(String.fromCharCode(96), ""),
+  )
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/#(\d+)/g, '<a href="' + repo + '/issues/$1">#$1</a>');
+}
+function timeline(pick) {
+  const months = [...new Set(data.entries.map((e) => e.date.slice(0, 7)))];
+  return (
+    heading(
+      "Development log",
+      "What changed and why",
+      "Newest updates first. Follow a decision back to its ticket, see how it was checked and read the next step recorded at the time.",
+    ) +
+    filters("Search decisions and evidence", [
+      ["Month", "month", months.map((m) => [m, m])],
+    ]) +
+    `<div class="timeline">${data.entries
+      .map((entry, i) => {
+        const s = data.stories.find((s) => s.number === entry.issue);
+        const id =
+          entry.issue || entry.title.toLowerCase().replaceAll(" ", "-");
+        const selected = String(id) === pick;
+        return `<article class="item entry ${selected ? "linked" : ""}" data-month="${entry.date.slice(0, 7)}">
+ <div><small>${entry.date}</small>${s ? `<div><a href="#/plan/${s.id}">${s.wave} · ${s.id}</a></div>` : ""}</div>
+ <div><h2><a href="#/devlog/${esc(id)}">${esc(entry.title)}</a></h2>
+ <p>${prose(entry.bullets[0] || "")}</p>
+ <details ${selected || i === 0 ? "open" : ""}><summary>Details and evidence</summary>
+ ${entry.bullets
+   .slice(1)
+   .map((b) => `<p>${prose(b)}</p>`)
+   .join("")}
+ <a href="${s ? issue(s.number) : repo + "/blob/main/DEVLOG.md"}">${s ? "Issue #" + s.number : "Read the original log"} ↗</a>
+ </details></div></article>`;
+      })
+      .join("")}</div>`
+  );
 }
 if (data) {
   let dark = matchMedia("(prefers-color-scheme:dark)").matches;
