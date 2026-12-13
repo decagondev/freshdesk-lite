@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Rehearse two simulated mailbox round trips (see #24 for current verification and status).
-- **Next** · #25 persists inbound events before acknowledgement and retries failed fetches.
+- **Stage** · Retain inbound events before acknowledging delivery (see #25 for current verification and status).
+- **Next** · #26 connects fetched messages to the threading decision and ticket lifecycle.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#25](https://github.com/decagondev/freshdesk-lite/issues/25) · Retain inbound events before acknowledging delivery
+
+- The staging receiver verifies the original callback bytes, commits event and job together and keeps one fetch per provider message. A bounded worker retrieves headers and text. Unknown routes do not start work. Untrusted senders, mismatches, unsupported parts and exhausted retries are held.
+- **Verification** · Injected a database write failure and verified no acknowledgement or partial receipt. Replayed two event IDs for one message, interrupted the first fetch and resumed with competing workers. A local CLI sample reached ready once. A second run found no eligible job. See the linked PR for results.
+- Only the in-process simulator accepts callbacks. Stop the fetch command to pause work and retain queued rows. Keep the additive migration and simulated provider fixtures during rollback. Live verification remains under #87.
+- **Next** · #26 connects fetched messages to the threading decision and ticket lifecycle.
 
 ## 2026-12-13 · [#24](https://github.com/decagondev/freshdesk-lite/issues/24) · Rehearse two simulated mailbox round trips
 

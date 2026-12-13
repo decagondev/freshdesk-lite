@@ -1,3 +1,4 @@
+import { mailEvents } from "./mail/events.ts";
 import { inbox } from "./inbox.ts";
 import { web } from "./web.ts";
 import { ticketRoutes } from "./tickets.ts";
@@ -16,6 +17,7 @@ export function service(
     throw Error("Delivery not configured");
   },
   record: (entry: Diagnostic) => void = () => {},
+  localMailKey?: Buffer,
 ) {
   const app = Fastify({
     genReqId: () => randomUUID(),
@@ -25,6 +27,7 @@ export function service(
   diagnostics(app, pool, record);
   setupHttp(app);
   app.register(async (routes) => {
+    if (localMailKey) mailEvents(routes, pool, localMailKey);
     identity(routes, pool, deliver);
     ticketRoutes(routes, pool);
     inbox(routes, pool);

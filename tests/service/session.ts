@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { Diagnostic } from "../../app/diagnostics.ts";
 import type { TestContext } from "node:test";
 import { strict as assert } from "node:assert";
@@ -13,6 +14,7 @@ export async function staged(t: TestContext) {
   await seed(db);
   const mailbox: LoginMail[] = [];
   const records: Diagnostic[] = [];
+  const localMailKey = randomBytes(32);
   const app = service(
     db,
     "test",
@@ -20,6 +22,7 @@ export async function staged(t: TestContext) {
       mailbox.push(m);
     },
     (entry) => records.push(entry),
+    localMailKey,
   );
   t.after(() => app.close());
   function call(
@@ -53,5 +56,5 @@ export async function staged(t: TestContext) {
     assert.equal(res.json().workspace, workspace);
     return res.headers["set-cookie"]!.toString().split(";")[0];
   }
-  return { db, app, call, login, mailbox, records };
+  return { localMailKey, db, app, call, login, mailbox, records };
 }
