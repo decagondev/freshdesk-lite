@@ -1,0 +1,105 @@
+import { z } from "zod";
+import { Problem, missing } from "./http.ts";
+import { audit } from "./audit.ts";
+import type { Command } from "./commands.ts";
+
+const status = z.enum(["open", "pending", "resolved", "closed"]);
+const priority = z.enum(["low", "normal", "high", "urgent"]);
+export const properties = z
+  .object({
+    status: status.optional(),
+    priority: priority.optional(),
+    assignee_id: z.uuid().nullable().optional(),
+  })
+  .strict()
+  .refine((x) => Object.keys(x).length > 0);
+
+export type Status = z.infer<typeof status>;
+type Properties = {
+  status: Status;
+  priority: z.infer<typeof priority>;
+  assignee_id: string | null;
+};
+export type Ticket = Properties & {
+  workspace_id: string;
+  id: string;
+  number: number;
+  version: number;
+  requester_id: string;
+  subject: string;
+  source: string;
+};
+const allowed: Record<Status, Status[]> = {
+  open: ["pending", "resolved"],
+  pending: ["open", "resolved"],
+  resolved: ["open", "closed"],
+  closed: [],
+};
+export function ticketId(params: unknown) {
+  const value = z.object({ id: z.uuid() }).safeParse(params);
+  return value.success ? value.data.id : missing();
+}
+export function matchVersion(value: unknown) {
+  if (typeof value !== "string" || !/^"[1-9]\d{0,9}"$/.test(value))
+    throw new Problem(428, "Supply the current version in If-Match");
+  return Number(value.slice(1, -1));
+}
+export async function locked(ctx: Command, id: string, version?: number) {
+  const { c, user } = ctx;
+  const {
+    rows: [row],
+  } = await c.query<Ticket>(
+    `SELECT * FROM tickets WHERE workspace_id=$1 AND id=$2
+  AND ($3::uuid IS NULL OR requester_id=$3) FOR UPDATE`,
+    [user.workspace_id, id, user.role === "requester" ? user.id : null],
+  );
+  if (!row) missing();
+  if (version !== undefined && row.version !== version)
+    throw new Problem(
+      412,
+      "Conversation changed. Refresh to review.",
+      row.version,
+    );
+  return row;
+}
+function state({ status, priority, assignee_id }: Properties) {
+  return { status, priority, assignee_id };
+}
+
+export async function setProperties(
+  ctx: Command,
+  row: Ticket,
+  patch: z.infer<typeof properties>,
+) {
+  const { c, user, trace } = ctx;
+  const w = user.workspace_id;
+  if (row.status === "closed")
+    throw new Problem(409, "Closed history is read-only");
+  if (patch.status !== undefined && !allowed[row.status].includes(patch.status))
+    throw new Problem(409, "Invalid status transition");
+  if (patch.assignee_id) {
+    const staff = await c.query(
+      `SELECT id FROM members WHERE workspace_id=$1 AND id=$2 AND active
+      AND role IN ('agent','admin') FOR SHARE`,
+      [w, patch.assignee_id],
+    );
+    if (!staff.rowCount) throw new Problem(422, "Select an active team member");
+  }
+  const before = state(row);
+  const after = { ...before, ...patch };
+  const {
+    rows: [ticket],
+  } = await c.query(
+    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,
+ version=version+1,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2
+ RETURNING id,number,status,assignee_id,priority,version`,
+    [w, row.id, after.status, after.priority, after.assignee_id],
+  );
+  await c.query(
+    `INSERT INTO ticket_changes(workspace_id,ticket_id,version,actor_id,before_values,after_values)
+ VALUES($1,$2,$3,$4,$5,$6)`,
+    [w, row.id, ticket.version, user.id, before, after],
+  );
+  await audit(c, trace, w, user.id, "ticket.updated", row.id);
+  return ticket;
+}

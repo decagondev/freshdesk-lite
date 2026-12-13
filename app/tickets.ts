@@ -1,3 +1,10 @@
+import {
+  properties,
+  locked,
+  ticketId,
+  matchVersion,
+  setProperties,
+} from "./lifecycle.ts";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -45,6 +52,19 @@ export async function createTicket(
   return ticket;
 }
 export function ticketRoutes(app: FastifyInstance, db: Pool) {
+  app.patch("/v1/agent/tickets/:id", async (req) => {
+    const id = ticketId(req.params);
+    const version = matchVersion(req.headers["if-match"]);
+    const patch = properties.parse(req.body);
+    return command(
+      db,
+      req,
+      ["agent", "admin"],
+      "ticket.update:" + id,
+      { version, patch },
+      async (ctx) => setProperties(ctx, await locked(ctx, id, version), patch),
+    );
+  });
   app.post("/v1/me/tickets", async (req, res) => {
     const input = creation.parse(req.body);
     const result = await command(

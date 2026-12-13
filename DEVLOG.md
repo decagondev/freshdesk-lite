@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Create a ticket and first public message atomically (see #15 for current verification and status).
-- **Next** · #16 · Ownership, priority, lifecycle and concurrent updates.
+- **Stage** · Protect ownership, priority and lifecycle edits (see #16 for current verification and status).
+- **Next** · #17 · Public replies and staff notes with safe follow-ups.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#16](https://github.com/decagondev/freshdesk-lite/issues/16) · Protect ownership, priority and lifecycle edits
+
+- Staff can claim, transfer, release and prioritise requests. A locked ticket version prevents stale writes and each change records previous and updated properties.
+- **Verification** · Race two staff claims, retry a handoff, exercise all 16 status pairs, and reject inactive, foreign and requester assignments. Verify closed history stays immutable. See the linked PR for results.
+- The new property history is additive. Disable the update route or roll back the service to pause edits without discarding history.
+- **Next** · #17 · Public replies and staff notes with safe follow-ups.
 
 ## 2026-12-13 · [#15](https://github.com/decagondev/freshdesk-lite/issues/15) · Create a ticket and first public message atomically
 

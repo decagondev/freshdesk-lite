@@ -18,3 +18,6 @@ Administrators can request GET /v1/admin/audit for the latest 50 events in their
 ## Submit a ticket
 
 A requester posts `{"subject":"Invoice needed","body":"For November."}` to /v1/me/tickets with an Idempotency-Key. Reuse the key only for a retry of that action. A changed payload with the same key receives 409. An accepted submission returns its opaque ID, workspace-local number, version and open status. Staff cannot submit on another person's behalf through this route.
+## Manage ownership and status
+
+Agents and admins can PATCH /v1/agent/tickets/{id} with an Idempotency-Key, a quoted numeric If-Match such as `"1"`, and one or more of assignee_id, priority or status. Assign to the acting staff ID to claim, to another active colleague to transfer or to null to release. Omit unchanged status. A stale edit returns 412 and the current version. Reload and seek confirmation before retrying with a new key.
