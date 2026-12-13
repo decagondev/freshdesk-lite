@@ -1,6 +1,14 @@
 # One-mailbox pilot
 
-Scope · M01–07. This is a design and a test plan. No DNS or mailbox changes have been made.
+Scope · M01–07 covers staging. [M09 · #87](https://github.com/decagondev/freshdesk-lite/issues/87) retains the live domain, real mailbox, placement and cutover gate. No DNS or mailbox changes have been made.
+
+## Local rehearsal
+
+Run `npm.cmd run pilot:mail` to print both synthetic exchanges including the original and retrieved headers. The simulator has no external transport. Gmail and Outlook are names for two local fixture profiles, one with folded references. Neither profile models provider policies or measures deliverability.
+
+On 13 December the simulated MX route, return path, SPF and DKIM domain comparisons, DMARC verdict and TLS flag all matched the expected configuration for help@pilot.north.example. The simulated send records were `sim-576ba7c2e4abb7184ca40915` and `sim-4f53c6c301f98610918a5418`. Both reply headers referenced the exact generated Internet Message-ID. These comparisons exercise the adapter contract. Live DNS and message authentication have no result yet.
+
+The receiving adapter must supply an independently verified address, an alignment result and an explicit forwarding signal. Only one matching From address is eligible. Missing evidence, conflicting Reply-To or forwarding goes to review. Values in the message’s own Authentication-Results field do not count as evidence.
 
 ## Provider decision
 

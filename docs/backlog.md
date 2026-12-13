@@ -297,18 +297,18 @@ As a release lead, I need evidence that a small team can use the service safely.
 
 ## W2 · Email pilot
 
-Round-trip real test mail through one approved mailbox. Prove duplicate handling, suppression and recovery before inviting customers.
+Rehearse the mail matrix in local staging. Real delivery and controlled inbox checks remain under M09.
 
-### [M01](https://github.com/decagondev/freshdesk-lite/issues/24) · Prove one receiving and sending domain
+### [M01](https://github.com/decagondev/freshdesk-lite/issues/24) · Rehearse receiving and sending on a simulated domain
 
 P0 · S · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [F05](https://github.com/decagondev/freshdesk-lite/issues/23)
 
-As an operator, I need a verified pilot mailbox to establish mail feasibility.
+As an operator, I need a simulated pilot mailbox to establish mail feasibility.
 
-- Record DNS and alignment checks for a dedicated test subdomain plus actual provider identifiers and retrieved headers.
+- Record simulated routing and alignment results for a dedicated test subdomain plus provider identifiers and retrieved headers.
 - Confirm how trusted sender evidence is obtained and fail closed to review if unavailable.
 
-**Verify** · Send controlled round trips to Gmail and Outlook test inboxes and compare original raw headers.
+**Verify** · Simulate two controlled round trips and compare original raw headers, keeping live verification under M09.
 
 ### [M02](https://github.com/decagondev/freshdesk-lite/issues/25) · Accept inbound events durably
 
@@ -659,3 +659,19 @@ As a maintainer, I want cheap project reads so ongoing updates do not interrupt 
 - Verify status mapping and issue closure without an expensive full GraphQL query.
 
 **Verify** · Audit every card after a completed story and confirm a live export with the same statuses.
+
+
+## Z0 · Live verification
+
+Keep the relevant production gates open until authorised live evidence or independent review is available.
+
+### [M09](https://github.com/decagondev/freshdesk-lite/issues/87) · Verify a live mailbox and delivery before cutover
+
+P0 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires [M01](https://github.com/decagondev/freshdesk-lite/issues/24), [M06](https://github.com/decagondev/freshdesk-lite/issues/29)
+
+As an operator, I need real mailbox evidence before approving external mail.
+
+- Record DNS and alignment checks for a dedicated test subdomain plus actual provider identifiers and retrieved headers.
+- Confirm trusted sender evidence and hold unverified mail, then verify suppression, outage recovery, routing rollback and zero duplicate sends on the live pilot.
+
+**Verify** · Send controlled round trips to Gmail and Outlook test inboxes and compare original raw headers.
