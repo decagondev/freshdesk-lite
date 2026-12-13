@@ -436,3 +436,78 @@ nav a:hover {
     flex-grow: 1;
   }
 }
+.thread {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+  align-items: start;
+  gap: 24px;
+}
+.thread .history {
+  margin-top: 0;
+}
+.thread form,
+.thread details,
+.composer {
+  margin-top: 20px;
+}
+.thread details,
+.properties p {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--sub);
+}
+.properties h2,
+.properties p,
+.properties li {
+  margin-bottom: 10px;
+}
+.properties ol {
+  padding-left: 18px;
+}
+summary {
+  font-weight: 650;
+  color: var(--ink);
+  cursor: pointer;
+}
+.note,
+#notes {
+  background: #fff6da;
+  border-left: 4px solid #f1c050;
+  padding: 18px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+#notes button {
+  background: #714713;
+}
+.composer {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.composer form {
+  border-top: 0;
+  margin-top: 10px;
+}
+.composer label {
+  overflow-wrap: anywhere;
+}
+.composer .row {
+  gap: 7px;
+}
+.composer .row button {
+  font-size: 14px;
+  padding: 9px 12px;
+}
+.ticket a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.ticket a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 780px) {
+  .thread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

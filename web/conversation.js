@@ -1,0 +1,170 @@
+import {
+  $,
+  api,
+  bind,
+  date,
+  field,
+  h,
+  messages,
+  notice,
+  retryKey,
+  status,
+} from "./common.js";
+import { priorities, options } from "./inbox.js";
+
+function changeList(t) {
+  const items = (t.changes ?? []).map((c) => {
+    const differences = [];
+    for (const name of ["status", "priority"]) {
+      if (c.before[name] !== c.values[name])
+        differences.push(
+          name + " from " + c.before[name] + " to " + c.values[name],
+        );
+    }
+    if (c.before.assignee_id !== c.values.assignee_id)
+      differences.push(
+        "owner from " +
+          (c.oldOwner || "unassigned") +
+          " to " +
+          (c.owner || "unassigned"),
+      );
+    return `<li>${h(c.by)} changed ${h(differences.join(", ") || "properties")}<br><time>${date(c.created_at)}</time></li>`;
+  });
+  return `<details><summary>Property history (${items.length})</summary><ol>${items.join("")}</ol></details>`;
+}
+function properties(t) {
+  const owners = [{ id: "", name: "Unassigned" }, ...t.staff];
+  if (t.assignee_id && !t.staff.some((x) => x.id === t.assignee_id))
+    owners.push({ id: t.assignee_id, name: t.assignee + " (inactive)" });
+  return `<aside class="panel properties">
+ <h2>Request details</h2>
+ <p>${h(t.requester)}<br>${h(t.email)}</p>
+ <p class="hint">Via ${h(t.source)} · ${date(t.created_at)}</p>
+ <form id="properties">
+ <label>Assignee<select name="assignee_id">${owners.map((o) => `<option value="${o.id}" ${o.id === t.assignee_id ? "selected" : ""}>${h(o.name)}</option>`).join("")}</select></label>
+ <label>Priority<select name="priority">${options(priorities, t.priority)}</select></label>
+ <label>Status<select name="status">${options([t.status, ...t.transitions], t.status)}</select></label>
+ <button>Save changes</button></form>${changeList(t)}</aside>`;
+}
+function composer(t) {
+  return `<div class="composer">
+ <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
+ <form id="replies"><label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ <div><button>Send reply</button></div></form>
+ <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ <div><button>Add private note</button></div></form></div>`;
+}
+function switchMode(mode) {
+  for (const b of document.querySelectorAll("[data-mode]")) {
+    const selected = b.dataset.mode === mode;
+    b.setAttribute("aria-pressed", String(selected));
+    b.classList.toggle("secondary", !selected);
+    $("#" + b.dataset.mode).hidden = !selected;
+  }
+}
+function patch(t, values) {
+  const changes = {};
+  for (const [name, value] of Object.entries(values))
+    if ((t[name] ?? "") !== value) changes[name] = value || null;
+  return changes;
+}
+export async function conversation(previous = {}, feedback = "") {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("ticket");
+  params.delete("ticket");
+  if (!/^[0-9a-f-]{36}$/i.test(id))
+    throw Object.assign(Error("Not found"), { status: 404 });
+  const path = "agent/tickets/" + id;
+  const t = await api(path);
+  const root = $("#inbox");
+  const closed = t.status === "closed";
+  if (feedback.startsWith("This ticket changed"))
+    feedback +=
+      " Latest values are " +
+      t.status +
+      ", " +
+      t.priority +
+      " and " +
+      (t.assignee || "unassigned") +
+      ".";
+  root.innerHTML = `<a href="/?${h(params.toString())}">← Inbox</a>
+ <div class="thread"><section class="panel history"><div class="line"><span class="eyebrow">Ticket #${t.number}</span>${status(t.status)}</div>
+ <h1>${h(t.subject)}</h1>
+ ${t.follows_id ? `<p><a href="/?ticket=${t.follows_id}">View original request</a></p>` : ""}
+ ${messages(t.messages)}
+ <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
+ ${closed ? "<p>Closed · This history is read-only.</p>" : ""}${composer(t)}</section>${properties(t)}</div>`;
+  const props = $("#properties");
+  for (const [name, value] of Object.entries(previous.properties ?? {})) {
+    const select = field(props, name);
+    if ([...select.options].some((o) => o.value === (value ?? "")))
+      select.value = value ?? "";
+  }
+  if (feedback) $("#feedback").focus();
+  const modes = ["replies", "notes"];
+  for (const name of modes)
+    field($("#" + name), "body").value = previous[name] ?? "";
+  switchMode(previous.mode ?? "replies");
+  for (const b of root.querySelectorAll("[data-mode]"))
+    b.onclick = () => switchMode(b.dataset.mode);
+  if (closed) {
+    $(".composer").hidden = !previous.replies && !previous.notes;
+    for (const el of root.querySelectorAll("form button,select"))
+      el.disabled = true;
+    for (const el of root.querySelectorAll("textarea")) el.readOnly = true;
+    return;
+  }
+  let busy = false;
+  for (const name of ["properties", ...modes]) {
+    const key = retryKey();
+    bind($("#" + name), async (values) => {
+      if (busy) return;
+      const editing = name === "properties";
+      const body = editing ? patch(t, values) : values;
+      if (!Object.keys(body).length) {
+        notice("Choose a change before saving.");
+        return;
+      }
+      const pending = {
+        mode: $("#notes").hidden ? "replies" : "notes",
+        properties: patch(t, Object.fromEntries(new FormData(props))),
+      };
+      // The submitting form is disabled by bind, so read its submitted values directly.
+      if (editing) pending.properties = body;
+      for (const m of modes) pending[m] = field($("#" + m), "body").value;
+      busy = true;
+      root.inert = true;
+      let message = editing
+        ? "Changes saved."
+        : name === "notes"
+          ? "Private note added."
+          : "Reply posted.";
+      try {
+        try {
+          await api(
+            path + (editing ? "" : "/" + name),
+            editing ? "PATCH" : "POST",
+            body,
+            { "If-Match": '"' + t.version + '"', ...key(body) },
+          );
+          delete pending[name];
+        } catch (error) {
+          if (error.status !== 412) throw error;
+          message =
+            "This ticket changed. Review the refreshed conversation and your unsent edits before submitting again.";
+        }
+        try {
+          await conversation(pending, message);
+        } catch {
+          notice(
+            "Reload failed. Retry with the same details to confirm the result.",
+          );
+        }
+      } finally {
+        busy = false;
+        root.inert = false;
+        if ($("#feedback")?.textContent) $("#feedback").focus();
+      }
+    });
+  }
+}

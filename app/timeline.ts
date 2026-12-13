@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { actor } from "./identity.ts";
-import { ticketId } from "./lifecycle.ts";
+import { ticketId, allowed, type Status } from "./lifecycle.ts";
 import { missing } from "./http.ts";
 
 // Filter before projecting. Private activity must not alter any customer-facing fields.
@@ -55,6 +55,14 @@ export function timelines(app: FastifyInstance, db: Pool) {
       rows: [ticket],
     } = await db.query(
       `SELECT t.*,r.name AS requester,r.email AS email,a.name AS assignee,
+   (SELECT json_agg(json_build_object('id',m.id,'name',m.name) ORDER BY m.name,m.id)
+    FROM members m WHERE m.workspace_id=t.workspace_id AND m.active AND m.role IN ('admin','agent')) AS staff,
+   (SELECT json_agg(json_build_object('by',u.name,'created_at',c.recorded_at,'before',c.before_values,
+     'values',c.after_values,'oldOwner',o.name,'owner',n.name) ORDER BY c.version)
+    FROM ticket_changes c JOIN members u ON (u.workspace_id,u.id)=(c.workspace_id,c.actor_id)
+    LEFT JOIN members o ON (o.workspace_id,o.id)=(c.workspace_id,(c.before_values->>'assignee_id')::uuid)
+    LEFT JOIN members n ON (n.workspace_id,n.id)=(c.workspace_id,(c.after_values->>'assignee_id')::uuid)
+    WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
      'visibility',m.visibility,'author_id',m.author_id) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
@@ -64,6 +72,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
    WHERE t.workspace_id=$1 AND t.id=$2`,
       [user.workspace_id, ticketId(req.params)],
     );
-    return ticket ?? missing();
+    if (!ticket) missing();
+    return { ...ticket, transitions: allowed[ticket.status as Status] };
   });
 }

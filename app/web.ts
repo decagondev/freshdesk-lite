@@ -56,6 +56,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "common.js",
     "portal.js",
     "inbox.js",
+    "conversation.js",
     "mark.svg",
   ]) {
     const data = readFileSync(new URL("../web/" + file, import.meta.url));
