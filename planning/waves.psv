@@ -2,8 +2,9 @@ wave|name|exit
 B0|Discovery and working prototype|Retrospective records under the owning epics. Original commits and verification are linked on each issue. Production acceptance is tracked separately.
 W0|Foundation|Two workspaces pass isolation and recovery checks on a disposable database. Deploy and roll back a staging build.
 W1|Portal pilot|A verified requester and an agent finish a ticket in staging including concurrent edits and private notes. Pass the pilot checklist.
-W2|Email pilot|Round-trip real test mail through one approved mailbox. Prove duplicate handling, suppression and recovery before inviting customers.
+W2|Email pilot|Rehearse the mail matrix in local staging. Real delivery and controlled inbox checks remain under M09.
 W3|Self-service and assistance|Publish an article, answer with a template and separately qualify the optional draft feature. Keep drafts off if evaluation fails.
 W4|Optional routing and connectors|Enable only requested connectors. Demonstrate independent disable, replay safety and removal per integration.
 W5|Optional channels|Validate each channel separately with a pilot owner, a fallback path and evidence of demand before expansion.
 D0|Devlog website|Open the static site offline, follow all seven views and original evidence, and regenerate from project records with no client credentials.
+Z0|Live verification|Keep the relevant production gates open until authorised live evidence or independent review is available.

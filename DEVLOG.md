@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Rehearse the portal pilot on three browser engines (see #23 for current verification and status).
-- **Next** · #24 starts local mailbox feasibility. Keep the real domain and inbox checks open.
+- **Stage** · Rehearse two simulated mailbox round trips (see #24 for current verification and status).
+- **Next** · #25 persists inbound events before acknowledgement and retries failed fetches.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#24](https://github.com/decagondev/freshdesk-lite/issues/24) · Rehearse two simulated mailbox round trips
+
+- A local provider generates distinct transport and Internet identifiers, retrieves raw headers and tests reply references in two synthetic profiles. Missing or conflicting independent sender evidence blocks automatic routing. The original live domain and mailbox checks are on the same email epic under [#87](https://github.com/decagondev/freshdesk-lite/issues/87).
+- **Verification** · Both fixture round trips passed with exact parent IDs including folded references. Checks covered routing and alignment mismatches, conflicting senders, absent evidence, forwarding and conflicting reply addresses. Run npm.cmd run pilot:mail for the raw synthetic exchanges. See the linked PR for results.
+- No real domain, mailbox or DNS record was contacted. Revert the simulation code and dependency to remove the local adapter. Keep #87 open.
+- **Next** · #25 persists inbound events before acknowledgement and retries failed fetches.
 
 ## 2026-12-13 · [#23](https://github.com/decagondev/freshdesk-lite/issues/23) · Rehearse the portal pilot on three browser engines
 

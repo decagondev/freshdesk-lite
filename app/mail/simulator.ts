@@ -1,0 +1,61 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import {
+  domain,
+  mailbox,
+  type Accepted,
+  type MailProvider,
+  type Outgoing,
+  type Receipt,
+} from "./provider.ts";
+
+// No DNS, network or credential configuration. All state belongs to a single local exercise.
+export class SimulatedMail implements MailProvider {
+  readonly messages = new Map<string, Receipt>();
+  readonly accepted = new Map<string, Accepted>();
+  async fetch(id: string) {
+    const mail = this.messages.get(id);
+    if (!mail) throw Error("Unknown provider record");
+    return structuredClone(mail);
+  }
+  async send(key: string, mail: Outgoing) {
+    const previous = this.accepted.get(key);
+    if (previous) return previous;
+    if (
+      !z.email().safeParse(mail.to).success ||
+      /[\r\n\0]/.test(mail.subject) ||
+      mail.parents.some((p) => !/^<[^<>\s]+@[^<>\s]+>$/.test(p))
+    )
+      throw Error("Invalid envelope");
+    const ref = createHash("sha256").update(key).digest("hex").slice(0, 24);
+    const result = {
+      providerId: "sim-" + ref,
+      messageId: "<sent-" + ref + "@" + domain + ">",
+    };
+    const headers = [
+      "From: " + mailbox,
+      "To: " + mail.to,
+      "Reply-To: " + mailbox,
+      "Message-ID: " + result.messageId,
+      "Subject: " + mail.subject,
+    ];
+    if (mail.parents.length)
+      headers.push(
+        "In-Reply-To: " + mail.parents.at(-1),
+        "References: " + mail.parents.join(" "),
+      );
+    const raw = [
+      ...headers,
+      "Content-Type: text/plain; charset=utf-8",
+      "",
+      mail.text,
+    ].join("\r\n");
+    this.messages.set(result.providerId, {
+      providerId: result.providerId,
+      recipient: mail.to,
+      raw,
+    });
+    this.accepted.set(key, result);
+    return result;
+  }
+}
