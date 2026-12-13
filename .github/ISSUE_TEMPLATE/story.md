@@ -11,7 +11,7 @@ As a … I need … so that …
 
 ## Scope and dependencies
 
-Parent, wave, priority, size, prerequisites and explicit exclusions
+Set the native parent epic, milestone, priority, size and blocking issues. Add to project 15. Record prerequisites and explicit exclusions here.
 
 ## Acceptance
 

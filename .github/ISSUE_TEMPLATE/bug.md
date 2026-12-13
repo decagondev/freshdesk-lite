@@ -1,8 +1,8 @@
 ---
 name: Defect
 about: Record a reproducible failure with synthetic inputs
-title: "[BUG-ID] "
-labels: bug
+title: "[Story ID] Fix BUG-ID "
+labels: bug, story
 ---
 
 ## Impact and severity

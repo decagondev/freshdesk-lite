@@ -4,10 +4,15 @@ Use thin vertical slices. One story should produce an observable behaviour, a fa
 
 [Delivery board](https://github.com/users/decagondev/projects/15/views/2) · [Epic progress](https://github.com/users/decagondev/projects/15/views/3) · [Milestones](https://github.com/decagondev/freshdesk-lite/milestones) · [Full acceptance criteria](backlog.md)
 
+## Recorded delivery
+
+The [closed B0 milestone](https://github.com/decagondev/freshdesk-lite/milestone/7) records ten previously delivered items under their existing epics. Its evidence covers research, planning, the workflow lab, quality checks and the runtime fix. B0 is a historical baseline outside the six release waves. The [prior-work label](https://github.com/decagondev/freshdesk-lite/issues?q=is%3Aissue%20label%3Aprior-work) identifies open stories with reusable evidence. Each explains the remaining scope.
+
 ## Slices and sequencing
 
 | Wave | Slice | Stories | Demonstration and stopping point |
 | --- | --- | --- | --- |
+| W0 | Delivery discipline | F06 | Reconcile earlier commits and check issue, branch, PR and board linkage. |
 | W0 | Trust and recovery | F01–04 | Start with two isolated workspaces, observe a change and restore without sending. Keep the lab separate. |
 | W1 | Intake | T01, P01 | A verified customer can submit once, retry and obtain a reference. |
 | W1 | Triage | T02, I01, I03 | Two agents race for one row. One wins, the other can resume searching. |
@@ -26,6 +31,8 @@ Use thin vertical slices. One story should produce an observable behaviour, a fa
 The first implementation issue is [F01](https://github.com/decagondev/freshdesk-lite/issues/11). After F03, take F04 and T01 as independent work. Finish the portal gate before customer mail. Dependencies describe technical prerequisites. A wave gate additionally controls release. A story lacking a dependency on an earlier wave can be prototyped earlier.
 
 ## How to run the board
+
+Follow [the ticket-first workflow](../AGENTS.md) for all work. Use In Progress on an epic once its first child starts. Use In Progress on a child only while its work is underway. Keep completed work visible in Done. Add a linked, scoped child for each independently delivered prototype or investigation.
 
 - **P0** blocks the first portal or email pilot. **P1** improves the core experience or requires its own feature gate. **P2** is optional and should have evidence of demand before activation. **S** is a focused change with one principal boundary. **M** spans multiple boundaries or includes a failure drill. Split an M if it cannot be reviewed as one demonstrable change.
 - **Ready** means predecessors are satisfied, test data exists, acceptance is unambiguous and any external account or cost is approved. Pull the earliest ready priority, assign one accountable owner and move to In Progress. Keep one active implementation story per engineer by default.

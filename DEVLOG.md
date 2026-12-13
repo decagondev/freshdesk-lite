@@ -9,6 +9,13 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - **First exit** · Prove two-workspace isolation and restore in W0 before the W1 portal pilot.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
 
+## 2026-12-13 · F06 · Reconcile board history
+
+- [#49](https://github.com/decagondev/freshdesk-lite/issues/49) began as an assigned child of Workspace and operations on branch 49-reconcile-delivery. The earlier baseline went directly to main. No historical PRs were created.
+- [B0](https://github.com/decagondev/freshdesk-lite/milestone/7) records research and architecture (#50), planning and project setup (#51), CI and tests (#52), BUG-001 (#53), ticket lifecycle (#54), portal and local launch (#55), inbox (#56), mail decisions (#57), articles and greeting (#58) and the suggestion evaluation (#59). Each has a parent, owner, original commit and evidence.
+- Nineteen production stories carry the prior-work label and remaining scope. Seven epics have completed baseline children. All 38 production stories remain open. See BUG-002 and [delivery instructions](AGENTS.md).
+- Verification includes the Windows board check, issue and parent audit, positive and negative ticket tests and the full quality suite. The linked PR records the merge evidence. Next production work remains [F01](https://github.com/decagondev/freshdesk-lite/issues/11).
+
 ## 2026-12-13 · Remote verification
 
 - [Initial GitHub Actions run](https://github.com/decagondev/freshdesk-lite/actions/runs/49168289274) passed on a clean Ubuntu runner. The runner flagged older action runtimes, so the workflow now uses Node 24 action releases. See BUG-001.

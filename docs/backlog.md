@@ -15,6 +15,121 @@ Generated from [planning data](../planning). GitHub tracks live status. IDs link
 - [X](https://github.com/decagondev/freshdesk-lite/issues/9) **Connectors** — Operators can notify Slack and escalate to GitHub with explicit scope and delivery history.
 - [C](https://github.com/decagondev/freshdesk-lite/issues/10) **Widget, messaging and voice** — Pilot additional channels against the same timeline while preserving identity and channel boundaries.
 
+## B0 · Discovery and working prototype
+
+Retrospective records under the owning epics. Original commits and verification are linked on each issue. Production acceptance is tracked separately.
+
+### [F07](https://github.com/decagondev/freshdesk-lite/issues/50) · Research Freshdesk and design the helpdesk architecture
+
+P1 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires no earlier story
+
+As a project owner, I need a scoped service design to decide which features to build first.
+
+- Compare primary sources and document the portal, email and optional channel trade-offs.
+- Define module ownership, visibility, lifecycle, HTTP contracts and release gates.
+
+**Verify** · Inspect the linked sources and compare the lifecycle and role matrix with the proposed journeys.
+
+### [F08](https://github.com/decagondev/freshdesk-lite/issues/51) · Set up GitHub delivery planning and living records
+
+P1 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires no earlier story
+
+As a maintainer, I need linked epics, stories, milestones and logs to track delivery.
+
+- Create the private repository, project, delivery and epic views and six delivery milestones.
+- Map the original 38 stories to 10 parents and 47 dependencies, provide templates, a generated backlog and living logs.
+
+**Verify** · Check the initial project against planning data and run node planning/render.js --check.
+
+### [F09](https://github.com/decagondev/freshdesk-lite/issues/52) · Build and run the local test suite and GitHub Actions
+
+P1 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires no earlier story
+
+As a developer, I need reproducible checks for the prototype before proposing production work.
+
+- Exercise HTTP smoke and regression cases, independent browser sessions and a narrow viewport.
+- Run the golden sets and browser journeys on Windows and a clean hosted runner with failure traces.
+
+**Verify** · Run npm run check and inspect seven Node tests, two Chromium journeys and both evaluation summaries.
+
+### [F10](https://github.com/decagondev/freshdesk-lite/issues/53) · Fix the GitHub Actions runtime warning (BUG-001)
+
+P1 · S · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires no earlier story
+
+As a maintainer, I need the workflow actions to use a supported runtime.
+
+- Update the checkout, Node setup and artifact upload actions to Node 24 releases.
+- Confirm the clean runner finishes without the earlier runtime warning.
+
+**Verify** · Compare the warning on run 49168289274 with successful run 49168415542 and its zero job annotations.
+
+### [T04](https://github.com/decagondev/freshdesk-lite/issues/54) · Prototype ticket creation, ownership and conversation state
+
+P1 · M · Epic [T](https://github.com/decagondev/freshdesk-lite/issues/2) · Requires no earlier story
+
+As a support agent, I need to exercise a full ticket lifecycle with synthetic requests.
+
+- Create an open ticket with its first message, claim it and reject stale agent edits.
+- Separate notes from public messages, resolve and reopen on a customer follow-up.
+
+**Verify** · Run smoke and regression tests for role checks, empty input, stale writes, hidden notes and reopening.
+
+### [P03](https://github.com/decagondev/freshdesk-lite/issues/55) · Build and run the loopback customer portal prototype
+
+P1 · M · Epic [P](https://github.com/decagondev/freshdesk-lite/issues/3) · Requires no earlier story
+
+As a requester, I need to submit a synthetic request and see my public timeline.
+
+- Serve a loopback-only page and offer two selectable customer personas.
+- Submit, list, read and reply to requests with public messages only.
+
+**Verify** · Start npm start on 127.0.0.1:4173 and check HTTP 200, the two public articles and both browser journeys.
+
+### [I04](https://github.com/decagondev/freshdesk-lite/issues/56) · Prototype inbox queues, claim and private collaboration
+
+P1 · M · Epic [I](https://github.com/decagondev/freshdesk-lite/issues/4) · Requires no earlier story
+
+As an agent, I need to try an inbox and compose replies in context.
+
+- Filter All, Unassigned and Mine and claim an open request.
+- Display a conversation with separate note and reply inputs and an explicit resolve action.
+
+**Verify** · Exercise claim, note, public reply and resolution from the agent session and compare the customer session.
+
+### [M08](https://github.com/decagondev/freshdesk-lite/issues/57) · Design the mail pilot and evaluate offline thread decisions
+
+P1 · M · Epic [M](https://github.com/decagondev/freshdesk-lite/issues/5) · Requires no earlier story
+
+As an operator, I need a repeatable threading decision before connecting a mailbox.
+
+- Document domain checks, receipt deduplication, outbound retries, delivery states and rollback.
+- Implement a normalised decision function for new, append, reopen, follow-up, review, ignore and duplicate outcomes.
+
+**Verify** · Run npm run eval and verify all 17 thread fixtures including wrong senders and conflicting parents.
+
+### [K05](https://github.com/decagondev/freshdesk-lite/issues/58) · Prototype article browsing and a personalised canned greeting
+
+P1 · M · Epic [K](https://github.com/decagondev/freshdesk-lite/issues/6) · Requires no earlier story
+
+As a support team member, I need to demonstrate self-service and a reusable reply.
+
+- Show only eligible sample articles before request submission.
+- Insert a greeting with the customer name and ticket number into the editable public composer.
+
+**Verify** · Run the browser journey for invoice guidance and greeting insertion and inspect the public projection in the HTTP smoke test.
+
+### [A05](https://github.com/decagondev/freshdesk-lite/issues/59) · Prototype reviewed article suggestions and draft evaluations
+
+P1 · M · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Requires no earlier story
+
+As an agent, I need to evaluate a safe manual draft flow before trying a model.
+
+- Select a single eligible sample article or abstain, excluding private notes from the input.
+- Preview and insert an editable suggestion without sending and supply a candidate evaluation interface.
+
+**Verify** · Run 13 draft golden cases and browser tests for insert, abstention and explicit send, then reject a deliberately incorrect candidate.
+
+
 ## W0 · Foundation
 
 Two workspaces pass isolation and recovery checks on a disposable database. Deploy and roll back a staging build.
@@ -62,6 +177,17 @@ As an operator, I want a tested recovery path before storing real requests.
 - Restore a backup into an empty environment with outbound sends disabled and record elapsed time and missing records.
 
 **Verify** · Compare seeded counts and visibility before and after restore and document recovery objectives.
+
+### [F06](https://github.com/decagondev/freshdesk-lite/issues/49) · Reconcile delivery history and require ticket-first development
+
+P0 · M · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires no earlier story
+
+As a project owner, I need all work tracked under epics so the board shows an accurate history and current state.
+
+- Reconcile both baseline commits with owned child issues, evidence, board status and linked outstanding scope.
+- Make issue-first work, branch and PR linkage, tests and closeout part of repository instructions and checks.
+
+**Verify** · Verify the project, update the living logs and merge the linked PR after CI.
 
 
 ## W1 · Portal pilot
