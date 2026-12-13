@@ -67,3 +67,31 @@ test("plan links, dependency navigation, filters and immutable handover history"
     "redacted request diagnostics",
   );
 });
+test("quality and risk views reflect tracked fixtures and the register", async ({
+  page,
+}) => {
+  const { readFileSync } = await import("node:fs");
+  const cases = JSON.parse(readFileSync("evals/thread.json", "utf8")).cases;
+  const drafts = JSON.parse(readFileSync("evals/draft.json", "utf8"));
+  const count = readFileSync("BUGS_AND_MITIGATIONS.md", "utf8").match(
+    /^\| BUG-\d+/gm,
+  ).length;
+  await page.goto(home + "#/quality");
+  await expect(page.locator("main")).toContainText(
+    cases.length + " email cases",
+  );
+  await expect(page.locator("main")).toContainText(
+    drafts.length + " reply cases",
+  );
+  await expect(page.locator("main")).toContainText("inbox placement");
+  await expect(page.locator(".list details")).toHaveCount(6);
+  await page.goto(home + "#/bugs/BUG-003");
+  await expect(page.locator(".linked")).toContainText("429");
+  await expect(page.locator('[data-kind="Defect"]')).toHaveCount(count);
+  await page.getByRole("combobox", { name: "Category" }).selectOption("Risk");
+  await expect(page.locator('[data-kind="Defect"]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-kind="Risk"]').first()).toBeVisible();
+  await page.goto(home + "#/guide");
+  await expect(page.locator("main")).toContainText("Maya cannot see");
+  await expect(page.locator(".list details")).toHaveCount(9);
+});

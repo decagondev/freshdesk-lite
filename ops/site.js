@@ -78,7 +78,35 @@ const entries = text("DEVLOG.md")
       .map((l) => l.slice(2));
     return [{ date, title: labels.join(" · "), issue: issue || null, bullets }];
   });
+function table(file, heading) {
+  const lines = text(file).split("\n");
+  const start = lines.findIndex((l) => l.startsWith("| " + heading + " |"));
+  if (start < 0) throw Error("Missing table " + heading);
+  const rows = [];
+  for (let i = start + 2; lines[i]?.startsWith("|"); i++)
+    rows.push(
+      lines[i]
+        .slice(1, -1)
+        .split("|")
+        .map((cell) => cell.trim()),
+    );
+  return rows;
+}
+const register = "BUGS_AND_MITIGATIONS.md";
+const defects = table(register, "ID").map((row) => {
+  const section = text(register)
+    .split("### " + row[0] + " · ")[1]
+    ?.split("\n\n")[1];
+  return { row, section };
+});
 const snapshot = {
+  defects,
+  risks: table(register, "Risk"),
+  limits: table(register, "ID | Current boundary"),
+  gates: table("docs/quality.md", "Wave"),
+  modules: table("docs/architecture.md", "Module"),
+  mail: JSON.parse(text("evals/thread.json")).cases.length,
+  drafts: JSON.parse(text("evals/draft.json")).length,
   entries,
   date: new Date().toISOString().slice(0, 10),
   source: live ? "GitHub issues" : "Merge history",

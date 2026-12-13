@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Connect the delivery plan and searchable timeline (see #66 for current verification and status).
-- **Next** · #67 · Connect quality, mitigations and the guide. #14 remains the next product story.
+- **Stage** · Explain test coverage, defect history and service boundaries (see #67 for current verification and status).
+- **Next** · #68 · Add a verified screenshot gallery and check the full bundle. #14 follows for the product.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#67](https://github.com/decagondev/freshdesk-lite/issues/67) · Explain test coverage, defect history and service boundaries
+
+- Added quality, bugs and how-it-works pages to the offline journal. The exporter reads golden fixture counts and the actual release, mitigation and module tables. The guide follows an invoice enquiry through the two views.
+- **Verification** · Compare the displayed fixture and defect counts with their source files. Test risk filters, defect permalinks, six wave gates and the distinction between a local check and live evidence. See the linked PR for results.
+- The site contains project records intended for local readers. Revert this view change and rebuild to restore the previous site.
+- **Next** · #68 · Add a verified screenshot gallery and check the full bundle. #14 follows for the product.
 
 ## 2026-12-13 · [#66](https://github.com/decagondev/freshdesk-lite/issues/66) · Connect the delivery plan and searchable timeline
 
