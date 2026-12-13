@@ -1,6 +1,7 @@
 name: Quality
 on:
   push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
@@ -23,6 +24,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node planning/verify-ticket.js
       - run: npm ci
+      - run: npm run stage
       - run: npx playwright install --with-deps chromium
       - run: npm run check
       - if: failure()
