@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Retain inbound events before acknowledging delivery (see #25 for current verification and status).
-- **Next** · #26 connects fetched messages to the threading decision and ticket lifecycle.
+- **Stage** · Route parsed mail into the correct conversation (see #26 for current verification and status).
+- **Next** · #27 adds the transactional outbox and delivery status for staff email replies.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#26](https://github.com/decagondev/freshdesk-lite/issues/26) · Route parsed mail into the correct conversation
+
+- Fetched mail can start, extend, reopen or follow a closed email ticket. Routing locks matching tickets and records the message identity in the same transaction. Conflicting evidence stays held. Automated and identical repeat messages are ignored. Mailbox identities have no sign-in access.
+- **Verification** · All 17 threading decisions passed through synthetic MIME, the fetch adapter and PostgreSQL. Checked folded references, changed content under one ID, stripped headers, conflicting hints, case sensitivity, portal isolation and inactive contact access. The staged sample reached one email ticket. See the linked PR for results.
+- Email author records are separate from portal members. Stop the local receive command before reverting the routing code. Keep links and receipt history for reconciliation. No external action was taken.
+- **Next** · #27 adds the transactional outbox and delivery status for staff email replies.
 
 ## 2026-12-13 · [#25](https://github.com/decagondev/freshdesk-lite/issues/25) · Retain inbound events before acknowledging delivery
 
