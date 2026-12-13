@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Work a conversation with separate public and private drafts (see #21 for current verification and status).
-- **Next** · #22 adds direct lookup, text matching and return navigation.
+- **Stage** · Find a ticket and return to the same queue (see #22 for current verification and status).
+- **Next** · #23 rehearses the full W1 pilot across browser engines and measures the inbox under load.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#22](https://github.com/decagondev/freshdesk-lite/issues/22) · Find a ticket and return to the same queue
+
+- Search accepts an exact reference with or without #, or a literal case-insensitive subject fragment. Counts and paging honour the same query. The URL retains queue, filters and position when opening and returning from a ticket.
+- **Verification** · Browser checks use overlapping ticket numbers at North and South, a numeric subject, quotes, markup, wildcard characters, a no-match filter, reset and browser Back. Diagnostics omit search text. See the linked PR for results.
+- Search text remains in browser history. Avoid sensitive queries. Revert the search input and query parameter together. No database changes are required.
+- **Next** · #23 rehearses the full W1 pilot across browser engines and measures the inbox under load.
 
 ## 2026-12-13 · [#21](https://github.com/decagondev/freshdesk-lite/issues/21) · Work a conversation with separate public and private drafts
 

@@ -24,3 +24,6 @@ Agents and admins can PATCH /v1/agent/tickets/{id} with an Idempotency-Key, a qu
 ## Read and continue a conversation
 
 GET /v1/me/tickets/{id} returns only the requester's own public history. GET /v1/agent/tickets/{id} also includes staff notes and editing metadata. Append /replies to either path to post a body with a fresh Idempotency-Key. Staff also send If-Match. Internal notes use a separate /notes endpoint on the agent path and accept no recipient fields. Requester replies to closed tickets return a linked new ID.
+## Inbox lookup
+
+Sign in as an agent or admin and enter a reference such as #12 or 12 to look up an exact ticket number. Other text matches part of the subject, ignoring case. Special characters are literal. Select a queue, priority and status to narrow the results. Back returns to the same search. Keep identifying information out of searches because the browser stores the query in its history.

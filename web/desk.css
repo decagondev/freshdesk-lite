@@ -511,3 +511,16 @@ summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.filters .search {
+  flex: 1 1 195px;
+  min-width: 0;
+}
+.filters .search input {
+  width: 100%;
+  min-height: 46px;
+}
+@media (max-width: 720px) {
+  .filters .search {
+    flex-basis: 100%;
+  }
+}
