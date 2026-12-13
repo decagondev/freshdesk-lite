@@ -1,3 +1,4 @@
+import { inbox } from "./inbox.ts";
 import { web } from "./web.ts";
 import { ticketRoutes } from "./tickets.ts";
 import { randomUUID } from "node:crypto";
@@ -26,6 +27,7 @@ export function service(
   app.register(async (routes) => {
     identity(routes, pool, deliver);
     ticketRoutes(routes, pool);
+    inbox(routes, pool);
     web(routes, pool);
   });
   app.get("/live", async () => ({ alive: true }));

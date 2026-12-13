@@ -1,0 +1,94 @@
+import { $, api, date, h, notice, status } from "./common.js";
+
+export const priorities = ["low", "normal", "high", "urgent"];
+export const states = ["open", "pending", "resolved", "closed"];
+export function options(list, current) {
+  return list
+    .map(
+      (v) =>
+        `<option value="${v}" ${current === v ? "selected" : ""}>${v[0].toUpperCase() + v.slice(1)}</option>`,
+    )
+    .join("");
+}
+const queues = { all: "All", unassigned: "Unassigned", mine: "Mine" };
+export async function inbox() {
+  const root = $("#inbox");
+  const params = new URLSearchParams(location.search);
+  for (const name of ["status", "priority"])
+    if (!params.get(name)) params.delete(name);
+  const queue = params.get("queue") || "all";
+  const result = await api("agent/tickets?" + params);
+  function page(q, before) {
+    const next = new URLSearchParams(params);
+    next.set("queue", q);
+    if (before) next.set("before", before);
+    else next.delete("before");
+    return "/?" + h(next.toString());
+  }
+  root.innerHTML = `<div class="line"><div><span class="eyebrow">Team workspace</span><h1>Inbox</h1></div>
+ <a class="button secondary" href="${h(location.search || "/")}">Refresh</a></div>
+ <div class="tray"><aside aria-label="Queues">${Object.entries(queues)
+   .map(
+     ([q, label]) =>
+       `<a href="${page(q)}" ${queue === q ? 'aria-current="page"' : ""}>${label} <span>${result.counts[q]}</span></a>`,
+   )
+   .join("")}</aside>
+ <section class="panel queue"><form class="row filters" method="get">
+ <input type="hidden" name="queue" value="${queue}">
+ <label>Status<select name="status"><option value="">Any status</option>${options(states, params.get("status"))}</select></label>
+ <label>Priority<select name="priority"><option value="">Any priority</option>${options(priorities, params.get("priority"))}</select></label>
+ <button>Apply</button><a href="/">Reset</a></form>
+ <p role="status" id="feedback" tabindex="-1"></p>
+ ${
+   result.tickets
+     .map(
+       (t) => `<article class="ticket">
+ <div><strong>#${t.number} · ${h(t.subject)}</strong><p class="hint">${h(t.requester)} · ${date(t.updated_at)}</p></div>
+ <div class="row">${status(t.status)}<span class="priority ${t.priority}">${t.priority}</span></div>
+ <div>${t.assignee ? h(t.assignee) : t.status === "closed" ? "Unassigned" : `<button class="secondary" data-claim="${t.id}" aria-label="Claim #${t.number}">Claim</button>`}</div></article>`,
+     )
+     .join("") ||
+   '<p class="empty">No tickets here. <a href="/">Reset filters</a></p>'
+ }
+ <div class="line">${params.has("before") ? `<a href="${page(queue)}">Newest</a>` : ""}
+ ${result.next ? `<a href="${page(queue, result.next)}">Older tickets →</a>` : ""}</div>
+ </section></div>`;
+  for (const button of root.querySelectorAll("[data-claim]")) {
+    const t = result.tickets.find((t) => t.id === button.dataset.claim);
+    const key = crypto.randomUUID();
+    button.onclick = async () => {
+      notice();
+      root.querySelectorAll("[data-claim]").forEach((b) => (b.disabled = true));
+      let feedback = `You claimed #${t.number}.`;
+      try {
+        await api(
+          "agent/tickets/" + t.id,
+          "PATCH",
+          { assignee_id: document.body.dataset.actor },
+          { "If-Match": '"' + t.version + '"', "Idempotency-Key": key },
+        );
+      } catch (error) {
+        if (error.status === 412 || error.status === 409)
+          feedback = `Ticket #${t.number} changed before you could claim it. The queue has been refreshed.`;
+        else {
+          notice(
+            error.status
+              ? error.message
+              : "Connection interrupted. Retry the claim.",
+          );
+          root
+            .querySelectorAll("[data-claim]")
+            .forEach((b) => (b.disabled = false));
+          return;
+        }
+      }
+      try {
+        await inbox();
+        $("#feedback").textContent = feedback;
+        $("#feedback").focus();
+      } catch {
+        notice("Refresh the inbox to see the latest assignments.");
+      }
+    };
+  }
+}

@@ -318,3 +318,121 @@ nav a:hover {
 .history > p {
   padding-bottom: 12px;
 }
+.tray {
+  display: grid;
+  grid-template-columns: minmax(175px, 1fr) minmax(0, 4.3fr);
+  gap: 24px;
+  margin-top: 12px;
+}
+.tray aside a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  text-decoration: none;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.tray aside a span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tray aside a:hover {
+  background: #eaf1ef;
+}
+.tray aside a[aria-current] {
+  background: #d6eee6;
+  color: #005445;
+}
+.filters {
+  align-items: end;
+  padding-bottom: 22px;
+}
+.filters a {
+  padding: 12px 0;
+  font-size: 14px;
+}
+.filters select,
+.filters input {
+  padding: 10px;
+}
+.filters label {
+  font-size: 14px;
+}
+.queue {
+  padding: clamp(16px, 2.2vw, 30px);
+}
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 178px 130px;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  overflow-wrap: anywhere;
+}
+.ticket > div:last-child {
+  font-size: 14px;
+}
+.ticket .hint {
+  margin-top: 5px;
+}
+.priority {
+  font-size: 14px;
+  text-transform: capitalize;
+  font-weight: 600;
+  color: var(--sub);
+}
+.high,
+.urgent {
+  color: #a33417;
+}
+#feedback:not(:empty) {
+  background: #e1f6ec;
+  color: #14533d;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+.empty {
+  padding: 25px 0;
+}
+@media (max-width: 950px) {
+  .tray {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    min-width: 0;
+  }
+  .tray aside {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tray aside a {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .queue {
+    min-width: 0;
+  }
+}
+@media (max-width: 680px) {
+  .ticket {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ticket > div:first-child {
+    grid-column: 1/-1;
+  }
+  .ticket > div:last-child {
+    max-width: 110px;
+  }
+  .tray {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters label {
+    min-width: 0;
+    flex-grow: 1;
+  }
+}
