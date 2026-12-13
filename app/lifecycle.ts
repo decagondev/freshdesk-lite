@@ -29,7 +29,7 @@ export type Ticket = Properties & {
   subject: string;
   source: string;
 };
-const allowed: Record<Status, Status[]> = {
+export const allowed: Record<Status, Status[]> = {
   open: ["pending", "resolved"],
   pending: ["open", "resolved"],
   resolved: ["open", "closed"],

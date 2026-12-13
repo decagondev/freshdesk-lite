@@ -43,7 +43,7 @@ export async function inbox() {
    result.tickets
      .map(
        (t) => `<article class="ticket">
- <div><strong>#${t.number} · ${h(t.subject)}</strong><p class="hint">${h(t.requester)} · ${date(t.updated_at)}</p></div>
+ <div><strong><a href="/?${h(new URLSearchParams([...params, ["ticket", t.id]]).toString())}">#${t.number} · ${h(t.subject)}</a></strong><p class="hint">${h(t.requester)} · ${date(t.updated_at)}</p></div>
  <div class="row">${status(t.status)}<span class="priority ${t.priority}">${t.priority}</span></div>
  <div>${t.assignee ? h(t.assignee) : t.status === "closed" ? "Unassigned" : `<button class="secondary" data-claim="${t.id}" aria-label="Claim #${t.number}">Claim</button>`}</div></article>`,
      )

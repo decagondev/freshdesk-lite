@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Triage the team inbox and claim a request (see #20 for current verification and status).
-- **Next** · #21 puts a conversation and its editable properties in one view.
+- **Stage** · Work a conversation with separate public and private drafts (see #21 for current verification and status).
+- **Next** · #22 adds direct lookup, text matching and return navigation.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-13 · [#21](https://github.com/decagondev/freshdesk-lite/issues/21) · Work a conversation with separate public and private drafts
+
+- The inbox opens a ticket beside requester, source, owner, priority, state and change history. Staff can hand off or choose a permitted transition. Separate forms retain their own text across mode changes and stale versions. A conflict reloads the conversation and requires a second deliberate submission.
+- **Verification** · An agent changes three properties, drafts a reply and a note, encounters a concurrent customer update and reviews it. Two Chromium contexts confirm that the note stays private, the original reply survives and only the reply reaches the requester. See the linked PR for results.
+- Drafts remain in memory on the open page only. Closed tickets are read-only. Revert the conversation view and staff detail additions together. Existing messages and history remain intact.
+- **Next** · #22 adds direct lookup, text matching and return navigation.
 
 ## 2026-12-13 · [#20](https://github.com/decagondev/freshdesk-lite/issues/20) · Triage the team inbox and claim a request
 
