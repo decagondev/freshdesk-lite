@@ -4,12 +4,17 @@ Living register. Record every observed defect, including development, CI, flaky 
 
 ## Confirmed defects
 
-No confirmed product defects recorded at initial baseline. Add a row at discovery and a detail section for each investigation.
+Add a row at discovery and a detail section for each investigation. Infrastructure warnings are tracked here alongside product defects.
 
 | ID | First seen / build | Severity | Symptom | Owner / issue | State | Containment | Regression evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| BUG-001 | 2026-12-13 / 9fff24c | S3 | Runner warned about Node 20 actions | Build tooling | Fixed | Move workflow actions to Node 24 releases | Compare Actions annotations on subsequent runs |
 
-Use BUG-001 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+### BUG-001 · Workflow runtime warning
+
+The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168289274) passed. GitHub reported forcing older checkout and setup actions onto Node 24. The application tests already used Node 24. No user data or service was affected. Updated checkout, setup-node and artifact upload actions to Node 24 versions. Verify that the [next clean run](https://github.com/decagondev/freshdesk-lite/actions/workflows/quality.yml) passes without runtime warnings. If a new action fails, restore the last passing workflow and review its runtime requirements.
+
+Use BUG-002 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

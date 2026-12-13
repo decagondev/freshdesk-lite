@@ -9,6 +9,13 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - **First exit** · Prove two-workspace isolation and restore in W0 before the W1 portal pilot.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
 
+## 2026-12-13 · Remote verification
+
+- [Initial GitHub Actions run](https://github.com/decagondev/freshdesk-lite/actions/runs/49168289274) passed on a clean Ubuntu runner. The runner flagged older action runtimes, so the workflow now uses Node 24 action releases. See BUG-001.
+- Confirmed all 38 published story titles, parent IDs, milestone waves, dependency counts, acceptance criteria and verification text against the local plan. Checked 27 local Markdown links.
+- A deliberately incorrect candidate failed the evaluation command with exit code 1, including all 13 draft cases. No external provider was called.
+- The next production step remains F01.
+
 ## 2026-12-13 · Baseline
 
 - Studied Freshdesk, Omni, relevant email standards and provider interfaces. Chose a portal-first modular service and an optional one-mailbox trial. Deferred SLA logic and unrequested channels.
