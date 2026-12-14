@@ -2,7 +2,8 @@ import { $, api, h, notice, retryKey, date } from "./common.js";
 export async function connectors() {
   const path = "admin/connectors";
   const root = $("#inbox");
-  const { destinations, jobs, channels, slack } = await api(path);
+  const { destinations, jobs, channels, slack, repository, github } =
+    await api(path);
   const button = (destination, action, text, id = "") =>
     `<button data-dest="${h(destination)}" data-action="${action}" data-event="${id}">${text}</button>`;
   root.innerHTML = `<div class="line"><h1>Connectors</h1><a href="/?connectors">Refresh</a></div>
@@ -21,6 +22,8 @@ export async function connectors() {
  <p>One reference, urgent priority and a staff link when a ticket becomes urgent. Switching or turning off cancels pending alerts. A timeout waits for review.</p>
  <label>Slack channel<select id="slack"><option value="">Off</option>${channels.map((c) => `<option ${slack === c ? "selected" : ""}>${h(c)}</option>`).join("")}</select></label>
  ${button("slack-urgent", "slack", "Save channel")}<p class="hint">${slack ? "Sending locally to " + h(slack) : "Alerts off"}</p></section>
+ <section class="panel spaced"><h2>GitHub · engineering issues</h2><p>Staff can review a summary and queue a simulated issue for ${h(repository)}. No ticket text is copied automatically.</p>
+ ${button("github", "github", github ? "Disable GitHub" : "Enable GitHub")}</section>
  <h2>Delivery review and recent history</h2><p class="hint">Up to 100 events, review first. Replaying keeps the original event ID.</p>
  ${
    jobs
@@ -49,6 +52,7 @@ export async function connectors() {
     const body = {
       destination,
       action,
+      ...(action === "github" ? { enabled: !github } : {}),
       ...(action === "slack" ? { channel: $("#slack").value || null } : {}),
       ...(event ? { event_id: event } : {}),
     };

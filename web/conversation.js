@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { escalation } from "./escalation.js";
 import { suggestions } from "./suggestions.js";
 import { savedReplies } from "./insert.js";
 import { priorities, options } from "./inbox.js";
@@ -107,9 +108,10 @@ export async function conversation(previous = {}, feedback = "") {
  <div class="thread"><section class="panel history"><div class="line"><span class="eyebrow">Ticket #${t.number}</span>${status(t.status)}</div>
  <h1>${h(t.subject)}</h1>
  ${t.follows_id ? `<p><a href="/?ticket=${t.follows_id}">View original request</a></p>` : ""}
- ${messages(t.messages)}
+ ${messages(t.messages)}<div id="escalation"></div>
  <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
  ${closed ? "<p>Closed · This history is read-only.</p>" : ""}${composer(t)}</section>${properties(t)}</div>`;
+  escalation(t, path);
   const props = $("#properties");
   for (const [name, value] of Object.entries(previous.properties ?? {})) {
     const select = field(props, name);
