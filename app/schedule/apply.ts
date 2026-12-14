@@ -1,3 +1,4 @@
+import { alertLead } from "../deadlines/warnings.ts";
 import { randomUUID } from "node:crypto";
 import type { Actor } from "../identity.ts";
 import { audit } from "../audit.ts";
@@ -5,7 +6,9 @@ import { Problem } from "../http.ts";
 import { setProperties } from "../lifecycle.ts";
 import type { Effect } from "./queue.ts";
 import { current } from "./waiting.ts";
-export const executeWaiting: Effect = async (c, job, ticket) => {
+export const executeWaiting: Effect = async (c, job, ticket, at) => {
+  if (job.kind === "warning" || job.kind === "escalation")
+    return alertLead(c, job, ticket, at);
   const w = job.workspace_id;
   const kind = job.kind;
   if (kind !== "remind" && kind !== "close")

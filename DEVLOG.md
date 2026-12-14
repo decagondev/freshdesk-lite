@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Filter scoped inboxes and saved views by deadline (see #160 for current verification and status).
-- **Next** · #161 adds warning and escalation handling after the five-story W8 velocity review.
+- **Stage** · Warn group leads and escalate once per deadline (see #161 for current verification and status).
+- **Next** · #162 compares shadow timelines and exercises recovery at peak load.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#161](https://github.com/decagondev/freshdesk-lite/issues/161) · Warn group leads and escalate once per deadline
+
+- Let administrators enable in-app lead alerts and set an elapsed warning window. Recheck the group, lead, ticket and target when accepting each scheduled action. Record each notice once and let the lead open the ticket from My alerts.
+- **Verification** · Run two simultaneous planners and workers at both thresholds, replan after an edit, and change the owner, reply, roster or switch during a lease. Check workspace isolation, repeated saves and the mobile lead journey. See the linked PR for results.
+- Clear Enable deadline alerts and run the scheduled worker to retire stale jobs. Retain the audit and ticket history. Delivery is local and depends on worker cadence and an eligible lead.
+- **Next** · #162 compares shadow timelines and exercises recovery at peak load.
 
 ## 2026-12-14 · [#160](https://github.com/decagondev/freshdesk-lite/issues/160) · Filter scoped inboxes and saved views by deadline
 
