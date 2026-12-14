@@ -1,4 +1,5 @@
 import { enqueueSlack } from "./connectors/slack.ts";
+import { checkCompany } from "./companies.ts";
 import { z } from "zod";
 import { Problem, missing } from "./http.ts";
 import { audit } from "./audit.ts";
@@ -11,6 +12,7 @@ export const properties = z
     status: status.optional(),
     priority: priority.optional(),
     assignee_id: z.uuid().nullable().optional(),
+    company_id: z.uuid().nullable().optional(),
   })
   .strict()
   .refine((x) => Object.keys(x).length > 0);
@@ -20,6 +22,7 @@ type Properties = {
   status: Status;
   priority: z.infer<typeof priority>;
   assignee_id: string | null;
+  company_id: string | null;
 };
 export type Ticket = Properties & {
   workspace_id: string;
@@ -63,8 +66,8 @@ export async function locked(ctx: Command, id: string, version?: number) {
     );
   return row;
 }
-function state({ status, priority, assignee_id }: Properties) {
-  return { status, priority, assignee_id };
+function state({ status, priority, assignee_id, company_id }: Properties) {
+  return { status, priority, assignee_id, company_id };
 }
 
 export async function setProperties(
@@ -78,6 +81,7 @@ export async function setProperties(
     throw new Problem(409, "Closed history is read-only");
   if (patch.status !== undefined && !allowed[row.status].includes(patch.status))
     throw new Problem(409, "Invalid status transition");
+  if (patch.company_id) await checkCompany(c, w, patch.company_id);
   if (patch.assignee_id) {
     const staff = await c.query(
       `SELECT id FROM members WHERE workspace_id=$1 AND id=$2 AND active
@@ -91,10 +95,17 @@ export async function setProperties(
   const {
     rows: [ticket],
   } = await c.query(
-    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,
+    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,
  version=version+1,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2
- RETURNING id,number,status,assignee_id,priority,version`,
-    [w, row.id, after.status, after.priority, after.assignee_id],
+ RETURNING id,number,status,assignee_id,priority,version,company_id`,
+    [
+      w,
+      row.id,
+      after.status,
+      after.priority,
+      after.assignee_id,
+      after.company_id,
+    ],
   );
   await c.query(
     `INSERT INTO ticket_changes(workspace_id,ticket_id,version,actor_id,before_values,after_values)

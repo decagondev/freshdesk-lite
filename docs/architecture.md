@@ -218,3 +218,8 @@ An existing portal identity is its own member association. Channel evidence is r
 An administrator opens an inbound mail contact in **Contacts**. The review shows other records sharing the address and requires a deliberate selection and identity confirmation. Only a verified mail sender and an active requester verified through sign-in or the widget at the same address can be linked. Manually entered addresses and messaging handles cannot establish a match. Even a single match is never selected automatically.
 
 Confirmation recomputes the match set, contact version and administrator identity and rejects stale evidence. The link is for staff context. It changes neither ticket ownership nor historical authorship. **Unlink requester** reverses a mistaken association. Revoking membership removes secondary links and requires fresh verification on reactivation. Both actions record who acted. The original portal author remains associated with its own member record. Retain link events on rollback.
+### Company context
+
+Agents and admins create or rename companies under **Contacts → Manage companies**. The directory enforces a case-insensitive name per workspace. Set **Contact company** on a profile. Ticket creation copies the current company of the original requester contact, independently of any secondary member link. This includes new follow-up tickets. Older cases keep their original company ID. A company rename updates the displayed label everywhere.
+
+Use **Ticket company** to correct one open case. This follows the same version check and history as other property changes. Select **No company** to remove the association. Neither association grants portal access. Reverting the application preserves the independent keys in the database.

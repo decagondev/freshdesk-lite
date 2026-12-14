@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { companyOptions } from "./companies.js";
 import { availability } from "./chat.js";
 import { escalation } from "./escalation.js";
 import { suggestions } from "./suggestions.js";
@@ -25,6 +26,15 @@ function changeList(t) {
           name + " from " + c.before[name] + " to " + c.values[name],
         );
     }
+    const company = (id) =>
+      t.companies?.find((x) => x.id === id)?.name ?? "none";
+    if ((c.before.company_id ?? null) !== (c.values.company_id ?? null))
+      differences.push(
+        "company from " +
+          company(c.before.company_id) +
+          " to " +
+          company(c.values.company_id),
+      );
     if (c.before.assignee_id !== c.values.assignee_id)
       differences.push(
         "owner from " +
@@ -57,6 +67,7 @@ function properties(t) {
  <p class="hint">Via ${h(t.source)} · ${date(t.created_at)}</p>
  ${initialRoute(t.routing)}
  <form id="properties">
+ ${t.companies?.length ? `<label>Ticket company<select name="company_id">${companyOptions(t.companies, t.company_id)}</select></label>` : ""}
  <label>Assignee<select name="assignee_id">${owners.map((o) => `<option value="${o.id}" ${o.id === t.assignee_id ? "selected" : ""}>${h(o.name)}</option>`).join("")}</select></label>
  <label>Priority<select name="priority">${options(priorities, t.priority)}</select></label>
  <label>Status<select name="status">${options([t.status, ...t.transitions], t.status)}</select></label>
