@@ -12,7 +12,7 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 ## 2026-12-14 · [#143](https://github.com/decagondev/freshdesk-lite/issues/143) · Limit quotations to recipients who have seen the original
 
 - Agent email has plain and formatted variants. Staff can review one public quotation and its recipients. A requester can see their own message. Previous staff replies need confirmed delivery to each receiving address.
-- **Verification** · Compare decoded MIME to the golden fixture for markup and Unicode. Check private notes, added copies, changed delivery evidence, replay, workspace isolation and mobile review. See the linked PR for results.
+- **Verification** · Compare decoded MIME to the golden fixture for markup and Unicode. Check private notes, added copies, changed delivery evidence, replay, workspace isolation and mobile review. See the linked PR for results. The first CI run timed out during browser journeys after a slow setup. BUG-035 records the retry.
 - Disable new quotations and formatted sends to roll back. Keep the renderer for queued envelopes. Only the local simulator has been exercised.
 - **Next** · #144 adds automatic mail detection and per-mailbox burst controls.
 

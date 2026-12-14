@@ -42,6 +42,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-032 | 2026-12-14 / #139 | S3 | Threading fixture used an unregistered second mailbox | [#139](https://github.com/decagondev/freshdesk-lite/issues/139) | Fixed | Register the second identity in the fixture | tests/service/threading.test.ts |
 | BUG-033 | 2026-12-14 / #139 | S2 | Mail controls appeared before they could handle a click | [#139](https://github.com/decagondev/freshdesk-lite/issues/139) | Fixed | Load settings together before rendering and binding the controls | tests/journeys/mail-review.test.ts |
 | BUG-034 | 2026-12-14 / #139 | S2 | Historical recovery tried to populate a newer mailbox table | [#139](https://github.com/decagondev/freshdesk-lite/issues/139) | Fixed | Select the original identity seed for the W0 rehearsal | npm run recovery and tests/service/bootstrap.test.ts |
+| BUG-035 | 2026-12-14 / #143 | S3 | Slow browser setup exhausted the CI time limit | [#143](https://github.com/decagondev/freshdesk-lite/issues/143) | Fixed | Retry the full suite on a fresh runner | PR #227 quality workflow and pilot |
+
+### BUG-035 · Slow browser setup exhausted the CI time limit
+
+The first run for #143 took 7 minutes 58 seconds to install browser dependencies and browsers. The job reached its twelve-minute limit during the journeys and skipped the pilot. Treat cancellation as incomplete evidence. Require a fresh successful run including the pilot before merging. If setup delays recur, review the job time limit separately.
+
 
 ### BUG-034 · Historical recovery tried to populate a newer mailbox table
 
@@ -211,7 +217,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-035 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-036 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
