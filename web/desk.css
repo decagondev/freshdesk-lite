@@ -559,3 +559,7 @@ summary {
 #guidance form {
   margin-top: 20px;
 }
+.preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { savedReplies } from "./insert.js";
 import { priorities, options } from "./inbox.js";
 
 function changeList(t) {
@@ -49,12 +50,14 @@ function properties(t) {
 function composer(t) {
   return `<div class="composer">
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
+ <div id="reply-tools"></div>
  <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Send reply</button></div></form>
  <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Add private note</button></div></form></div>`;
 }
 function switchMode(mode) {
+  $("#reply-tools").hidden = mode !== "replies";
   for (const b of document.querySelectorAll("[data-mode]")) {
     const selected = b.dataset.mode === mode;
     b.setAttribute("aria-pressed", String(selected));
@@ -122,6 +125,8 @@ export async function conversation(previous = {}, feedback = "") {
     for (const el of root.querySelectorAll("textarea")) el.readOnly = true;
     return;
   }
+  if (!t.suppressed)
+    savedReplies($("#reply-tools"), path, $("#replies textarea"));
   let busy = false;
   for (const name of ["properties", ...modes]) {
     const key = retryKey();
