@@ -61,6 +61,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "inbox.js",
     "editor.js",
     "library.js",
+    "insert.js",
     "mail.js",
     "conversation.js",
     "mark.svg",

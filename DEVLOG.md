@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Manage personal and team replies (see #33 for current verification and status).
-- **Next** · #34 previews and inserts an approved reply into the public draft.
+- **Stage** · Preview and insert a saved reply (see #34 for current verification and status).
+- **Next** · #35 retrieves eligible published evidence for an optional draft.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#34](https://github.com/decagondev/freshdesk-lite/issues/34) · Preview and insert a saved reply
+
+- Search accessible replies by folder, name or text. Preview approved substitutions and recheck before inserting at the cursor in the editable public draft. Missing names block insertion.
+- **Verification** · Browser coverage includes literal punctuation, repeated tokens, private templates, an email-only sender, caret placement, editing and explicit publication. No outbox item is created by selection. See the linked PR for results.
+- Mail identities supply no verified name. Use wording without that field or revert the picker and preview route.
+- **Next** · #35 retrieves eligible published evidence for an optional draft.
 
 ## 2026-12-14 · [#33](https://github.com/decagondev/freshdesk-lite/issues/33) · Manage personal and team replies
 

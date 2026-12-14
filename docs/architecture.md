@@ -113,3 +113,4 @@ Use Articles as staff. A draft contains a category, folder, title and plain text
 ## Saved replies
 
 Agents and administrators maintain their own personal replies. An administrator can create team replies that other staff can read. Personal text and controls stay private to the owner, including for administrators. Scope is fixed at creation. Each edit checks the version and every change records an audit event without the text. Archive removes an item from active selection. The supported placeholders are {{requester}}, {{number}} and {{agent}}.
+From an open ticket, choose Use a saved reply. Filter by folder, name or body. Preview resolves values once and rechecks access, archive, version and text at insertion. Mail-only sender names are unknown. Pick a template without a requester field in that case. Only the ordinary Send reply button publishes the edited draft.

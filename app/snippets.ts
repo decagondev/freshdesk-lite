@@ -48,6 +48,40 @@ export function snippets(app: FastifyInstance, db: Pool) {
       )
     ).rows;
   });
+  app.get("/v1/agent/tickets/:ticket/snippets/:snippet", async (req) => {
+    const user = await actor(db, req, ["agent", "admin"]);
+    const { ticket, snippet } = z
+      .object({ ticket: z.uuid(), snippet: z.uuid() })
+      .parse(req.params);
+    const {
+      rows: [row],
+    } = await db.query(
+      `SELECT s.body,s.version,t.number,CASE WHEN m.channel IS NULL THEN m.name END AS requester
+       FROM tickets t JOIN members m ON (m.workspace_id,m.id)=(t.workspace_id,t.requester_id)
+       JOIN snippets s ON s.workspace_id=t.workspace_id
+       WHERE t.workspace_id=$1 AND t.id=$2 AND s.id=$3 AND NOT s.archived AND (s.owner_id IS NULL OR s.owner_id=$4)`,
+      [user.workspace_id, ticket, snippet, user.id],
+    );
+    if (!row) missing();
+    const values = {
+      number: String(row.number),
+      requester: row.requester as string | null,
+      agent: user.name,
+    };
+    const text = String(row.body).replace(
+      placeholders,
+      (_, key: keyof typeof values) => {
+        const value = values[key]?.trim();
+        if (!value)
+          throw new Problem(
+            422,
+            "Missing " + key + " name. Choose a different saved reply.",
+          );
+        return value;
+      },
+    );
+    return { text, version: row.version };
+  });
   app.post("/v1/agent/snippets", async (req) => {
     const input = operation.parse(req.body);
     return command(
