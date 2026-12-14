@@ -31,11 +31,8 @@ export function inbox(app: FastifyInstance, db: Pool) {
         );
         const user = await actor(c, req, ["agent", "admin"]);
         const { before, ...params } = request.parse(req.query);
-        const { query, warning, choices, views, selected } = await resolveView(
-          c,
-          user,
-          params,
-        );
+        const { query, warning, choices, views, selected, answer } =
+          await resolveView(c, user, params);
         const { queue, priority, status, q, group, type, tag } = query;
         const download = path === "/v1/agent/export";
         if (download) {
@@ -66,6 +63,9 @@ export function inbox(app: FastifyInstance, db: Pool) {
    ), filtered AS NOT MATERIALIZED (
     SELECT * FROM tickets t WHERE workspace_id=$1 AND ($14::boolean OR staff_can_read(t.workspace_id,$2,t.group_id,t.assignee_id))
       AND ($12::uuid IS NULL OR type_id=$12)
+      AND ($15::uuid IS NULL OR EXISTS(SELECT 1 FROM ticket_answers a
+        WHERE a.workspace_id=t.workspace_id AND a.field_id=$15 AND a.ticket_id=t.id
+          AND jsonb_hash(a.value)=jsonb_hash($16::jsonb) AND a.value=$16::jsonb))
       AND ($13::uuid IS NULL OR EXISTS(SELECT 1 FROM ticket_tags tt WHERE tt.workspace_id=t.workspace_id AND tt.ticket_id=t.id AND tt.tag_id=$13))
       AND ($10::text IS NULL OR ($10='none' AND group_id IS NULL)
         OR ($10='mine' AND group_id IN (SELECT id FROM teams WHERE joined))
@@ -102,9 +102,11 @@ export function inbox(app: FastifyInstance, db: Pool) {
             q,
             group ?? null,
             group && group !== "mine" && group !== "none" ? group : null,
-            type ?? null,
+            type ?? answer?.type ?? null,
             tag ?? null,
             user.staff_scope === "workspace",
+            query.field ?? null,
+            answer ? JSON.stringify(answer.value) : null,
           ],
         );
         const items = result.items ?? [];

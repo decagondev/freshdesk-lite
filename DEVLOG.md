@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Publish three levels of dependent choices (see #135 for current verification and status).
-- **Next** · #136 adds indexed answer filters to queues and saved views.
+- **Stage** · Filter saved queues by approved answers (see #136 for current verification and status).
+- **Next** · #137 previews bulk assignment, tags and closure without changing tickets.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#136](https://github.com/decagondev/freshdesk-lite/issues/136) · Filter saved queues by approved answers
+
+- Agents can save a choice, date, checkbox or numeric answer as a queue filter. Inactive fields and invalid values yield a warning and no results. The same type and access checks apply to counts, pages and downloads.
+- **Verification** · Compared every page with a reference set of 10,000 requests before and after restricting staff access. Checked index use, false and zero, replay, a second workspace, retirement and withdrawn approval. Recovered local staging, the demo and journal after a restart recorded in BUG-029. See the linked PR for results.
+- Filtering is off by default. Withdraw approval to disable a filter and preserve earlier answers. Local staging only.
+- **Next** · #137 previews bulk assignment, tags and closure without changing tickets.
 
 ## 2026-12-14 · [#135](https://github.com/decagondev/freshdesk-lite/issues/135) · Publish three levels of dependent choices
 

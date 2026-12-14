@@ -24,6 +24,7 @@ const common = {
   position: z.number().int().min(1).max(999),
   visibility: z.enum(["public", "staff", "hidden"]),
   active: z.boolean(),
+  filterable: z.boolean().optional(),
   requiredFor: z
     .array(z.enum(["pending", "resolved", "closed"]))
     .max(3)
@@ -111,6 +112,8 @@ export function fieldRoutes(app: FastifyInstance, db: Pool) {
       if (!type.rowCount)
         throw new Problem(422, "Choose an active request type.");
       const next = input.field;
+      if (next.filterable && next.kind === "text")
+        throw new Problem(422, "Use structured answers for queue filters.");
       if (input.id) {
         const {
           rows: [old],

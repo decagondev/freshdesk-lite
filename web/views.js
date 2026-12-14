@@ -11,14 +11,25 @@ export function filterOptions(options, current) {
     .join("");
 }
 export function extraFilters(result, params) {
-  return ["type", "tag"]
-    .map((key) => {
-      const items = result[key + "s"],
-        current = params.get(key);
-      if (!items.length && !current) return "";
-      return `<label class="group-filter">${key === "type" ? "Request type" : "Tag"}<select name="${key}"><option value="">Any ${key}</option>${filterOptions(items, current)}</select></label>`;
-    })
-    .join("");
+  const fields = result.answerFields.map((f) => ({
+    id: f.id,
+    name: f.form + " · " + f.label,
+  }));
+  const answer =
+    fields.length || params.has("field")
+      ? `<label class="group-filter">Answer field<select name="field"><option value="">Any field</option>${filterOptions(fields, params.get("field"))}</select></label><span id="answer-filter"></span>`
+      : "";
+  return (
+    answer +
+    ["type", "tag"]
+      .map((key) => {
+        const items = result[key + "s"],
+          current = params.get(key);
+        if (!items.length && !current) return "";
+        return `<label class="group-filter">${key === "type" ? "Request type" : "Tag"}<select name="${key}"><option value="">Any ${key}</option>${filterOptions(items, current)}</select></label>`;
+      })
+      .join("")
+  );
 }
 export function views({ selected, warning, views }) {
   return `${warning ? `<p class="hint spaced" role="alert">${h(warning)} No results shown. Review the filters before applying changes.</p>` : ""}
@@ -28,7 +39,38 @@ export function views({ selected, warning, views }) {
  <form id="save-view" class="row"><label>View name<input name="name" required maxlength="80"></label>
  <button>Save current filters</button></form></details>`;
 }
-export function bindViews(result) {
+export function bindViews(result, params) {
+  const selector = $('.filters [name="field"]');
+  if (selector) {
+    const render = (value) => {
+      const f = result.answerFields.find((x) => x.id === selector.value);
+      const target = $("#answer-filter");
+      selector.setCustomValidity(
+        selector.value && !f ? "Choose an available field or Any field." : "",
+      );
+      target.replaceChildren();
+      if (!f) {
+        return;
+      }
+      const options =
+        f.kind === "checkbox"
+          ? [
+              { key: "true", label: "Yes" },
+              { key: "false", label: "No" },
+            ]
+          : f.options;
+      target.innerHTML = `<label>Answer value${
+        options
+          ? `<select name="answer" required><option value="">Choose an answer</option>${filterOptions(
+              options.map((o) => ({ id: o.key, name: o.label })),
+              value,
+            )}</select>`
+          : `<input required type="${f.kind}" step="any" name="answer" value="${h(value ?? "")}">`
+      }</label>`;
+    };
+    selector.onchange = () => render("");
+    render(params.get("answer"));
+  }
   const key = retryKey();
   bind($("#save-view"), async ({ name }) => {
     const filters = Object.fromEntries(
