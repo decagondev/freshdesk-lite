@@ -1,3 +1,4 @@
+import type { ObjectStore } from "../../app/files/storage.ts";
 import { randomBytes } from "node:crypto";
 import type { Diagnostic } from "../../app/diagnostics.ts";
 import type { TestContext } from "node:test";
@@ -8,7 +9,21 @@ import { migrate } from "../../app/database.ts";
 import { seed } from "../../ops/seed.ts";
 import type { LoginMail } from "../../app/identity.ts";
 
-export async function staged(t: TestContext) {
+export async function staged(t: TestContext, store?: ObjectStore) {
+  const files = new Map<string, Buffer>();
+  store ??= {
+    async publish(k, bytes) {
+      files.set(k.workspace_id + "/" + k.id, Buffer.from(bytes));
+    },
+    async read(k) {
+      const bytes = files.get(k.workspace_id + "/" + k.id);
+      if (!bytes) throw Error("Missing test object");
+      return Buffer.from(bytes);
+    },
+    async discard(k) {
+      files.delete(k.workspace_id + "/" + k.id);
+    },
+  };
   const db = await empty(t);
   await migrate(db);
   await seed(db);
@@ -23,6 +38,7 @@ export async function staged(t: TestContext) {
     },
     (entry) => records.push(entry),
     localMailKey,
+    store,
   );
   t.after(() => app.close());
   function call(
@@ -56,5 +72,5 @@ export async function staged(t: TestContext) {
     assert.equal(res.json().workspace, workspace);
     return res.headers["set-cookie"]!.toString().split(";")[0];
   }
-  return { localMailKey, db, app, call, login, mailbox, records };
+  return { store, localMailKey, db, app, call, login, mailbox, records };
 }
