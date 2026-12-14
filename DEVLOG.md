@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review and edit source-linked suggestions (see #37 for current verification and status).
-- **Next** · #38 measures the local provider on a separate frozen evaluation set and keeps external review open.
+- **Stage** · Keep draft assistance disabled after evaluation (see #38 for current verification and status).
+- **Next** · #39 previews ordered creation rules. Independent draft qualification remains open under #183.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#38](https://github.com/decagondev/freshdesk-lite/issues/38) · Keep draft assistance disabled after evaluation
+
+- Ran 100 frozen synthetic examples three times. Two ambiguous requests produced unrelated suggestions on all attempts. A topic check now rejects generic actions alone. The original result remains a failed release test.
+- **Verification** · First run declined 114 of 120 mandatory cases. Regression replay declined 120 of 120, covered 153 of 180 answerable runs and matched the approved text and citation on all 153 drafts. Local p95 was 42.51 ms with zero provider fees, disclosures detected or automatic sends. Verified rollback to zero budget and compared canned and extraction baselines. See the linked PR for results.
+- Keep the feature off. Replay is no longer unseen evidence. Require two independent human reviews, new held-out examples, approved cost and timing comparisons before activation.
+- **Next** · #39 previews ordered creation rules. Independent draft qualification remains open under #183.
 
 ## 2026-12-14 · [#37](https://github.com/decagondev/freshdesk-lite/issues/37) · Review and edit source-linked suggestions
 

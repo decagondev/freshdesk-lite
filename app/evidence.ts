@@ -46,6 +46,12 @@ export async function retrieve(db: Pool, workspace: string, id: string) {
     /\b(please|help|need|find|get|looking|show|tell|want|thanks|hello|hi|could|can|would|where|how|may)\b/gi,
     " ",
   );
+  // A verb on its own can match a single article by accident in a small corpus.
+  const topic = terms.replace(
+    /\b(a|an|the|i|it|that|my|some|this|these|those|do|to|of|is|are|be|in|on|me|you|for|we|and|or|at|what|when|why|which|does|there|here|your|our|add|open|download|print|restore|record|change|view|switch|update|turn|enable|select|choose|adjust|sort|use|resend|export|edit|remove|upload|click|save|start|stop|access|see)\b/gi,
+    " ",
+  );
+  if (!/\p{L}/u.test(topic)) return abstain("insufficient");
   const { rows: sources } = await db.query<Source>(
     `WITH docs AS (SELECT id,revision,title,body,setweight(to_tsvector('english',title),'A')||
  setweight(to_tsvector('english',body),'B') AS words

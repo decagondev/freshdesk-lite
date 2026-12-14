@@ -44,6 +44,18 @@ test("evidence retrieval scores labelled questions and sends only one public que
     "Invoices",
     "Other workspace invoice.",
   );
+  for (const vague of [
+    "Where do I open it?",
+    "Can I update this?",
+    "Show me how to download",
+    "What do I click?",
+  ]) {
+    const result = await post(await create(vague));
+    assert.deepEqual(result.json(), {
+      action: "abstain",
+      reason: "insufficient",
+    });
+  }
   let hits = 0,
     declined = 0;
   for (const [question, title, reason] of labels) {
