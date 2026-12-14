@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview and insert a saved reply (see #34 for current verification and status).
-- **Next** · #35 retrieves eligible published evidence for an optional draft.
+- **Stage** · Retrieve current public guidance for a draft (see #35 for current verification and status).
+- **Next** · #36 adds the optional bounded local provider and output validation.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#35](https://github.com/decagondev/freshdesk-lite/issues/35) · Retrieve current public guidance for a draft
+
+- Staff can explicitly retrieve up to three published revisions using the last public requester question. Screen sensitive topics locally. Keep notes, account details and files out of the evidence projection.
+- **Verification** · The labelled evidence suite retrieved 10 of 10 expected guides and declined seven cases. Exact payload checks cover private notes, foreign workspaces, superseded text, withdrawal, access and source count. See the linked PR for results.
+- The lexical filter is limited to the synthetic scenarios. No provider call or send occurs. Revert the evidence route to remove this capability.
+- **Next** · #36 adds the optional bounded local provider and output validation.
 
 ## 2026-12-14 · [#34](https://github.com/decagondev/freshdesk-lite/issues/34) · Preview and insert a saved reply
 
