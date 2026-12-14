@@ -139,6 +139,20 @@ export function messages(items, activity = []) {
         m,
       ) => `<article class="message ${m.visibility === "private" ? "note" : ""}">
  <div class="line"><strong>${h(m.by)}${m.visibility === "private" ? " · Private note" : ""}</strong><time class="hint">${date(m.created_at)}</time></div>
+ ${
+   m.participants
+     ? ["to", "cc"]
+         .map((kind) => {
+           const addresses = m.participants
+             .filter((p) => p.kind === kind)
+             .map((p) => p.address);
+           return addresses.length
+             ? `<p class="hint participants">${kind === "to" ? "To" : "CC"} · ${h(addresses.join(", "))}</p>`
+             : "";
+         })
+         .join("")
+     : ""
+ }
  <p>${h(m.body)}</p>${m.attachment === "available" ? `<button type="button" class="secondary" data-image="${m.id}">Download screenshot</button>` : m.attachment ? `<span class="hint">Screenshot withheld · ${h(m.attachment)}</span>` : ""}${m.call ? `<p class="hint">${m.call.confirmed ? "Confirmed reference" : "Unlinked caller"}${m.call.callback ? " · Callback " + date(m.call.callback) + (m.call.completed ? " · completed" : "") : ""} · <a href="/?calls">View calls</a></p>` : ""}${m.messaging ? `<small class="delivery">Simulated messaging · ${h(m.messaging)}</small>` : ""}${m.delivery ? `<small class="delivery">Simulated email · ${h(m.delivery)}</small>` : ""}${m.feedback ? `<details><summary>Delivery history</summary><ol>${m.feedback.map((event) => `<li>${h(event.outcome)} · ${date(event.at)}</li>`).join("")}</ol></details>` : ""}</article>${updates.get(m.id)?.join("") ?? ""}`,
     )
     .join("");

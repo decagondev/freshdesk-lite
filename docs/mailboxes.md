@@ -22,3 +22,10 @@ The reply composer shows both the receiving mailbox and the permitted sender. As
 Pausing a mailbox holds its queued replies and customer notifications without consuming new attempts. An attempt already handed to the provider may finish. Check the pending count under Mail operations and the delivery history on the ticket before resuming. For rollback, pause dispatch and retain the mailbox registry and queued snapshots. Do not dispatch new mailbox jobs through a single-address worker.
 
 The [two-address test](../evals/mailboxes.json) uses the same customer, subject and original message identifier for both conversations. The service suite checks both outbound envelopes, their return threads and pause behaviour.
+## Incoming participants
+
+Staff see the additional To and CC addresses for each incoming message. Display names are dropped, addresses are lowercased and repeated entries appear once, with To taking precedence. The author, receiving address and workspace aliases are excluded. BCC is never imported. Missing headers leave no list.
+
+A message with more than 20 distinct additional addresses before workspace alias filtering, or a participant header longer than 8,192 characters, is held for review. A change of participants on a replayed message identifier is also held. [Examples](../evals/mail-participants.json) cover duplicates, aliases, groups and missing headers.
+
+Being copied grants no portal access, login, author identity or automatic reply. Only the original verified sender can continue the thread automatically. For rollback, hide the staff list and stop recording new participants. Retain the existing per-message rows for audit.

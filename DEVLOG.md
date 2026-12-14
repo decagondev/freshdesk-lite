@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Route replies through the original receiving mailbox (see #140 for current verification and status).
-- **Next** · #141 records incoming To and CC participants without expanding access.
+- **Stage** · Show staff who was copied on each incoming message (see #141 for current verification and status).
+- **Next** · #142 adds deliberate review of the final reply audience.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#141](https://github.com/decagondev/freshdesk-lite/issues/141) · Show staff who was copied on each incoming message
+
+- Incoming messages record a bounded list of To and CC addresses. The staff timeline separates the lists by message and removes duplicates, aliases, the author and hidden recipients. A copied address confers no access.
+- **Verification** · Checked mixed case, grouped addresses, missing headers, 20 and 21 participants, replay, changed recipients, another workspace and a copied sender with and without verified identity. Verified the two-message history in a browser. See the linked PR for results.
+- Hide the participant list and stop new collection to roll back. Keep the stored history. This change does not copy anyone on outgoing replies. Local staging only.
+- **Next** · #142 adds deliberate review of the final reply audience.
 
 ## 2026-12-14 · [#140](https://github.com/decagondev/freshdesk-lite/issues/140) · Route replies through the original receiving mailbox
 

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { tx } from "../database.ts";
 import { saveImage, type Scanned } from "../attachments.ts";
+import { recordParticipants, type Participant } from "./participants.ts";
 import { rosterLock } from "../assignment.ts";
 import { audit } from "../audit.ts";
 import { createTicket, postMessage } from "../tickets.ts";
@@ -9,6 +10,7 @@ import type { Actor } from "../identity.ts";
 
 type Content = {
   address: string | null;
+  participants?: Participant[];
   attachment?: Scanned;
   subject: string;
   text: string;
@@ -54,6 +56,9 @@ function parse(content: Content, mailbox: string) {
         content.subject,
         content.text,
         parents,
+        ...(content.participants?.length
+          ? [content.participants.map((p) => [p.kind, p.address])]
+          : []),
         ...(content.attachment
           ? [content.attachment.status, content.attachment.clean]
           : []),
@@ -175,6 +180,7 @@ export async function routeMail(
   SELECT $1,$2,$3,$4,id,$5 FROM messages WHERE workspace_id=$1 AND ticket_id=$4 ORDER BY seq DESC LIMIT 1 RETURNING message_id`,
     [w, mailbox, internetId, result.id, fingerprint],
   );
+  await recordParticipants(c, w, linked.message_id, content.participants ?? []);
   if (content.attachment)
     await saveImage(c, w, linked.message_id, content.attachment);
   return { state: "processed", reason, ticketId: result.id };
