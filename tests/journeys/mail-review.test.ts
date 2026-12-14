@@ -36,3 +36,26 @@ test("admin pauses local dispatch and releases a validated held message", async 
     admin.getByRole("link", { name: /Unknown reference/ }),
   ).toBeVisible();
 });
+test("suspected automated mail shows the mailbox and permits dismissal only", async (t) => {
+  const s = await journey(t);
+  const { inbound } = await import("../service/mailbox-fixture.ts");
+  const { mailbox } = await import("../../app/mail/provider.ts");
+  const mail = await inbound(s, mailbox, {
+    subject: "Out of office: December",
+  });
+  expect((await mail.process())?.reason).toBe("possible_automation");
+  const admin = await s.browser.newPage();
+  await s.signIn(admin, "admin");
+  await admin.getByText("Mail operations").click();
+  await expect(admin.locator(".review")).toContainText(
+    "Receiving mailbox · " + mailbox,
+  );
+  await expect(admin.locator(".review select option")).toHaveText([
+    "Choose…",
+    "Dismiss",
+  ]);
+  await admin.getByLabel("Decision").selectOption("dismiss");
+  await admin.getByLabel("Reason for review").fill("Verified absence notice");
+  await admin.getByText("Record decision").click();
+  await expect(admin.getByText(/No messages waiting/)).toBeVisible();
+});

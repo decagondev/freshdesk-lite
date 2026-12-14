@@ -87,6 +87,7 @@ async function next(c: PoolClient, workspace: string | null) {
       ...(job.audience === "customer" && job.sender
         ? { from: job.sender }
         : {}),
+      automatic: true,
       to: job.recipient,
       subject: "Support request #" + target.number,
       text:

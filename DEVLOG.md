@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Limit quotations to recipients who have seen the original (see #143 for current verification and status).
-- **Next** · #144 adds automatic mail detection and per-mailbox burst controls.
+- **Stage** · Hold delivery reports and sender bursts for review (see #144 for current verification and status).
+- **Next** · Review the six mailbox stories under #108, then start #145 for private file storage.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#144](https://github.com/decagondev/freshdesk-lite/issues/144) · Hold delivery reports and sender bursts for review
+
+- Automatic replies cannot trigger acknowledgements. Administrators can inspect the receiving mailbox and dismiss possible vacation responses, reports and excess mail. Aliases share a twelve-message rolling minute for each verified sender.
+- **Verification** · Replay ten labelled examples and a repeated provider event. Two workers compete for one slot. Advance a controlled clock to the exact reset boundary, compare separate mailboxes and workspaces, and verify dismissal in the browser. See the linked PR for results.
+- English subject hints can flag genuine requests. Pause routing and notices before reverting the admission policy. Retain migration 045 and held records, then recheck loop prevention before resuming.
+- **Next** · Review the six mailbox stories under #108, then start #145 for private file storage.
 
 ## 2026-12-14 · [#143](https://github.com/decagondev/freshdesk-lite/issues/143) · Limit quotations to recipients who have seen the original
 

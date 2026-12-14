@@ -21,6 +21,7 @@ export type Outgoing = {
   subject: string;
   text: string;
   html?: string;
+  automatic?: boolean;
   parents: string[];
 };
 export type Accepted = { providerId: string; messageId: string };
