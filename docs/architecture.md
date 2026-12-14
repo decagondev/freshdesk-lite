@@ -110,3 +110,6 @@ Choose a deployment region, define backup retention and restore targets, documen
 ## Article workflow
 
 Use Articles as staff. A draft contains a category, folder, title and plain text. Each save creates an immutable numbered revision with a new author and timestamp. The publishing pointer stays unchanged. Admins choose Publish revision to approve the latest saved revision or Withdraw article to clear public access. A stale version must be reviewed before approval. The public query and detail endpoints read the same published_articles view. Every read scopes to the requested public workspace slug and omits author identifiers, drafts and internal change history.
+## Saved replies
+
+Agents and administrators maintain their own personal replies. An administrator can create team replies that other staff can read. Personal text and controls stay private to the owner, including for administrators. Scope is fixed at creation. Each edit checks the version and every change records an audit event without the text. Archive removes an item from active selection. The supported placeholders are {{requester}}, {{number}} and {{agent}}.
