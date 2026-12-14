@@ -66,7 +66,7 @@ function composer(t) {
   return `<div class="composer">
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
  <div id="reply-tools"></div>
- <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}${t.messaging ? `<p class="hint">Simulated messaging · ${t.messaging.reason ? h(t.messaging.reason) : "Eligible until " + date(t.messaging.until)}. Plain text only.</p>` : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Send reply</button></div></form>
  <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Add private note</button></div></form></div>`;
@@ -127,6 +127,10 @@ export async function conversation(previous = {}, feedback = "") {
   switchMode(previous.mode ?? "replies");
   for (const b of root.querySelectorAll("[data-mode]"))
     b.onclick = () => switchMode(b.dataset.mode);
+  if (t.messaging?.reason) {
+    $("#replies button").disabled = true;
+    $("#replies textarea").readOnly = true;
+  }
   if (t.suppressed) {
     $("#replies button").disabled = true;
     $("#replies textarea").readOnly = true;
@@ -144,7 +148,7 @@ export async function conversation(previous = {}, feedback = "") {
   }
   const draft = $("#replies textarea");
   if (previous.suggestion) draft.dataset.suggestion = previous.suggestion;
-  if (!t.suppressed) {
+  if (!t.suppressed && !t.messaging?.reason) {
     savedReplies($("#reply-tools"), path, draft);
     if (t.assistance || previous.suggestion)
       suggestions($("#reply-tools"), path, draft, t.version);
@@ -179,7 +183,7 @@ export async function conversation(previous = {}, feedback = "") {
         ? "Changes saved."
         : name === "notes"
           ? "Private note added."
-          : t.source === "email"
+          : t.source === "email" || t.source === "messaging"
             ? "Reply queued for simulated delivery."
             : "Reply posted.";
       try {

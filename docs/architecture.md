@@ -167,3 +167,19 @@ From the inbox choose **Take chats for 15 minutes**. Active chat links appear th
 The visitor page keeps a random session value in memory. Only its digest is stored. The session refers to one ticket for up to 30 minutes. Each message carries a client UUID. Acknowledgements reference committed messages, so retrying the same text and UUID after losing a response is safe. The HTTP reader polls every two seconds, resuming at a cursor over public messages only. Staff see an activity prompt and can refresh before replying. Agent replies use the existing version check. Polling keeps staging simple and adds delay and database reads. Revisit streaming before a larger pilot.
 
 Ending chat blocks further chat access. Closing the frame drops the local session value and does not end the ticket. Use verified portal access to continue after closing, reloading or expiry. The widget never restores a previous visitor's conversation. Two-client recovery requires the same live session value and is tested with synthetic clients only.
+### Local messaging pilot
+
+Use the staging CLI as the trusted provider simulator. The following synthetic sequence enables the north workspace, records consent and creates a messaging enquiry. Reply from the agent inbox, run dispatch, then reload the ticket to see the outcome.
+
+```powershell
+npm.cmd run messaging -- on north
+npm.cmd run messaging -- opt_in north event1 visitor1
+npm.cmd run messaging -- message north event2 visitor1 conversation1 Hello
+npm.cmd run messaging -- dispatch
+npm.cmd run messaging -- opt_out north event3 visitor1
+npm.cmd run messaging -- off north
+```
+
+One simulated account per workspace supplies verified sender and conversation IDs. Channel contacts cannot sign in and remain separate from portal and email contacts. No public ingestion route is installed. Reusing the same provider event has no effect. A conflicting reuse or change of sender on a conversation is rejected.
+
+The simulated policy permits plain text only with current consent and before 24 hours since the last accepted inbound message from that sender. The service checks both when queueing and dispatching. Opt-out events or a STOP message block pending sends. Opting back in does not restore them. Disabling messaging stops dispatch and blocks outstanding work. Private notes remain available. Revisit provider policy, inbound verification, delayed events and live delivery in #193.
