@@ -8,6 +8,7 @@ import { mailReview } from "./mail/review.ts";
 import { draftRoutes } from "./drafts.ts";
 import { evidenceRoutes } from "./evidence.ts";
 import { issueRoutes } from "./connectors/issues.ts";
+import { clientRoutes } from "./integration/clients.ts";
 import { connectors } from "./connectors/admin.ts";
 import { routing } from "./routing.ts";
 import { knowledge } from "./knowledge.ts";
@@ -65,6 +66,7 @@ export function service(
     knowledge(routes, pool);
     routing(routes, pool);
     connectors(routes, pool);
+    clientRoutes(routes, pool);
     issueRoutes(routes, pool);
     evidenceRoutes(routes, pool);
     draftRoutes(routes, pool);

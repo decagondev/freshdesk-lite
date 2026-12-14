@@ -6,7 +6,7 @@ export async function connectors() {
     await api(path);
   const button = (destination, action, text, id = "") =>
     `<button data-dest="${h(destination)}" data-action="${action}" data-event="${id}">${text}</button>`;
-  root.innerHTML = `<div class="line"><h1>Connectors</h1><a href="/?connectors">Refresh</a></div>
+  root.innerHTML = `<div class="line"><h1>Connectors</h1><a href="/?clients">Service identities</a><a href="/?connectors">Refresh</a></div>
  <p>Local simulation only. Ticket creation sends a signed reference, event ID and timestamp. Pausing holds queued work and skips new tickets. Removing cancels pending work. A delivery already in flight may arrive.</p>
  <p class="hint">Run <code>npm run connectors</code> locally to process due deliveries, then refresh.</p>
  ${destinations

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview waiting reminders and automatic closure (see #150 for current verification and status).
-- **Next** · #151 adds scoped, expiring identities for simulated integration clients.
+- **Stage** · Issue and revoke scoped local integration accounts (see #151 for current verification and status).
+- **Next** · #152 adds incremental reads and reference data through the scoped service API.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#151](https://github.com/decagondev/freshdesk-lite/issues/151) · Issue and revoke scoped local integration accounts
+
+- Administrators grant read, note and reply separately for a workspace or team. Credentials appear once, expire after a chosen interval and can be rotated or revoked. Successful requests update usage metadata.
+- **Verification** · Race two identical issuance requests and verify one display. Check expiry, retirement, revocation, rotation and permission separation across two workspaces. Inspect synthetic receipts, audit events, diagnostics and mobile management. See the linked PR for results.
+- Revoke individual clients or disable the local routes to roll back. Preserve audit metadata. Lost credentials require rotation. No external connection is enabled.
+- **Next** · #152 adds incremental reads and reference data through the scoped service API.
 
 ## 2026-12-14 · [#150](https://github.com/decagondev/freshdesk-lite/issues/150) · Preview waiting reminders and automatic closure
 
