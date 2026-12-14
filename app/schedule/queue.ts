@@ -25,6 +25,7 @@ export type Effect = (
   c: PoolClient,
   lease: Lease,
   ticket: Ticket,
+  at: Date,
 ) => Promise<"applied" | "cancelled">;
 const clock = () => new Date();
 
@@ -149,7 +150,7 @@ export async function applyLease(
     if (job.lease_until <= now()) return "superseded";
     if (
       ticket.version !== job.expected_version ||
-      (await effect(c, job, ticket)) === "cancelled"
+      (await effect(c, job, ticket, now())) === "cancelled"
     )
       return finish(c, job, "cancelled");
     await c.query(

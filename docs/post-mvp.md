@@ -77,3 +77,6 @@ Each ticket should include a success path, a permission or failure path, relevan
 ### W7 estimate after five stories
 
 GitHub completion times on 14 December gave intervals of 17m02s, 15m52s, 4h34m33s, 14m17s and 15m44s from #132 through #137. The third interval included the machine restart. The other four averaged 15m44s, including the board, local checks and CI. At that pace the 43 remaining stories would take about 11h16m of uninterrupted delivery. Allow roughly 13–17 hours with longer integrations, release drills and retries. That allowance is a planning judgement. Further downtime and real-provider verification are outside the estimate. Recheck after five W8 stories.
+### W8 estimate after five stories
+
+On 14 December the GitHub completion intervals from #155 through #160 were 25m22s, 23m55s, 23m13s, 21m41s and 20m41s. These include claiming and verification, local testing, PR review and hosted CI. The first includes the W7 release checks. The mean of 22m58s per story projects about 7h40m of continuous delivery for #161–180. Allow roughly 8–10 hours with CI retries, integration drills and release checks. This is elapsed time. Machine downtime and the four separate live gates are excluded.

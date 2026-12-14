@@ -83,6 +83,7 @@ export async function actor(
           "/v1/agent/tickets/:id/proposals",
           "/v1/agent/tickets/:id/notes",
           "/v1/agent/alerts",
+          "/v1/agent/deadline-alerts",
           "/v1/agent/views",
         ];
         if (user.staff_scope === "lead")

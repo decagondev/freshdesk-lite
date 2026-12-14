@@ -35,12 +35,17 @@ const reasons = {
   disabled: "Targets off",
 };
 export async function targets(feedback = "") {
-  const [{ policy, calendar_revision, available }, companies, statuses] =
-    await Promise.all([
-      api(path),
-      api("agent/companies"),
-      api("admin/statuses"),
-    ]);
+  const [
+    { policy, calendar_revision, available },
+    companies,
+    statuses,
+    alerts,
+  ] = await Promise.all([
+    api(path),
+    api("agent/companies"),
+    api("admin/statuses"),
+    api("admin/deadline-alerts"),
+  ]);
   $("#inbox").innerHTML = `<section class="intake">
  <a href="/?workflow">← Workflows</a><h1>Service targets</h1>
  <p id="target-feedback" role="status" tabindex="-1">${h(feedback)} ${policy.enabled && available ? "Enabled" : "Off"} · Revision ${policy.revision}</p>
@@ -62,7 +67,32 @@ export async function targets(feedback = "") {
  <label>Sample priority<select name="priority">${options(priorities, "normal")}</select></label>
  <div id="selection" aria-live="polite"></div>
  <button id="target-submit">Preview selection</button>
+ </form>
+ <form class="panel spaced" id="deadline-alerts">
+ <h2>Group lead alerts</h2>
+ <p>For active targets, notify one eligible lead in My alerts before the deadline and again when it arrives. No email is sent.</p>
+ <label class="row"><input type="checkbox" name="active" ${alerts.enabled ? "checked" : ""}>Enable deadline alerts</label>
+ <label>Minutes before deadline<input name="minutes" type="number" min="1" max="1440" required value="${alerts.minutes}"></label>
+ <button>Save deadline alerts</button><p role="status" id="alert-feedback"></p>
  </form></section>`;
+  const alertKey = retryKey();
+  bind($("#deadline-alerts"), async ({ active, minutes }) => {
+    const body = {
+      enabled: !!active,
+      minutes: Number(minutes),
+      revision: alerts.revision,
+    };
+    const saved = await api(
+      "admin/deadline-alerts",
+      "POST",
+      body,
+      alertKey(body),
+    );
+    alerts.revision = saved.revision;
+    $("#alert-feedback").textContent = saved.enabled
+      ? "Deadline alerts enabled."
+      : "Deadline alerts off.";
+  });
   if (feedback) $("#target-feedback").focus();
   function add(rule) {
     const item = document.createElement("section");
