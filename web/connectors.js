@@ -2,7 +2,7 @@ import { $, api, h, notice, retryKey, date } from "./common.js";
 export async function connectors() {
   const path = "admin/connectors";
   const root = $("#inbox");
-  const { destinations, jobs } = await api(path);
+  const { destinations, jobs, channels, slack } = await api(path);
   const button = (destination, action, text, id = "") =>
     `<button data-dest="${h(destination)}" data-action="${action}" data-event="${id}">${text}</button>`;
   root.innerHTML = `<div class="line"><h1>Connectors</h1><a href="/?connectors">Refresh</a></div>
@@ -17,6 +17,10 @@ export async function connectors() {
  <div class="row">${s === "active" ? button(d, "pause", "Pause") : button(d, "enable", s === "paused" ? "Resume" : "Enable")}${s === "removed" ? "" : button(d, "remove", "Remove")}</div></section>`,
    )
    .join("")}
+ <section class="panel spaced"><h2>Slack · urgent alerts</h2>
+ <p>One reference, urgent priority and a staff link when a ticket becomes urgent. Switching or turning off cancels pending alerts. A timeout waits for review.</p>
+ <label>Slack channel<select id="slack"><option value="">Off</option>${channels.map((c) => `<option ${slack === c ? "selected" : ""}>${h(c)}</option>`).join("")}</select></label>
+ ${button("slack-urgent", "slack", "Save channel")}<p class="hint">${slack ? "Sending locally to " + h(slack) : "Alerts off"}</p></section>
  <h2>Delivery review and recent history</h2><p class="hint">Up to 100 events, review first. Replaying keeps the original event ID.</p>
  ${
    jobs
@@ -26,6 +30,8 @@ export async function connectors() {
        ) => `<article class="panel spaced"><strong>${h(j.destination)} · #${j.reference} · ${h(j.state)}</strong>
  <p>${date(j.occurred_at)} · Attempts ${j.attempts} · Replays ${j.replays} · ${h(j.outcome ?? "Waiting")}</p>
  <small>${h(j.event_id)}</small>
+ ${j.channel ? `<p>${h(j.channel)} · urgent${j.outcome === "rejected" ? " · Configuration error. Check the selected channel." : ""}</p>` : ""}
+ ${j.state === "review" && j.channel && j.channel === slack ? button(j.destination, "reconcile", "Check receipt and retry if absent", j.event_id) : ""}
  ${j.state === "review" && destinations.some((d) => d.destination === j.destination && d.state === "active") ? button(j.destination, "replay", "Replay", j.event_id) : ""}</article>`,
      )
      .join("") || "<p>No deliveries yet.</p>"
@@ -40,7 +46,12 @@ export async function connectors() {
       !confirm("Cancel pending deliveries for " + destination + "?")
     )
       return;
-    const body = { destination, action, ...(event ? { event_id: event } : {}) };
+    const body = {
+      destination,
+      action,
+      ...(action === "slack" ? { channel: $("#slack").value || null } : {}),
+      ...(event ? { event_id: event } : {}),
+    };
     root.inert = true;
     notice();
     try {

@@ -5,17 +5,18 @@ import { actor } from "../identity.ts";
 import { command } from "../commands.ts";
 import { audit } from "../audit.ts";
 import { Problem } from "../http.ts";
+import { channels, slack } from "./slack.ts";
 import { approved } from "./events.ts";
 export function connectors(app: FastifyInstance, db: Pool) {
   const path = "/v1/admin/connectors";
   app.get(path, async (req) => {
     const { workspace_id: w } = await actor(db, req, ["admin"]);
     const { rows: items } = await db.query(
-      "SELECT destination,state FROM connector_destinations WHERE workspace_id=$1",
+      "SELECT destination,state,channel FROM connector_destinations WHERE workspace_id=$1",
       [w],
     );
     const { rows: jobs } = await db.query(
-      `SELECT destination,event_id,reference,state,attempts,replays,outcome,occurred_at FROM connector_jobs WHERE workspace_id=$1
+      `SELECT destination,channel,event_id,reference,state,attempts,replays,outcome,occurred_at FROM connector_jobs WHERE workspace_id=$1
  ORDER BY (state='review') DESC,occurred_at DESC,event_id LIMIT 100`,
       [w],
     );
@@ -25,12 +26,30 @@ export function connectors(app: FastifyInstance, db: Pool) {
         state:
           items.find((x) => x.destination === destination)?.state ?? "removed",
       })),
+      channels: channels.options,
+      slack:
+        items.find((x) => x.destination === slack && x.state === "active")
+          ?.channel ?? null,
       jobs,
     };
   });
   app.post(path, async (req) => {
     const change = z
       .discriminatedUnion("action", [
+        z
+          .object({
+            action: z.literal("slack"),
+            destination: z.literal(slack),
+            channel: channels.nullable(),
+          })
+          .strict(),
+        z
+          .object({
+            action: z.literal("reconcile"),
+            destination: z.literal(slack),
+            event_id: z.uuid(),
+          })
+          .strict(),
         z
           .object({
             action: z.enum(["enable", "pause", "remove"]),
@@ -59,9 +78,62 @@ export function connectors(app: FastifyInstance, db: Pool) {
         const {
           rows: [current],
         } = await c.query(
-          "SELECT state FROM connector_destinations WHERE workspace_id=$1 AND destination=$2 FOR UPDATE",
+          "SELECT state,channel FROM connector_destinations WHERE workspace_id=$1 AND destination=$2 FOR UPDATE",
           params,
         );
+        if (change.action === "slack") {
+          const state = change.channel ? "active" : "removed";
+          if (current?.channel !== change.channel) {
+            await c.query(
+              "UPDATE connector_jobs SET state='cancelled',lease=NULL WHERE workspace_id=$1 AND destination=$2 AND state IN ('queued','leased','review')",
+              params,
+            );
+          }
+          await c.query(
+            `INSERT INTO connector_destinations(workspace_id,destination,state,channel) VALUES($1,$2,$3,$4)
+ ON CONFLICT(workspace_id,destination) DO UPDATE SET state=excluded.state,channel=excluded.channel`,
+            [...params, state, change.channel],
+          );
+          await audit(
+            c,
+            trace,
+            w,
+            user.id,
+            change.channel
+              ? "connector.slack_enabled"
+              : "connector.slack_disabled",
+            w,
+          );
+          return { state };
+        }
+        if (change.action === "reconcile") {
+          if (current?.state !== "active")
+            throw new Problem(409, "Slack is off.");
+          const {
+            rows: [found],
+          } = await c.query(
+            "SELECT event_id FROM simulated_receipts WHERE workspace_id=$1 AND destination=$2 AND event_id=$3",
+            [...params, change.event_id],
+          );
+          const state = found ? "delivered" : "queued";
+          const changed = await c.query(
+            `UPDATE connector_jobs SET state=$4,attempts=CASE WHEN $4='queued' THEN 0 ELSE attempts END,
+ replays=replays+CASE WHEN $4='queued' THEN 1 ELSE 0 END,due=now(),outcome='reconciled'
+ WHERE workspace_id=$1 AND destination=$2 AND event_id=$3 AND state='review'`,
+            [...params, change.event_id, state],
+          );
+          if (!changed.rowCount)
+            throw new Problem(409, "Refresh the review queue.");
+          await audit(
+            c,
+            trace,
+            w,
+            user.id,
+            "connector.reconciled",
+            change.event_id,
+          );
+          return { state };
+        }
         if (change.action === "replay") {
           if (current?.state !== "active")
             throw new Problem(409, "Enable this destination before replay.");

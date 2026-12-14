@@ -1,3 +1,4 @@
+import { enqueueSlack } from "./connectors/slack.ts";
 import { z } from "zod";
 import { Problem, missing } from "./http.ts";
 import { audit } from "./audit.ts";
@@ -100,6 +101,8 @@ export async function setProperties(
  VALUES($1,$2,$3,$4,$5,$6)`,
     [w, row.id, ticket.version, user.id, before, after],
   );
+  if (before.priority !== "urgent" && after.priority === "urgent")
+    await enqueueSlack(c, w, row.id);
   await audit(c, trace, w, user.id, "ticket.updated", row.id);
   return ticket;
 }
