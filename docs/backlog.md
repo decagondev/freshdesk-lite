@@ -1461,6 +1461,17 @@ As an operator, I need independent evidence before exposing a draft model.
 
 **Verify** · Run the AI release protocol in docs/quality.md and compare with canned-only handling.
 
+### [X04](https://github.com/decagondev/freshdesk-lite/issues/189) · Verify connectors in approved sandboxes
+
+P2 · M · Epic [X](https://github.com/decagondev/freshdesk-lite/issues/9) · Requires [X01](https://github.com/decagondev/freshdesk-lite/issues/41), [X02](https://github.com/decagondev/freshdesk-lite/issues/42), [X03](https://github.com/decagondev/freshdesk-lite/issues/43)
+
+As an operator, I need evidence that provider delivery can be controlled and reversed before pilot use.
+
+- With explicit approval confirm signed events, Slack urgent filtering and one reviewed issue per escalation against scoped installations.
+- Exercise pause, removal, ambiguous outcomes, reconciliation and rollback without support data.
+
+**Verify** · Capture redacted provider identifiers and reconcile duplicates against the originating event.
+
 
 ## Y0 · Delivery process
 

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Apply the first matching rule once on ticket creation (see #40 for current verification and status).
-- **Next** · #41 starts simulated connector delivery with minimal signed events.
+- **Stage** · Queue signed ticket references for local connectors (see #41 for current verification and status).
+- **Next** · #42 adds opt-in urgent Slack notifications using a simulated receiver.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#41](https://github.com/decagondev/freshdesk-lite/issues/41) · Queue signed ticket references for local connectors
+
+- Admins can enable, pause or remove two approved simulated destinations, inspect delivery history and replay failed deliveries. Jobs are committed with ticket creation and dispatched outside that transaction.
+- **Verification** · Verified the exact four-field payload, signature, duplicate suppression after lost acknowledgement, three-attempt cap, leased concurrency, pause, removal, cross-workspace isolation and audited browser replay. See the linked PR for results.
+- Local transport only. Remove a destination to cancel its queue. In-flight deliveries may arrive. Live sandbox checks stay open in #189.
+- **Next** · #42 adds opt-in urgent Slack notifications using a simulated receiver.
 
 ## 2026-12-14 · [#40](https://github.com/decagondev/freshdesk-lite/issues/40) · Apply the first matching rule once on ticket creation
 

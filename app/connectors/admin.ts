@@ -1,0 +1,105 @@
+import type { FastifyInstance } from "fastify";
+import type { Pool } from "pg";
+import { z } from "zod";
+import { actor } from "../identity.ts";
+import { command } from "../commands.ts";
+import { audit } from "../audit.ts";
+import { Problem } from "../http.ts";
+import { approved } from "./events.ts";
+export function connectors(app: FastifyInstance, db: Pool) {
+  const path = "/v1/admin/connectors";
+  app.get(path, async (req) => {
+    const { workspace_id: w } = await actor(db, req, ["admin"]);
+    const { rows: items } = await db.query(
+      "SELECT destination,state FROM connector_destinations WHERE workspace_id=$1",
+      [w],
+    );
+    const { rows: jobs } = await db.query(
+      `SELECT destination,event_id,reference,state,attempts,replays,outcome,occurred_at FROM connector_jobs WHERE workspace_id=$1
+ ORDER BY (state='review') DESC,occurred_at DESC,event_id LIMIT 100`,
+      [w],
+    );
+    return {
+      destinations: approved.options.map((destination) => ({
+        destination,
+        state:
+          items.find((x) => x.destination === destination)?.state ?? "removed",
+      })),
+      jobs,
+    };
+  });
+  app.post(path, async (req) => {
+    const change = z
+      .discriminatedUnion("action", [
+        z
+          .object({
+            action: z.enum(["enable", "pause", "remove"]),
+            destination: approved,
+          })
+          .strict(),
+        z
+          .object({
+            action: z.literal("replay"),
+            destination: approved,
+            event_id: z.uuid(),
+          })
+          .strict(),
+      ])
+      .parse(req.body);
+    return command(
+      db,
+      req,
+      ["admin"],
+      "connector.configure",
+      change,
+      async ({ c, user, trace }) => {
+        const w = user.workspace_id,
+          params = [w, change.destination];
+        await c.query("SELECT id FROM workspaces WHERE id=$1 FOR UPDATE", [w]);
+        const {
+          rows: [current],
+        } = await c.query(
+          "SELECT state FROM connector_destinations WHERE workspace_id=$1 AND destination=$2 FOR UPDATE",
+          params,
+        );
+        if (change.action === "replay") {
+          if (current?.state !== "active")
+            throw new Problem(409, "Enable this destination before replay.");
+          const replay = await c.query(
+            `UPDATE connector_jobs SET state='queued',attempts=0,replays=replays+1,due=now(),outcome=NULL
+ WHERE workspace_id=$1 AND destination=$2 AND event_id=$3 AND state='review'`,
+            [...params, change.event_id],
+          );
+          if (!replay.rowCount)
+            throw new Problem(409, "Refresh the review queue.");
+          await audit(
+            c,
+            trace,
+            w,
+            user.id,
+            "connector.replay",
+            change.event_id,
+          );
+          return { state: "queued" };
+        }
+        const state = { enable: "active", pause: "paused", remove: "removed" }[
+          change.action
+        ];
+        if (change.action === "pause" && current?.state !== "active")
+          throw new Problem(409, "Destination is not active.");
+        await c.query(
+          `INSERT INTO connector_destinations(workspace_id,destination,state) VALUES($1,$2,$3)
+ ON CONFLICT(workspace_id,destination) DO UPDATE SET state=excluded.state`,
+          [...params, state],
+        );
+        if (state === "removed")
+          await c.query(
+            `UPDATE connector_jobs SET state='cancelled',lease=NULL WHERE workspace_id=$1 AND destination=$2 AND state IN ('queued','leased','review')`,
+            params,
+          );
+        await audit(c, trace, w, user.id, "connector." + change.action, w);
+        return { state };
+      },
+    );
+  });
+}
