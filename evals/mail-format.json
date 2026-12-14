@@ -1,0 +1,7 @@
+{
+  "reply": "Hello **team** & all\n\n<img src=x> café",
+  "history": "Prior <script>unsafe()</script>\nSee report",
+  "plain": "Hello **team** & all\n\n<img src=x> café\n\n> Prior <script>unsafe()</script>\n> See report",
+  "html": "<p>Hello <strong>team</strong> &amp; all</p><p>&lt;img src=x&gt; café</p><blockquote><p>Prior &lt;script&gt;unsafe()&lt;/script&gt;<br>See report</p></blockquote>",
+  "newCopyHtml": "<p>Hello <strong>team</strong> &amp; all</p><p>&lt;img src=x&gt; café</p>"
+}

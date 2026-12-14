@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review CC recipients before sending (see #142 for current verification and status).
-- **Next** · #143 adds safe formatted replies and quotations for eligible recipients.
+- **Stage** · Limit quotations to recipients who have seen the original (see #143 for current verification and status).
+- **Next** · #144 adds automatic mail detection and per-mailbox burst controls.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#143](https://github.com/decagondev/freshdesk-lite/issues/143) · Limit quotations to recipients who have seen the original
+
+- Agent email has plain and formatted variants. Staff can review one public quotation and its recipients. A requester can see their own message. Previous staff replies need confirmed delivery to each receiving address.
+- **Verification** · Compare decoded MIME to the golden fixture for markup and Unicode. Check private notes, added copies, changed delivery evidence, replay, workspace isolation and mobile review. See the linked PR for results.
+- Disable new quotations and formatted sends to roll back. Keep the renderer for queued envelopes. Only the local simulator has been exercised.
+- **Next** · #144 adds automatic mail detection and per-mailbox burst controls.
 
 ## 2026-12-14 · [#142](https://github.com/decagondev/freshdesk-lite/issues/142) · Review CC recipients before sending
 

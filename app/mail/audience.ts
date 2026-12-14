@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Command } from "../commands.ts";
 import type { Ticket } from "../lifecycle.ts";
 import { Problem } from "../http.ts";
+import { quotation } from "./format.ts";
 import { advice } from "./feedback.ts";
 
 export const copies = z
@@ -16,6 +17,7 @@ export const copies = z
   .max(10);
 export const approval = z.strictObject({
   cc: copies,
+  quote: z.uuid().optional(),
   expires: z.number().int().positive(),
   confirm: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -29,6 +31,7 @@ export async function audience(
   text: string,
   requested: string[],
   approved?: Approval,
+  quote = approved?.quote,
 ) {
   if (ticket.source !== "email" || ticket.status === "closed")
     throw new Problem(409, "Review an open email conversation.");
@@ -71,6 +74,7 @@ export async function audience(
   const excluded = unique.filter((r) => blocked.has(r));
   const expires = approved?.expires ?? Date.now() + 600000;
   const from: string = box.sender;
+  const history = await quotation(c, ticket, quote, to, cc);
   const digest = createHmac("sha256", key)
     .update(
       JSON.stringify([
@@ -83,6 +87,7 @@ export async function audience(
         to,
         cc,
         text,
+        history,
         expires,
       ]),
     )
@@ -98,6 +103,7 @@ export async function audience(
     from,
     to,
     excluded,
-    approval: { cc, expires, confirm: digest.toString("hex") },
+    history,
+    approval: { cc, quote, expires, confirm: digest.toString("hex") },
   };
 }

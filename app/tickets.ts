@@ -195,15 +195,36 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
   app.post("/v1/agent/tickets/:id/audience", async (req) => {
     const id = ticketId(req.params);
     const version = matchVersion(req.headers["if-match"]);
-    const input = z.strictObject({ body, cc: copies }).parse(req.body);
+    const input = z
+      .strictObject({ body, cc: copies, quote: z.uuid().optional() })
+      .parse(req.body);
     return command(
       db,
       req,
       ["agent", "admin"],
       "mail.preview:" + id,
       { ...input, version },
-      async (ctx) =>
-        audience(ctx, await locked(ctx, id, version), input.body, input.cc),
+      async (ctx) => {
+        const { history, ...review } = await audience(
+          ctx,
+          await locked(ctx, id, version),
+          input.body,
+          input.cc,
+          undefined,
+          input.quote,
+        );
+        return {
+          ...review,
+          ...(history
+            ? {
+                quotation: {
+                  body: history.body,
+                  recipients: history.recipients,
+                },
+              }
+            : {}),
+        };
+      },
     );
   });
   for (const path of [

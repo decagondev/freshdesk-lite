@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { alternatives } from "./format.ts";
 import { z } from "zod";
 import {
   domain,
@@ -51,9 +52,9 @@ export class SimulatedMail implements MailProvider {
       );
     const raw = [
       ...headers,
-      "Content-Type: text/plain; charset=utf-8",
-      "",
-      mail.text,
+      ...(mail.html
+        ? alternatives(ref, mail.text, mail.html)
+        : ["Content-Type: text/plain; charset=utf-8", "", mail.text]),
     ].join("\r\n");
     this.messages.set(result.providerId, {
       providerId: result.providerId,
