@@ -45,10 +45,10 @@ async function directory(c: PoolClient, user: Actor) {
  ARRAY(SELECT json_build_object('id',g.id,'name',g.name,'joined',EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2))
  FROM support_groups g WHERE workspace_id=$1 AND active ORDER BY lower(name)) groups,
  ARRAY(SELECT json_build_object('id',id,'name',name) FROM ticket_types WHERE workspace_id=$1 AND active ORDER BY position,lower(name)) types,
- ARRAY(SELECT json_build_object('id',id,'name',label) FROM workspace_tags WHERE workspace_id=$1 ORDER BY normalized) tags,
+ ARRAY(SELECT json_build_object('id',id,'name',label) FROM workspace_tags wt WHERE workspace_id=$1 AND ($3::boolean OR EXISTS(SELECT 1 FROM ticket_tags tt JOIN tickets t ON (t.workspace_id,t.id)=(tt.workspace_id,tt.ticket_id) WHERE tt.workspace_id=wt.workspace_id AND tt.tag_id=wt.id AND staff_can_read(t.workspace_id,$2,t.group_id,t.assignee_id))) ORDER BY normalized) tags,
  ARRAY(SELECT json_build_object('id',id,'name',label) FROM desk_statuses WHERE workspace_id=$1 AND active ORDER BY lower(label)) statuses,
  ARRAY(SELECT json_build_object('id',id,'name',name,'filters',filters,'requires_membership',requires_membership) FROM inbox_views WHERE workspace_id=$1 AND member_id=$2 ORDER BY lower(name)) views`,
-    [user.workspace_id, user.id],
+    [user.workspace_id, user.id, user.staff_scope === "workspace"],
   );
   return result;
 }

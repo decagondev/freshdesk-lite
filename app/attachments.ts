@@ -70,7 +70,7 @@ const visible = `FROM screenshots a JOIN messages m ON (a.workspace_id,a.message
  JOIN members u ON u.workspace_id=t.workspace_id AND u.id=$2 AND u.active
  JOIN workspaces w ON w.id=t.workspace_id AND w.screenshot_mode='simulated'
  WHERE w.id=$1 AND m.attachment_status='available' AND
- (u.role IN ('agent','admin') OR (t.requester_id=u.id AND m.visibility='public'))`;
+ (staff_can_read(t.workspace_id,u.id,t.group_id,t.assignee_id) OR (u.role='requester' AND t.requester_id=u.id AND m.visibility='public'))`;
 export function attachments(app: FastifyInstance, db: Pool) {
   app.post("/v1/screenshots/:id/grant", async (req) => {
     const { id } = z.object({ id: z.uuid() }).parse(req.params);

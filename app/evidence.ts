@@ -27,15 +27,20 @@ export function unsafe(text: string) {
 }
 // Keep ticket metadata outside the provider boundary. The last public requester message
 // is the only conversation material eligible to leave this function as evidence.
-export async function retrieve(db: Pool, workspace: string, id: string) {
+export async function retrieve(
+  db: Pool,
+  workspace: string,
+  id: string,
+  staff: string,
+) {
   const {
     rows: [ticket],
   } = await db.query(
     `SELECT t.status,t.subject,t.version,
  (SELECT m.body FROM messages m WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id
  AND m.visibility='public' AND m.author_id=t.requester_id ORDER BY m.seq DESC LIMIT 1) AS question
- FROM tickets t WHERE t.workspace_id=$1 AND t.id=$2`,
-    [workspace, id],
+ FROM tickets t WHERE t.workspace_id=$1 AND t.id=$2 AND staff_can_read(t.workspace_id,$3,t.group_id,t.assignee_id)`,
+    [workspace, id, staff],
   );
   if (!ticket) missing();
   if (ticket.status === "closed") return abstain("closed");
@@ -74,6 +79,6 @@ export function evidenceRoutes(app: FastifyInstance, db: Pool) {
   app.post("/v1/agent/tickets/:id/evidence", async (req) => {
     const user = await actor(db, req, ["admin", "agent"]);
     z.object({}).strict().parse(req.body);
-    return retrieve(db, user.workspace_id, ticketId(req.params));
+    return retrieve(db, user.workspace_id, ticketId(req.params), user.id);
   });
 }

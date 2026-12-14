@@ -52,13 +52,27 @@ export async function actor(
     );
     if (user) {
       if (user.role === "agent" && user.staff_scope !== "workspace") {
-        // Keep auxiliary surfaces closed to limited roles until they enforce the same policy.
+        // Restricted profiles opt into explicitly scoped surfaces. Directory and voice intake remain workspace-only.
         const path = req.routeOptions.url ?? "";
         const permitted = [
           "/",
           "/v1/me",
           "/v1/agent/tickets",
+          "/v1/agent/export",
           "/v1/agent/tickets/:id",
+          "/v1/agent/tickets/:id/history",
+          "/v1/agent/tickets/:id/evidence",
+          "/v1/agent/tickets/:id/suggestions",
+          "/v1/agent/tickets/:id/suggestions/review",
+          "/v1/agent/tickets/:id/escalation",
+          "/v1/agent/tickets/:ticket/snippets/:snippet",
+          "/v1/agent/snippets",
+          "/v1/screenshots/:id/grant",
+          "/v1/screenshots/:grant",
+          "/v1/agent/sandbox/engineering/issues/:number",
+          "/v1/agent/chat",
+          "/v1/agent/calls",
+          "/v1/agent/calls/complete",
           "/v1/agent/tickets/:id/replies",
           "/v1/agent/tickets/:id/notes",
           "/v1/agent/alerts",

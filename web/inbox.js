@@ -59,6 +59,7 @@ export async function inbox() {
  <label class="group-filter">Status<select name="status"><option value="">Any status</option>${filterOptions([...states.map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })), ...result.statuses], applied.get("status"))}</select></label>
  <label>Priority<select name="priority"><option value="">Any priority</option>${options(priorities, applied.get("priority"))}</select></label>
  <button>Apply</button><a href="/">Reset</a></form>
+ <a href="/v1/agent/export?${h(params.toString())}" download>Download this page (JSON)</a>
  <p role="status" id="feedback" tabindex="-1"></p>
  ${
    result.tickets

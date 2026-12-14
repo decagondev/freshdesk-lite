@@ -120,6 +120,7 @@ test("frozen draft qualification with three independent local executions per cas
     w,
   ]);
   try {
+    const staff = (await s.call("GET", "/v1/me", agent)).json().id;
     for (const row of data.cases) {
       const [id, , question, article] = row;
       const expected = data.guides.find((g) => g.id === article)?.body;
@@ -153,7 +154,7 @@ test("frozen draft qualification with three independent local executions per cas
         times.push(performance.now() - start);
         assert.equal(response.statusCode, 200);
         const result = response.json() as Output;
-        const evidence = await retrieve(s.db, w, ticket);
+        const evidence = await retrieve(s.db, w, ticket, staff);
         const top =
           evidence.action === "evidence" ? evidence.payload.sources[0] : null;
         const extract: Output = top

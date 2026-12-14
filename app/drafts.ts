@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { requireTicket } from "./commands.ts";
 import { reviewRoutes } from "./review.ts";
 import { audit } from "./audit.ts";
 import { tx } from "./database.ts";
@@ -77,11 +78,13 @@ export async function generate(
   db: Pool,
   w: string,
   id: string,
+  staff: string,
   provider: Provider = simulated,
   timeout = 2000,
 ) {
+  await requireTicket(db, { workspace_id: w, id: staff }, id);
   if (!(await enabled(db, w))) return abstain("disabled");
-  const evidence = await retrieve(db, w, id);
+  const evidence = await retrieve(db, w, id, staff);
   if (evidence.action === "abstain") return evidence;
   const { payload, ticketVersion } = evidence;
   if (payload.sources.length !== 1) return abstain("ambiguous");
@@ -96,7 +99,7 @@ export async function generate(
   if (!spend.rowCount) return abstain("budget");
   const output = await candidate(payload, provider, timeout);
   if (output.action === "abstain") return output;
-  const current = await retrieve(db, w, id);
+  const current = await retrieve(db, w, id, staff);
   const source = payload.sources[0];
   if (
     current.action !== "evidence" ||
@@ -116,9 +119,9 @@ export function draftRoutes(app: FastifyInstance, db: Pool) {
     const u = await actor(db, req, ["agent", "admin"]);
     z.object({}).strict().parse(req.body);
     const ticket = ticketId(req.params);
-    const result = await generate(db, u.workspace_id, ticket);
+    const result = await generate(db, u.workspace_id, ticket, u.id);
     return tx(db, async (c) => {
-      await actor(c, req, ["agent", "admin"]);
+      await requireTicket(c, await actor(c, req, ["agent", "admin"]), ticket);
       if (result.action === "abstain") return result;
       const {
         rows: [record],

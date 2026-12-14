@@ -28,7 +28,7 @@ export function caseHistory(app: FastifyInstance, db: Pool) {
       `WITH visible AS NOT MATERIALIZED (
  SELECT t.id,t.number,t.subject,t.status,t.requester_id,t.company_id,c.member_id
  FROM tickets t LEFT JOIN contacts c ON (c.workspace_id,c.author_id)=(t.workspace_id,t.requester_id)
- WHERE t.workspace_id=$1
+ WHERE t.workspace_id=$1 AND staff_can_read(t.workspace_id,$6,t.group_id,t.assignee_id)
  ), seed AS (SELECT * FROM visible WHERE id=$2),
  related AS (
  SELECT v.id,v.subject,v.number,v.status FROM visible v CROSS JOIN seed s
@@ -46,6 +46,7 @@ export function caseHistory(app: FastifyInstance, db: Pool) {
         scope,
         cursor?.[0] ?? null,
         cursor?.[1] ?? null,
+        user.id,
       ],
     );
     if (!row) missing();

@@ -42,10 +42,11 @@ async function intake(pool: Pool, w: string) {
  </form></section>`;
 }
 function layout(user: Actor | undefined, content: string, screenshots = false) {
+  const wide = user?.staff_scope === "workspace";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Freshdesk Lite · Support</title><link rel="stylesheet" href="/assets/desk.css"><link rel="icon" href="/assets/mark.svg">
  <script type="module" src="/assets/desk.js"></script></head>
- <body data-workspace="${html(user?.workspace ?? "")}" data-screenshots="${screenshots}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}">
+ <body data-workspace="${html(user?.workspace ?? "")}" data-screenshots="${screenshots}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}" data-scope="${user?.staff_scope ?? ""}">
  <a class="skip" href="#main">Skip to content</a>
  <header><a class="brand" href="/"><img alt="" width="38" height="38" src="/assets/mark.svg"> Freshdesk Lite</a>
  ${
@@ -55,7 +56,7 @@ function layout(user: Actor | undefined, content: string, screenshots = false) {
      : '<span class="team">Local staging</span>'
  }</header>
  ${user?.role === "requester" ? '<nav aria-label="Requests"><a href="/">New request</a><a href="/?requests">My requests</a></nav>' : ""}
- ${user && user.role !== "requester" ? `<nav aria-label="Team"><a href="/">Inbox</a><a href="/?contacts">Contacts</a><a href="/?groups">Groups</a><a href="/?alerts">My alerts</a><a href="/?calls">Calls</a><a href="/?editor">Articles</a><a href="/?library">Saved replies</a>${user.role === "admin" ? '<a href="/?mail">Mail operations</a><a href="/?workflow">Workflows</a><a href="/?access">Staff access</a><a href="/?rules">Routing rules</a><a href="/?connectors">Connectors</a>' : ""}</nav>` : ""}
+ ${user && user.role !== "requester" ? `<nav aria-label="Team"><a href="/">Inbox</a>${wide ? '<a href="/?contacts">Contacts</a>' : ""}${wide || user.staff_scope === "lead" ? '<a href="/?groups">Groups</a>' : ""}<a href="/?alerts">My alerts</a><a href="/?calls">Calls</a>${wide ? '<a href="/?editor">Articles</a>' : ""}<a href="/?library">Saved replies</a>${user.role === "admin" ? '<a href="/?mail">Mail operations</a><a href="/?workflow">Workflows</a><a href="/?access">Staff access</a><a href="/?rules">Routing rules</a><a href="/?connectors">Connectors</a>' : ""}</nav>` : ""}
  <main id="main"><p role="alert" id="warning" tabindex="-1"></p>
  <div id="screen">${content}</div></main></body></html>`;
 }
