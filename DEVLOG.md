@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Separate the MVP and post-MVP delivery plan (see #103 for current verification and status).
-- **Next** · #37 adds agent review, insertion and discard for the simulated draft provider.
+- **Stage** · Review and edit source-linked suggestions (see #37 for current verification and status).
+- **Next** · #38 measures the local provider on a separate frozen evaluation set and keeps external review open.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#37](https://github.com/decagondev/freshdesk-lite/issues/37) · Review and edit source-linked suggestions
+
+- Agents can check a labelled local suggestion against its public article, discard it or insert it into the editable public draft. Recheck the actor, ticket version and publication at insertion and send. Audit decisions without the text.
+- **Verification** · Browser journeys exercise the linked article, discarded and edited drafts, explicit delivery, customer activity, source withdrawal and manual recovery. The email outbox stays empty until the ordinary send action. See the linked PR for results.
+- Keep the daily budget at zero outside synthetic evaluation. Clearing the draft restores manual composition. Revert the review flow while retaining additive metadata.
+- **Next** · #38 measures the local provider on a separate frozen evaluation set and keeps external review open.
 
 ## 2026-12-14 · [#103](https://github.com/decagondev/freshdesk-lite/issues/103) · Separate the MVP and post-MVP delivery plan
 

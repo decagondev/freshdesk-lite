@@ -54,7 +54,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     const {
       rows: [ticket],
     } = await db.query(
-      `SELECT t.*,r.name AS requester,coalesce(r.channel_address,r.email) AS email,a.name AS assignee,
+      `SELECT t.*,(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,coalesce(r.channel_address,r.email) AS email,a.name AS assignee,
    (SELECT reason FROM mail_suppression s WHERE s.workspace_id=t.workspace_id AND t.source='email' AND s.recipient=r.channel_address) AS suppressed,
    (SELECT json_agg(json_build_object('id',m.id,'name',m.name) ORDER BY m.name,m.id)
     FROM members m WHERE m.workspace_id=t.workspace_id AND m.active AND m.role IN ('admin','agent')) AS staff,
