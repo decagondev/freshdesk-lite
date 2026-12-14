@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Share a small screenshot with a request (see #30 for current verification and status).
-- **Next** · #31 starts article drafting and publication in W3. The real mailbox pilot remains open in #87.
+- **Stage** · Draft and publish versioned help articles (see #31 for current verification and status).
+- **Next** · #32 adds public browsing and ranked search before a customer submits a request.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#31](https://github.com/decagondev/freshdesk-lite/issues/31) · Draft and publish versioned help articles
+
+- The team library stores category and folder with each saved revision. Agents can write drafts. Admins can approve a saved revision or withdraw the public article. Reading an article and finding it in search both follow the published version.
+- **Verification** · Browser sessions published revision one, saved a private second draft, checked public text and search, rejected a stale withdrawal, approved revision two and withdrew it. Both public endpoints lost access immediately. Agent publication and wrong-workspace detail were refused. See the linked PR for results.
+- The editor currently accepts plain text. Withdraw a publication to remove it from new reads. Keep revision history if the UI is rolled back.
+- **Next** · #32 adds public browsing and ranked search before a customer submits a request.
 
 ## 2026-12-14 · [#30](https://github.com/decagondev/freshdesk-lite/issues/30) · Share a small screenshot with a request
 

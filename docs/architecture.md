@@ -107,3 +107,6 @@ A worker leases rows, increments attempts, calls adapters outside locks and reco
 ## Operations before live data
 
 Choose a deployment region, define backup retention and restore targets, document who can export or erase records, and test deletion propagation through derived data. Keep local, staging and production identities and destinations isolated. Require reviewed configuration for outbound traffic. Rate-limit intake and generation per workspace. Alert on sustained queue age, provider rejection, unprocessed receipts and repeated worker failures. Every alert needs a named responder, pause procedure and recovery check. These are operational health checks independent of any SLA engine.
+## Article workflow
+
+Use Articles as staff. A draft contains a category, folder, title and plain text. Each save creates an immutable numbered revision with a new author and timestamp. The publishing pointer stays unchanged. Admins choose Publish revision to approve the latest saved revision or Withdraw article to clear public access. A stale version must be reviewed before approval. The public query and detail endpoints read the same published_articles view. Every read scopes to the requested public workspace slug and omits author identifiers, drafts and internal change history.

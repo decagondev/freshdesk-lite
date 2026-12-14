@@ -1,5 +1,6 @@
 import { $, api, bind, field, notice, retryKey, showError } from "./common.js";
 import { conversation } from "./conversation.js";
+import { editor } from "./editor.js";
 import { mail } from "./mail.js";
 import { inbox } from "./inbox.js";
 import { portal } from "./portal.js";
@@ -36,11 +37,13 @@ function newRequest() {
   });
 }
 if ($("#inbox"))
-  (new URLSearchParams(location.search).has("mail")
-    ? mail()
-    : new URLSearchParams(location.search).has("ticket")
-      ? conversation()
-      : inbox()
+  (new URLSearchParams(location.search).has("editor")
+    ? editor()
+    : new URLSearchParams(location.search).has("mail")
+      ? mail()
+      : new URLSearchParams(location.search).has("ticket")
+        ? conversation()
+        : inbox()
   ).catch(showError);
 if ($("#history")) portal().catch(showError);
 if ($("#login")) loginScreen();
