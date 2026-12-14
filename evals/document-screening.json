@@ -1,0 +1,10 @@
+[
+  {"name":"notes.txt","mime":"text/plain","body":"Résumé of the call","result":"clean"},
+  {"name":"blocked.txt","mime":"text/plain","body":"SIMULATED-REJECT","result":"rejected"},
+  {"name":"unknown.bin","mime":"application/octet-stream","body":"Unsupported","result":"unsupported"},
+  {"name":"wrong.png","mime":"text/plain","body":"Different label","result":"mismatch"},
+  {"name":"wrong.jpg","mime":"image/jpeg","body":"No image","result":"mismatch"},
+  {"name":"invalid.txt","mime":"text/plain","body":"Not\u0000text","result":"mismatch"},
+  {"name":"large.txt","mime":"text/plain","body":"This document exceeds the policy limit.","result":"oversized"},
+  {"name":"paused.txt","mime":"text/plain","body":"Waiting","result":"unavailable"}
+]

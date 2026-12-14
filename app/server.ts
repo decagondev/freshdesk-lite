@@ -1,3 +1,5 @@
+import { documentRoutes } from "./files/routes.ts";
+import type { ObjectStore } from "./files/storage.ts";
 import { attachments } from "./attachments.ts";
 import { mailboxes } from "./mail/mailboxes.ts";
 import { mailEvents } from "./mail/events.ts";
@@ -42,6 +44,7 @@ export function service(
   },
   record: (entry: Diagnostic) => void = () => {},
   localMailKey?: Buffer,
+  store?: ObjectStore,
 ) {
   const app = Fastify({
     genReqId: () => randomUUID(),
@@ -54,6 +57,7 @@ export function service(
     if (localMailKey) mailEvents(routes, pool, localMailKey);
     identity(routes, pool, deliver);
     attachments(routes, pool);
+    documentRoutes(routes, pool, store);
     ticketRoutes(routes, pool);
     inbox(routes, pool);
     batchRoutes(routes, pool);

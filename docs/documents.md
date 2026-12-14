@@ -16,3 +16,14 @@ Run `npm.cmd run stage` to apply migration 046. Use `npm.cmd run objects -- nort
 Stop new reservations and transfers. Pause cleanup. Preserve the manifest and the private directory together. Back up and restore them at the same checkpoint with writers paused, then compare length and digest for every completed object before restoring access. Keep corrupted objects unavailable. Local filesystem permissions depend on the host account and inherited Windows folder access. No production store, retention commitment or live scanner is included.
 
 [Storage checks](../tests/service/objects.test.ts) exercise interrupted completion, two retries, invalid sizes and hashes, workspace and owner boundaries, direct-path denial, expiry and cleanup with a retained message reference.
+## Screening policy
+
+In **Documents**, administrators select **Simulated screening**, one or more formats and a byte ceiling up to 1 MiB. The default is off. Choose **Simulate unavailable service** to test quarantine. Each update uses the current revision and is audited. The withheld counts are workspace totals for unexpired objects. They expose no names, owner identities or contents.
+
+- Plain text needs a .txt extension, a text/plain declaration and non-empty UTF-8 without binary control characters.
+- PNG and JPEG need matching extensions, media type and decoded format, a single frame and at most four million pixels. The original bytes stay private.
+- The local simulator rejects the synthetic marker `SIMULATED-REJECT`. It provides no production screening assurance. Unknown formats, invalid content, an outage or a lower workspace size limit withhold the object. Objects above the hard limit cannot be reserved.
+
+Use authenticated `POST /v1/documents` with name, mime, bytes and digest to reserve. Submit `base64` to `POST /v1/documents/:id/complete` as the same owner. Use a request key at both steps. Repeat an identical key for the original receipt. After recovery use a fresh completion key to request a new check of the same bytes before expiry. A receipt cannot authorise download or override later policy changes.
+
+To roll back set the policy to **Off**, retain the manifest and review [the screening cases](../evals/document-screening.json) and [the policy test](../tests/service/screening.test.ts) before enabling formats again.

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Stage documents in private storage (see #145 for current verification and status).
-- **Next** · #146 adds format policy, quarantine and simulated screening before user access.
+- **Stage** · Screen configured documents and quarantine unverified uploads (see #146 for current verification and status).
+- **Next** · #147 attaches eligible files to portal messages and rechecks access at download.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#146](https://github.com/decagondev/freshdesk-lite/issues/146) · Screen configured documents and quarantine unverified uploads
+
+- Administrators select plain text, PNG or JPEG and a size limit. Uploads default to off. Withheld counts explain incomplete transfers, mismatches, rejected files and simulated outages without revealing filenames.
+- **Verification** · Golden cases exercise text, image decoding, mismatches, limits, rejection and unavailable screening. Tests cover retries, policy revisions, workspace and owner boundaries, and the mobile administration page. See the linked PR for results.
+- Switch documents off to roll back. Preserve metadata and private storage. The simulator gives no real screening assurance and grants no download permission. A second slow browser installation interrupted CI. The job now allows 22 minutes for every existing check (BUG-035).
+- **Next** · #147 attaches eligible files to portal messages and rechecks access at download.
 
 ## 2026-12-14 · [#145](https://github.com/decagondev/freshdesk-lite/issues/145) · Stage documents in private storage
 
