@@ -55,6 +55,11 @@ export function timelines(app: FastifyInstance, db: Pool) {
       rows: [ticket],
     } = await db.query(
       `SELECT t.*,(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,coalesce(r.channel_address,r.email) AS email,a.name AS assignee,
+   (SELECT json_build_object('version',coalesce(d.version,0),'position',d.position,'reason',d.reason,
+     'name',v.rules->(d.position-1)->>'name','priority',d.priority,'assignee',s.name,'assignee_id',d.assignee_id)
+    FROM routing_decisions d LEFT JOIN routing_versions v ON (v.workspace_id,v.version)=(d.workspace_id,d.version)
+    LEFT JOIN members s ON (s.workspace_id,s.id)=(d.workspace_id,d.assignee_id)
+    WHERE (d.workspace_id,d.ticket_id)=(t.workspace_id,t.id)) AS routing,
    (SELECT reason FROM mail_suppression s WHERE s.workspace_id=t.workspace_id AND t.source='email' AND s.recipient=r.channel_address) AS suppressed,
    (SELECT json_agg(json_build_object('id',m.id,'name',m.name) ORDER BY m.name,m.id)
     FROM members m WHERE m.workspace_id=t.workspace_id AND m.active AND m.role IN ('admin','agent')) AS staff,

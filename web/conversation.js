@@ -34,6 +34,17 @@ function changeList(t) {
   });
   return `<details><summary>Property history (${items.length})</summary><ol>${items.join("")}</ol></details>`;
 }
+function initialRoute(r) {
+  if (!r || !r.version) return "";
+  const rule = r.position ? "Rule " + r.position + " · " + r.name : "";
+  const reason = {
+    disabled: "Manual triage · routing off",
+    no_match: "Manual triage · no matching rule",
+    matched: rule,
+    inactive_target: rule + " · inactive assignee",
+  }[r.reason];
+  return `<p class="hint" id="initial-route">At creation · v${r.version}<br>${h(reason)}<br>${h(r.assignee || "Unassigned")} · ${h(r.priority)} priority</p>`;
+}
 function properties(t) {
   const owners = [{ id: "", name: "Unassigned" }, ...t.staff];
   if (t.assignee_id && !t.staff.some((x) => x.id === t.assignee_id))
@@ -42,6 +53,7 @@ function properties(t) {
  <h2>Request details</h2>
  <p>${h(t.requester)}<br>${h(t.email)}</p>
  <p class="hint">Via ${h(t.source)} · ${date(t.created_at)}</p>
+ ${initialRoute(t.routing)}
  <form id="properties">
  <label>Assignee<select name="assignee_id">${owners.map((o) => `<option value="${o.id}" ${o.id === t.assignee_id ? "selected" : ""}>${h(o.name)}</option>`).join("")}</select></label>
  <label>Priority<select name="priority">${options(priorities, t.priority)}</select></label>

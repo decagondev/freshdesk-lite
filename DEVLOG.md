@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview ordered creation rules before publication (see #39 for current verification and status).
-- **Next** · #40 applies the selected version once when a ticket is created.
+- **Stage** · Apply the first matching rule once on ticket creation (see #40 for current verification and status).
+- **Next** · #41 starts simulated connector delivery with minimal signed events.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#40](https://github.com/decagondev/freshdesk-lite/issues/40) · Apply the first matching rule once on ticket creation
+
+- New tickets record the routing version, rule and original outcome in the creation transaction. Staff can see why a ticket arrived even after a manual edit. An inactive target leaves it unassigned and retains the matched priority.
+- **Verification** · Compared preview with portal and mail outcomes. Replayed a creation after reassignment and a duplicate delivery, tested inactive targets, disabled and unmatched rules, isolation, zero queued mail and the staff browser history. See the linked PR for results.
+- Publish routing off to resume manual triage. Existing assignments and decisions stay intact. Checks use isolated local PostgreSQL 17.
+- **Next** · #41 starts simulated connector delivery with minimal signed events.
 
 ## 2026-12-14 · [#39](https://github.com/decagondev/freshdesk-lite/issues/39) · Preview ordered creation rules before publication
 
