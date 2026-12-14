@@ -5,6 +5,7 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { enqueue } from "./mail/outbox.ts";
 import { timelines } from "./timeline.ts";
 import { Problem } from "./http.ts";
 import type { FastifyInstance } from "fastify";
@@ -102,7 +103,12 @@ export async function postMessage(
     note ? "message.note" : "message.reply",
     msg.id,
   );
+  const outbox =
+    !customer && !note && ticket.source === "email"
+      ? await enqueue(ctx, ticket, msg.id, text)
+      : null;
   return {
+    ...(outbox ? { outbox } : {}),
     id,
     number: ticket.number,
     status: changed.status,

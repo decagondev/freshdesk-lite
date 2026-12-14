@@ -113,7 +113,7 @@ export function messages(items, activity = []) {
         m,
       ) => `<article class="message ${m.visibility === "private" ? "note" : ""}">
  <div class="line"><strong>${h(m.by)}${m.visibility === "private" ? " · Private note" : ""}</strong><time class="hint">${date(m.created_at)}</time></div>
- <p>${h(m.body)}</p></article>${updates.get(m.id)?.join("") ?? ""}`,
+ <p>${h(m.body)}</p>${m.delivery ? `<small class="delivery">Simulated email · ${h(m.delivery)}</small>` : ""}</article>${updates.get(m.id)?.join("") ?? ""}`,
     )
     .join("");
 }

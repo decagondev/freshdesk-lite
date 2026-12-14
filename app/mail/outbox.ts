@@ -1,0 +1,129 @@
+import { randomUUID } from "node:crypto";
+import type { Pool } from "pg";
+import { tx } from "../database.ts";
+import { audit } from "../audit.ts";
+import type { Command } from "../commands.ts";
+import type { Ticket } from "../lifecycle.ts";
+import { Problem } from "../http.ts";
+import {
+  mailbox,
+  type MailProvider,
+  type Outgoing,
+  type Accepted,
+} from "./provider.ts";
+
+export async function enqueue(
+  { c, trace, user }: Command,
+  ticket: Ticket,
+  msg: string,
+  text: string,
+) {
+  const w = user.workspace_id;
+  const {
+    rows: [contact],
+  } = await c.query(
+    `SELECT channel_address AS recipient FROM members
+  WHERE workspace_id=$1 AND id=$2 AND channel=$3`,
+    [w, ticket.requester_id, "email:" + mailbox],
+  );
+  if (!contact) throw new Problem(409, "Mail destination needs review");
+  const { rows } = await c.query(
+    `SELECT internet_id FROM mail_links
+ WHERE workspace_id=$1 AND mailbox=$2 AND ticket_id=$3 ORDER BY linked_at DESC,internet_id LIMIT 20`,
+    [w, mailbox, ticket.id],
+  );
+  if (!rows.length) throw new Problem(409, "Mail history needs review");
+  const payload: Outgoing = {
+    to: contact.recipient,
+    subject: "Re: " + ticket.subject,
+    text,
+    parents: rows.reverse().map((r) => r.internet_id),
+  };
+  const {
+    rows: [job],
+  } = await c.query(
+    `INSERT INTO mail_outbox(workspace_id,ticket_id,message_id,mailbox,payload)
+ VALUES($1,$2,$3,$4,$5) RETURNING id`,
+    [w, ticket.id, msg, mailbox, payload],
+  );
+  await audit(c, trace, w, user.id, "mail.enqueued", job.id);
+  return job.id;
+}
+type Job = {
+  id: string;
+  workspace_id: string;
+  ticket_id: string;
+  message_id: string;
+  mailbox: string;
+  payload: Outgoing;
+  attempts: number;
+};
+// Commit an uncertain lease before contacting the provider. A lost worker never leaves an apparently unsent item.
+async function claim(db: Pool) {
+  return tx(db, async (c) => {
+    const {
+      rows: [job],
+    } = await c.query<Job>(
+      `WITH candidate AS (
+    SELECT o.id FROM mail_outbox o WHERE o.state IN ('queued','uncertain') AND o.next_attempt<=now()
+     AND (o.first_attempt IS NULL OR o.first_attempt>now()-interval '20 hours')
+     AND o.attempts<5 AND o.mailbox=$1
+     AND NOT EXISTS(SELECT 1 FROM mail_outbox p WHERE p.workspace_id=o.workspace_id AND p.ticket_id=o.ticket_id
+       AND p.state IN ('queued','uncertain') AND (p.created_at,p.id)<(o.created_at,o.id))
+     ORDER BY o.next_attempt,o.id LIMIT 1 FOR UPDATE SKIP LOCKED)
+    UPDATE mail_outbox m SET attempts=attempts+1,first_attempt=coalesce(first_attempt,now()),state='uncertain',
+     next_attempt=now()+interval '1 minute'*(ARRAY[1,5,20,60])[attempts+1]+interval '1 second'*random()*5
+    FROM candidate WHERE m.id=candidate.id RETURNING m.*`,
+      [mailbox],
+    );
+    if (job)
+      await audit(
+        c,
+        randomUUID(),
+        job.workspace_id,
+        null,
+        "mail.attempted",
+        job.id,
+      );
+    return job;
+  });
+}
+export async function dispatch(db: Pool, provider: Pick<MailProvider, "send">) {
+  const job = await claim(db);
+  if (!job) return null;
+  let timer: NodeJS.Timeout | undefined;
+  let accepted: Accepted;
+  try {
+    accepted = await Promise.race([
+      provider.send(job.id, job.payload),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(Error("Timeout")), 5000);
+      }),
+    ]);
+    if (
+      !accepted.providerId ||
+      !/^<[^<>\s@]+@[^<>\s@]+>$/.test(accepted.messageId)
+    )
+      throw Error("Missing receipt");
+  } catch {
+    return { id: job.id, state: "uncertain" };
+  } finally {
+    clearTimeout(timer);
+  }
+  return tx(db, async (c) => {
+    const w = job.workspace_id;
+    const result = await c.query(
+      `UPDATE mail_outbox SET state='accepted',provider_id=$2,internet_id=$3,next_attempt=NULL
+   WHERE id=$1 AND state='uncertain' AND attempts=$4`,
+      [job.id, accepted.providerId, accepted.messageId, job.attempts],
+    );
+    if (!result.rowCount) return { id: job.id, state: "superseded" };
+    await c.query(
+      `INSERT INTO mail_links(workspace_id,mailbox,internet_id,ticket_id,message_id)
+  VALUES($1,$2,$3,$4,$5)`,
+      [w, job.mailbox, accepted.messageId, job.ticket_id, job.message_id],
+    );
+    await audit(c, randomUUID(), w, null, "mail.accepted", job.id);
+    return { id: job.id, state: "accepted" };
+  });
+}

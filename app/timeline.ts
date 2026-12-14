@@ -64,8 +64,9 @@ export function timelines(app: FastifyInstance, db: Pool) {
     LEFT JOIN members n ON (n.workspace_id,n.id)=(c.workspace_id,(c.after_values->>'assignee_id')::uuid)
     WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
-     'visibility',m.visibility,'author_id',m.author_id) ORDER BY m.seq)
+     'visibility',m.visibility,'author_id',m.author_id,'delivery',o.state) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
+    LEFT JOIN mail_outbox o ON (o.workspace_id,o.message_id)=(m.workspace_id,m.id)
     WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id) AS messages
    FROM tickets t JOIN members r ON (r.workspace_id,r.id)=(t.workspace_id,t.requester_id)
    LEFT JOIN members a ON (a.workspace_id,a.id)=(t.workspace_id,t.assignee_id)

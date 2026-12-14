@@ -59,3 +59,23 @@ export class SimulatedMail implements MailProvider {
     return result;
   }
 }
+// A durable local receiver used across worker restarts.
+export function localSender(db: import("pg").Pool) {
+  return {
+    async send(key: string, mail: Outgoing): Promise<Accepted> {
+      const transport = new SimulatedMail();
+      const receipt = await transport.send(key, mail);
+      const { raw } = await transport.fetch(receipt.providerId);
+      const {
+        rows: [saved],
+      } = await db.query(
+        `INSERT INTO simulated_deliveries(send_key,payload,receipt,raw)
+ VALUES($1,$2,$3,$4) ON CONFLICT(send_key) DO UPDATE SET send_key=excluded.send_key
+ WHERE simulated_deliveries.payload=excluded.payload RETURNING receipt`,
+        [key, mail, receipt, raw],
+      );
+      if (!saved) throw Error("Send key payload changed");
+      return saved.receipt;
+    },
+  };
+}
