@@ -13,4 +13,12 @@ Open **Mail operations** as an administrator and choose **Register mailbox**. En
 
 Pause a mailbox to ask the simulator to retry new deliveries. Already accepted inbound jobs retain their route. Change or clear the default group, then resume when ready. Keep the registry, ticket history and envelope evidence. Sender and address ownership stay fixed. Use a new identity for a different set of addresses.
 
-This is a simulated provider. Registering an address does not establish domain ownership or configure live forwarding. Outbound routing is tracked separately in #140.
+This is a simulated provider. Registering an address does not establish domain ownership or configure live forwarding.
+
+## Reply routing
+
+The reply composer shows both the receiving mailbox and the permitted sender. Assigning a ticket to a different person or team does not change either. The queued reply stores the sender and the thread references. The local simulator uses the sender for From and Reply-To. The original pilot jobs retain their original envelopes.
+
+Pausing a mailbox holds its queued replies and customer notifications without consuming new attempts. An attempt already handed to the provider may finish. Check the pending count under Mail operations and the delivery history on the ticket before resuming. For rollback, pause dispatch and retain the mailbox registry and queued snapshots. Do not dispatch new mailbox jobs through a single-address worker.
+
+The [two-address test](../evals/mailboxes.json) uses the same customer, subject and original message identifier for both conversations. The service suite checks both outbound envelopes, their return threads and pause behaviour.

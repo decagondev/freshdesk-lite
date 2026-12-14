@@ -120,7 +120,7 @@ export async function routeMail(
       ? { state: "ignored", reason: "duplicate" }
       : { state: "held", reason: "id_conflict" };
   const { rows } = await c.query(
-    `SELECT t.id,t.number,t.status,m.channel,m.channel_address
+    `SELECT t.id,t.number,t.status,t.mailbox,m.channel,m.channel_address
  FROM tickets t JOIN members m ON (m.workspace_id,m.id)=(t.workspace_id,t.requester_id)
  WHERE t.workspace_id=$1 AND t.source='email' AND (($4::int IS NOT NULL AND t.number=$4) OR ($4 IS NULL AND t.id IN (SELECT ticket_id FROM mail_links
  WHERE workspace_id=$1 AND mailbox=$2 AND internet_id=ANY($3::text[])))) ORDER BY t.id FOR UPDATE OF t`,
@@ -138,6 +138,7 @@ export async function routeMail(
       : !review && parents.length === 0
         ? hint || /^(?:re|fw|fwd)\s*:/i.test(content.subject)
         : rows.length !== 1 ||
+          match.mailbox !== mailbox ||
           match.channel !== "email:" + mailbox ||
           match.channel_address !== content.address ||
           (!review && hint && hint !== String(match.number))

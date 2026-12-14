@@ -21,7 +21,9 @@ export class SimulatedMail implements MailProvider {
   async send(key: string, mail: Outgoing) {
     const previous = this.accepted.get(key);
     if (previous) return previous;
+    const sender = mail.from ?? mailbox;
     if (
+      !z.email().endsWith(".example").safeParse(sender).success ||
       !z.email().safeParse(mail.to).success ||
       /[\r\n\0]/.test(mail.subject) ||
       mail.parents.some((p) => !/^<[^<>\s]+@[^<>\s]+>$/.test(p))
@@ -33,9 +35,9 @@ export class SimulatedMail implements MailProvider {
       messageId: "<sent-" + ref + "@" + domain + ">",
     };
     const headers = [
-      "From: " + mailbox,
+      "From: " + sender,
       "To: " + mail.to,
-      "Reply-To: " + mailbox,
+      "Reply-To: " + sender,
       "Message-ID: " + result.messageId,
       "Subject: " + mail.subject,
     ];

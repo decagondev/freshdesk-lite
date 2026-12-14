@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Register simulated mailbox identities and aliases (see #139 for current verification and status).
-- **Next** · #140 carries the original mailbox into composition and simulated dispatch.
+- **Stage** · Route replies through the original receiving mailbox (see #140 for current verification and status).
+- **Next** · #141 records incoming To and CC participants without expanding access.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#140](https://github.com/decagondev/freshdesk-lite/issues/140) · Route replies through the original receiving mailbox
+
+- The composer shows the permitted sender and receiving address. Simulated dispatch checks that the saved sender still belongs to the active mailbox. Pausing holds queued replies and customer updates without changing the sender.
+- **Verification** · Used two aliases with identical subject, customer and message identifier. Compared From, Reply-To and thread headers after assignment, replay, pause and resume. Confirmed both follow-ups returned to their original tickets and ran the simulated mail pilot. See the linked PR for results.
+- Pause dispatch before rollback and preserve the mailbox registry and queued snapshots. An attempt already handed to the simulator may finish. Live verification remains open.
+- **Next** · #141 records incoming To and CC participants without expanding access.
 
 ## 2026-12-14 · [#139](https://github.com/decagondev/freshdesk-lite/issues/139) · Register simulated mailbox identities and aliases
 

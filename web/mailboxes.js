@@ -5,15 +5,15 @@ export function mailboxes(refresh, boxes, { groups }) {
   const group = (id) =>
     `<label>Default group<select name="group"><option value="">No group</option>${active.map((g) => `<option value="${g.id}" ${g.id === id ? "selected" : ""}>${h(g.name)}</option>`).join("")}</select></label>${id && !active.some((g) => g.id === id) ? "<p>Previous group retired. New requests will arrive without a group.</p>" : ""}`;
   $("#mailboxes").innerHTML = `<h2>Receiving mailboxes</h2>
- <p>Local simulation uses .example addresses. Each address belongs to one mailbox. Pausing keeps its addresses reserved.</p>
+ <p>Local simulation uses .example addresses. Each address belongs to one mailbox. Pausing holds queued replies and keeps addresses reserved.</p>
  ${boxes
    .map(
      (
        b,
        i,
      ) => `<details class="spaced"><summary>${h(b.address)} · ${b.active ? "Active" : "Paused"}</summary>
- <p>Permitted sender · ${h(b.sender)}</p><p>Aliases · ${h(b.aliases.join(", ") || "None")}</p>
- <form id="box-${i}">${group(b.group_id)}<label>Mailbox intake<select name="active"><option value="yes">Active</option><option value="no" ${b.active ? "" : "selected"}>Paused</option></select></label>
+ <p>Queued or uncertain replies · ${b.pending}</p><p>Permitted sender · ${h(b.sender)}</p><p>Aliases · ${h(b.aliases.join(", ") || "None")}</p>
+ <form id="box-${i}">${group(b.group_id)}<label>Mailbox intake and replies<select name="active"><option value="yes">Active</option><option value="no" ${b.active ? "" : "selected"}>Paused</option></select></label>
  <button>Save mailbox</button></form></details>`,
    )
    .join("")}

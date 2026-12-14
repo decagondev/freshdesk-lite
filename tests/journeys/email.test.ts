@@ -13,10 +13,20 @@ test("staff see the simulated destination and queued, uncertain and accepted sta
   const agent = await browser.newPage();
   await signIn(agent, "agent");
   await agent.getByRole("link", { name: /Invoice/ }).click();
+  await expect(agent.locator(".composer")).toContainText(
+    "From · help@pilot.north.example",
+  );
   await agent.getByLabel("Reply to maya@north.example").fill("Billing tab");
   await agent.getByText("Send reply").click();
   const badge = agent.locator(".delivery");
   await expect(badge).toContainText("queued");
+  await db.query("UPDATE mailboxes SET active=false");
+  await agent.reload();
+  await expect(agent.getByText("Send reply")).toBeDisabled();
+  await expect(agent.locator("#replies")).toContainText(
+    "Queued replies will wait",
+  );
+  await db.query("UPDATE mailboxes SET active=true");
   await dispatch(db, {
     async send() {
       throw Error("Uncertain");

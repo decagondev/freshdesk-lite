@@ -1,0 +1,4 @@
+[
+ {"inbox":"desk@north.example","delivered":"team@north.example","sender":"desk@north.example","reply":"Desktop team"},
+ {"inbox":"store@north.example","delivered":"orders@north.example","sender":"orders@north.example","reply":"Store team"}
+]

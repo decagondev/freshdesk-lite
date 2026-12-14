@@ -34,6 +34,7 @@ export function mailboxes(app: FastifyInstance, db: Pool) {
     return (
       await db.query(
         `SELECT b.address,b.sender,b.version,b.group_id,b.active,
+   (SELECT count(*)::int FROM mail_outbox o WHERE o.workspace_id=b.workspace_id AND o.mailbox=b.address AND o.state IN ('queued','uncertain')) AS pending,
     ARRAY(SELECT r.recipient FROM mailbox_routes r WHERE r.workspace_id=b.workspace_id AND r.mailbox=b.address AND r.recipient<>b.address ORDER BY r.recipient) aliases
     FROM mailboxes b WHERE b.workspace_id=$1 ORDER BY b.address`,
         [user.workspace_id],

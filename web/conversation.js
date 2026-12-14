@@ -122,6 +122,7 @@ function composer(t) {
   return `<div class="composer">
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
  <div id="reply-tools"></div>
+ ${t.source === "email" ? `<p>From · ${h(t.reply_identity?.sender ?? "Unavailable")}<br>Receiving mailbox · ${h(t.mailbox ?? "Unavailable")}</p>` : ""}
  <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}${t.messaging ? `<p class="hint">Simulated messaging · ${t.messaging.reason ? h(t.messaging.reason) : "Eligible until " + date(t.messaging.until)}. Plain text only.</p>` : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Send reply</button></div></form>
  <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
@@ -238,6 +239,13 @@ export async function conversation(previous = {}, feedback = "") {
     $("#replies button").disabled = true;
     $("#replies textarea").readOnly = true;
   }
+  const paused = t.source === "email" && !t.reply_identity?.active;
+  if (paused) {
+    $("#replies button").disabled = true;
+    $("#replies textarea").readOnly = true;
+    $("#replies .hint").textContent =
+      "Receiving mailbox paused or unavailable. Queued replies will wait. Private notes are still available.";
+  }
   if (t.suppressed) {
     $("#replies button").disabled = true;
     $("#replies textarea").readOnly = true;
@@ -256,7 +264,12 @@ export async function conversation(previous = {}, feedback = "") {
   }
   const draft = $("#replies textarea");
   if (previous.suggestion) draft.dataset.suggestion = previous.suggestion;
-  if (t.source !== "phone" && !t.suppressed && !t.messaging?.reason) {
+  if (
+    t.source !== "phone" &&
+    !paused &&
+    !t.suppressed &&
+    !t.messaging?.reason
+  ) {
     savedReplies($("#reply-tools"), path, draft);
     if (t.assistance || previous.suggestion)
       suggestions($("#reply-tools"), path, draft, t.version);
