@@ -80,3 +80,17 @@ Each attempt uses the same job ID and frozen destination, subject, text and most
 After a local send run `npm.cmd run mail:feedback -- 1 deferred` with the North ticket number and one of deferred, delivered, bounce or complaint. This operator command invokes the internal simulator for the latest accepted job. The event endpoint, when instantiated by the local adapter, verifies the signed raw payload. Refresh the staff conversation and open Delivery history to see matched outcomes in receipt order. Unmatched recipient or provider identifiers are retained for reconciliation.
 
 A deferred response stays with the provider. It never requeues the reply. A bounce means permanent failure in this simulator. A permanent bounce or complaint blocks future emails to that address across the workspace, including queued work. An already dispatched attempt cannot be recalled. Review the history, verify a corrected contact via a separate channel and use a private note for internal discussion. There is no automatic unblock or operator override. Use isolated fixtures for suppression exercises.
+## Operations rehearsal · 14 December 2026
+
+Sign in as admin and open Mail operations. Pause sending before disabling the inbound route. A paused worker skips new dispatches. In-flight attempts can finish. The disabled route returns a retryable error for new events before acknowledgement. Restore the route, reconcile held messages and outstanding attempts, confirm suppression totals and only then resume sending. Failed attempts counts outstanding failed fetches and uncertain attempts. Queue age is in seconds. Refresh for a new measurement.
+
+The first 25 held records are available in oldest-first order. Record a short reason without message text. Only an ambiguous thread with verified sender evidence can be released as new or matched to the same mailbox and requester. Confirm a match by entering the exact workspace ticket number. Unverified or unsupported mail requires separate verification and can only be dismissed from this screen. The decision is audited with the operator identity and creates no automatic response.
+
+| Local evidence | Result |
+| --- | --- |
+| Simulated routing | Disabled route returned 503 with zero recorded receipts. Restoring it accepted the replay. An unavailable provider left one outstanding attempt. A second event did not duplicate work. |
+| Dispatch outage | A paused dispatch sent nothing. Resume delivered one simulated message and another pause and resume left the count at one. |
+| Thread and content | 17 labelled routing cases plus changed subject, 40 older references, HTML-only conversion and stripped headers. BUG-014 corrected the HTML case. |
+| Delivery | A lost acknowledgement was retried with one receiver record. Late delivery failed to override either a complaint or hard bounce. |
+| Review | Wrong workspace, staff without admin rights, unverified sender, wrong participant and second decision refused. Three decisions produced three audit records and zero replies. |
+| Live gate | [#87](https://github.com/decagondev/freshdesk-lite/issues/87) remains open. The changes only affect staging. No DNS operation, customer send or inbox placement check occurred. |

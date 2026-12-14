@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Track recipient feedback and suppress failed destinations (see #28 for current verification and status).
-- **Next** · #29 adds the held-mail queue, pause controls and cutover rehearsal.
+- **Stage** · Review held mail and rehearse a route rollback (see #29 for current verification and status).
+- **Next** · #30 adds opt-in attachment handling with scan and visibility checks.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#29](https://github.com/decagondev/freshdesk-lite/issues/29) · Review held mail and rehearse a route rollback
+
+- Administrators can inspect queued age, failed attempts and suppressions, pause sending, restore the simulated route and review held messages. Each decision records a reason. A confirmed match must pass a fresh mailbox and participant check. The [local mail matrix](docs/email.md) records the exercise.
+- **Verification** · Verified disabled routing returned 503 without a durable receipt, resumed after a simulated provider outage and dispatched once across two pause cycles. Three audited review decisions produced zero sends. Replayed the MIME cases and both local provider profiles. BUG-014 fixed HTML-only extraction. See the linked PR for results.
+- Pause dispatch and disable intake before reverting the operator controls. External delivery, mailbox placement and live routing remain open in #87.
+- **Next** · #30 adds opt-in attachment handling with scan and visibility checks.
 
 ## 2026-12-14 · [#28](https://github.com/decagondev/freshdesk-lite/issues/28) · Track recipient feedback and suppress failed destinations
 

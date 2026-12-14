@@ -65,6 +65,15 @@ export function mailEvents(app: FastifyInstance, db: Pool, secret: Buffer) {
         );
         if (!receipt?.workspace_id) return;
         const w = receipt.workspace_id;
+        if (
+          !(
+            await c.query(
+              "SELECT 1 FROM workspaces WHERE id=$1 AND mail_route",
+              [w],
+            )
+          ).rowCount
+        )
+          throw new Problem(503, "Route paused. Retry later.");
         const {
           rows: [job],
         } = await c.query(

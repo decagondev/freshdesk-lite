@@ -28,3 +28,26 @@ export async function due(db: Pool) {
     "UPDATE mail_outbox SET next_attempt=now() WHERE state='uncertain'",
   );
 }
+export async function held(
+  db: Pool,
+  address: string | null = "maya@north.example",
+) {
+  const id = randomUUID();
+  const content = {
+    address,
+    subject: "Re: Unknown reference",
+    text: "A follow-up",
+    headers: [
+      { name: "message-id", value: "<" + id + "@north.example>" },
+      { name: "references", value: "<unknown@north.example>" },
+    ],
+  };
+  const {
+    rows: [mail],
+  } = await db.query(
+    `INSERT INTO inbound_mail(workspace_id,account,provider_id,mailbox,state,content,reason)
+    SELECT id,'local',$1,$2,'held',$3,$4 FROM workspaces WHERE slug='north' RETURNING id`,
+    [id, mailbox, content, address ? "uncertain_thread" : "sender_review"],
+  );
+  return mail.id;
+}

@@ -21,6 +21,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-011 | 2026-12-13 / #20 | S3 | Inbox test waited for a select label including all option text | [#20](https://github.com/decagondev/freshdesk-lite/issues/20) | Fixed | Locate the combo box by its accessible name | tests/journeys/inbox.test.ts |
 | BUG-012 | 2026-12-13 / #23 | S3 | Pilot started before two browser downloads completed | [#23](https://github.com/decagondev/freshdesk-lite/issues/23) | Fixed | Preflight all three executables before starting the matrix | npm run pilot and tests/journeys/pilot.test.ts |
 | BUG-013 | 2026-12-14 / #28 | S3 | Delivery history check matched guidance and disclosure | [#28](https://github.com/decagondev/freshdesk-lite/issues/28) | Fixed | Select the exact disclosure label | tests/journeys/email.test.ts |
+| BUG-014 | 2026-12-14 / #29 | S2 | HTML-only mail was held despite valid text content | [#29](https://github.com/decagondev/freshdesk-lite/issues/29) | Fixed | Extract bounded plain text when no plain part exists | tests/service/mail-review.test.ts |
+
+### BUG-014 · HTML-only mail was held despite valid text content
+
+The simulated cutover exercise exposed missing text from an HTML-only message. Use the plain part when available and convert up to 200,000 HTML characters locally. Skip images, scripts, styles and link destinations. Preserve the text and attachment checks and render as escaped text.
+
 
 ### BUG-013 · Delivery history check matched guidance and disclosure
 
@@ -85,7 +91,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-014 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-015 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

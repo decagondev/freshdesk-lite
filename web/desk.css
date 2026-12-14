@@ -524,3 +524,21 @@ summary {
     flex-basis: 100%;
   }
 }
+.review {
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+.review p {
+  white-space: pre-wrap;
+  margin: 12px 0;
+}
+.review h2 {
+  margin: 10px 0;
+}
+#paused,
+#routing {
+  margin-top: 14px;
+}
+#feedback[role="status"] {
+  margin-top: 16px;
+}

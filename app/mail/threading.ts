@@ -71,7 +71,12 @@ async function contact(c: PoolClient, row: Inbound): Promise<Actor> {
   );
   return actor;
 }
-export async function routeMail(c: PoolClient, row: Inbound, trace: string) {
+export async function routeMail(
+  c: PoolClient,
+  row: Inbound,
+  trace: string,
+  review?: number | "new",
+) {
   const { workspace_id: w, mailbox, content } = row;
   const { internetId, parents, hint, automated, invalid, fingerprint } = parse(
     content,
@@ -96,18 +101,25 @@ export async function routeMail(c: PoolClient, row: Inbound, trace: string) {
   const { rows } = await c.query(
     `SELECT t.id,t.number,t.status,m.channel,m.channel_address
  FROM tickets t JOIN members m ON (m.workspace_id,m.id)=(t.workspace_id,t.requester_id)
- WHERE t.workspace_id=$1 AND t.id IN (SELECT ticket_id FROM mail_links
- WHERE workspace_id=$1 AND mailbox=$2 AND internet_id=ANY($3::text[])) ORDER BY t.id FOR UPDATE OF t`,
-    [w, mailbox, parents],
+ WHERE t.workspace_id=$1 AND t.source='email' AND (($4::int IS NOT NULL AND t.number=$4) OR ($4 IS NULL AND t.id IN (SELECT ticket_id FROM mail_links
+ WHERE workspace_id=$1 AND mailbox=$2 AND internet_id=ANY($3::text[])))) ORDER BY t.id FOR UPDATE OF t`,
+    [
+      w,
+      mailbox,
+      review === "new" ? [] : parents,
+      typeof review === "number" ? review : null,
+    ],
   );
   const match = rows[0];
   if (
-    parents.length === 0
-      ? hint || /^(?:re|fw|fwd)\s*:/i.test(content.subject)
-      : rows.length !== 1 ||
-        match.channel !== "email:" + mailbox ||
-        match.channel_address !== content.address ||
-        (hint && hint !== String(match.number))
+    review === "new"
+      ? false
+      : !review && parents.length === 0
+        ? hint || /^(?:re|fw|fwd)\s*:/i.test(content.subject)
+        : rows.length !== 1 ||
+          match.channel !== "email:" + mailbox ||
+          match.channel_address !== content.address ||
+          (!review && hint && hint !== String(match.number))
   )
     return { state: "held", reason: "uncertain_thread" };
   const ctx = { c, user: await contact(c, row), trace };
