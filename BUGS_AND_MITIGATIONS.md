@@ -52,7 +52,7 @@ The second workspace correctly refused uploads while disabled, returning a polic
 
 ### BUG-035 · Slow browser setup exhausted the CI time limit
 
-The first run for #143 took 7 minutes 58 seconds to install browser dependencies and browsers. The job reached its twelve-minute limit during the journeys and skipped the pilot. Treat cancellation as incomplete evidence. Require a fresh successful run including the pilot before merging. If setup delays recur, review the job time limit separately.
+The first run for #143 took 7 minutes 58 seconds to install browser dependencies and browsers. The job reached its twelve-minute limit during the journeys and skipped the pilot. Treat cancellation as incomplete evidence. Require a fresh successful run including the pilot before merging. The problem recurred on #146 after 7 minutes 25 seconds of browser setup. Allow 22 minutes for the full job to accommodate setup variance. All quality steps and pass conditions remain in place. Revisit the limit if the normal eight to ten minute run changes.
 
 
 ### BUG-034 · Historical recovery tried to populate a newer mailbox table

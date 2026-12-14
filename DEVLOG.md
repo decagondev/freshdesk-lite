@@ -13,7 +13,7 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 - Administrators select plain text, PNG or JPEG and a size limit. Uploads default to off. Withheld counts explain incomplete transfers, mismatches, rejected files and simulated outages without revealing filenames.
 - **Verification** · Golden cases exercise text, image decoding, mismatches, limits, rejection and unavailable screening. Tests cover retries, policy revisions, workspace and owner boundaries, and the mobile administration page. See the linked PR for results.
-- Switch documents off to roll back. Preserve metadata and private storage. The simulator gives no real screening assurance and grants no download permission.
+- Switch documents off to roll back. Preserve metadata and private storage. The simulator gives no real screening assurance and grants no download permission. A second slow browser installation interrupted CI. The job now allows 22 minutes for every existing check (BUG-035).
 - **Next** · #147 attaches eligible files to portal messages and rechecks access at download.
 
 ## 2026-12-14 · [#145](https://github.com/decagondev/freshdesk-lite/issues/145) · Stage documents in private storage
