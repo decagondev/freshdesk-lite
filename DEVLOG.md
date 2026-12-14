@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Define restricted agents and scoped team leads (see #133 for current verification and status).
-- **Next** · #134 applies the policy to related histories, files, draft evidence, channels and other indirect reads.
+- **Stage** · Enforce staff visibility across linked work (see #134 for current verification and status).
+- **Next** · #135 adds dependent choices to agent and portal forms.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#134](https://github.com/decagondev/freshdesk-lite/issues/134) · Enforce staff visibility across linked work
+
+- The queue and its page download share the same scoped result. Customer and company histories, related links, calls, chat, screenshots, saved replies, engineering requests and draft evidence now check ticket access. Restricted staff can use these tools on visible cases.
+- **Verification** · Removed a group member during a simulated draft. Retried an earlier edit, call and screenshot grant, checked related totals and links, and confirmed a queued alert and engineering request stayed unsent. Tested a browser download and a revoked bookmark. BUG-027 records the updated cross-workspace draft check. See the linked PR for results.
+- Downloads already held by staff cannot be recalled. Restore the previous limited route list before reverting scoped reads. No external provider was enabled.
+- **Next** · #135 adds dependent choices to agent and portal forms.
 
 ## 2026-12-14 · [#133](https://github.com/decagondev/freshdesk-lite/issues/133) · Define restricted agents and scoped team leads
 

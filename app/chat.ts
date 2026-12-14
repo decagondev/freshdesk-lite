@@ -14,7 +14,7 @@ export async function staffed(c: PoolClient, w: string) {
   return !!(
     await c.query(
       `SELECT 1 FROM chat_presence p JOIN members m ON (m.workspace_id,m.id)=(p.workspace_id,p.member_id)
- WHERE p.workspace_id=$1 AND p.available_until>now() AND m.active AND m.role IN ('admin','agent') LIMIT 1`,
+ WHERE p.workspace_id=$1 AND p.available_until>now() AND m.active AND staff_can_read(m.workspace_id,m.id,NULL,NULL) AND m.role IN ('admin','agent') LIMIT 1`,
       [w],
     )
   ).rowCount;
@@ -26,10 +26,10 @@ export function chat(app: FastifyInstance, db: Pool) {
     const {
       rows: [status],
     } = await db.query(
-      `SELECT EXISTS(SELECT 1 FROM chat_presence WHERE workspace_id=$1 AND member_id=$2 AND available_until>now()) AS available,
+      `SELECT staff_can_read($1,$2,NULL,NULL) AS intake, EXISTS(SELECT 1 FROM chat_presence WHERE workspace_id=$1 AND member_id=$2 AND available_until>now()) AS available,
  (SELECT json_agg(json_build_object('id',t.id,'number',t.number,'version',t.version) ORDER BY t.updated_at DESC) FROM chat_sessions s
  JOIN tickets t ON (t.workspace_id,t.id)=(s.workspace_id,s.ticket_id)
- WHERE s.workspace_id=$1 AND s.ended_at IS NULL AND s.expires_at>now() AND t.status<>'closed') AS active`,
+ WHERE s.workspace_id=$1 AND staff_can_read(t.workspace_id,$2,t.group_id,t.assignee_id) AND s.ended_at IS NULL AND s.expires_at>now() AND t.status<>'closed') AS active`,
       [user.workspace_id, user.id],
     );
     return status;
@@ -43,6 +43,19 @@ export function chat(app: FastifyInstance, db: Pool) {
       "chat.presence",
       input,
       async ({ c, user, trace }) => {
+        if (
+          input.available &&
+          !(
+            await c.query("SELECT staff_can_read($1,$2,NULL,NULL) AS allowed", [
+              user.workspace_id,
+              user.id,
+            ])
+          ).rows[0].allowed
+        )
+          throw new Problem(
+            403,
+            "Chat intake requires access to unassigned requests.",
+          );
         await c.query(
           `INSERT INTO chat_presence(workspace_id,member_id,available_until) VALUES($1,$2,now()+$3::int*interval '1 minute')
  ON CONFLICT(workspace_id,member_id) DO UPDATE SET available_until=excluded.available_until`,

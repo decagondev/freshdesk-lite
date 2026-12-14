@@ -59,7 +59,7 @@ export function snippets(app: FastifyInstance, db: Pool) {
       `SELECT s.body,s.version,t.number,CASE WHEN m.channel IS NULL THEN m.name END AS requester
        FROM tickets t JOIN members m ON (m.workspace_id,m.id)=(t.workspace_id,t.requester_id)
        JOIN snippets s ON s.workspace_id=t.workspace_id
-       WHERE t.workspace_id=$1 AND t.id=$2 AND s.id=$3 AND NOT s.archived AND (s.owner_id IS NULL OR s.owner_id=$4)`,
+       WHERE t.workspace_id=$1 AND t.id=$2 AND staff_can_read(t.workspace_id,$4,t.group_id,t.assignee_id) AND s.id=$3 AND NOT s.archived AND (s.owner_id IS NULL OR s.owner_id=$4)`,
       [user.workspace_id, ticket, snippet, user.id],
     );
     if (!row) missing();

@@ -77,6 +77,7 @@ test("per-workspace quota, no calls on abstention and withdrawal while generatin
       )
     ).json().id;
   const ticket = await create("Invoice");
+  const staff = (await s.call("GET", "/v1/me", agent)).json().id;
   const w = (await s.db.query("SELECT id FROM workspaces WHERE slug='north'"))
     .rows[0].id;
   const path = "/v1/agent/tickets/" + ticket + "/suggestions";
@@ -94,9 +95,9 @@ test("per-workspace quota, no calls on abstention and withdrawal while generatin
     calls++;
     throw Error();
   };
-  await generate(s.db, w, ticket, probe);
+  await generate(s.db, w, ticket, staff, probe);
   const source = await publish(s, admin, "Invoice", "Open Billing.");
-  await generate(s.db, w, await create("Refund invoice"), probe);
+  await generate(s.db, w, await create("Refund invoice"), staff, probe);
   assert.equal(calls, 0);
   const results = await Promise.all([run(), run(), run()]);
   assert.equal(results.filter((r) => r.reason === "budget").length, 2);
@@ -104,11 +105,11 @@ test("per-workspace quota, no calls on abstention and withdrawal while generatin
     source.id,
   ]);
   assert.equal(
-    (await s.call("POST", path, await s.login("agent", "south"))).json().reason,
-    "disabled",
+    (await s.call("POST", path, await s.login("agent", "south"))).statusCode,
+    404,
   );
   await limit(2);
-  const stale = await generate(s.db, w, ticket, async (data, signal) => {
+  const stale = await generate(s.db, w, ticket, staff, async (data, signal) => {
     await s.call(
       "POST",
       "/v1/admin/articles",
@@ -119,7 +120,7 @@ test("per-workspace quota, no calls on abstention and withdrawal while generatin
     return simulated(data, signal);
   });
   assert.deepEqual(stale, { action: "abstain", reason: "stale" });
-  await generate(s.db, w, ticket, probe);
+  await generate(s.db, w, ticket, staff, probe);
   assert.equal(calls, 0);
   assert.equal((await s.db.query("SELECT * FROM mail_outbox")).rowCount, 0);
 });

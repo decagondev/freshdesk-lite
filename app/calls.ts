@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { rosterLock } from "./assignment.ts";
 import { actor } from "./identity.ts";
 import { audit } from "./audit.ts";
 import { command, type Command } from "./commands.ts";
@@ -100,16 +101,38 @@ export function calls(app: FastifyInstance, db: Pool) {
       `SELECT e.id,e.ticket_id,t.number,e.outcome,e.confirmed,e.phone,e.callback_at,e.completed_at,e.logged_at,v.provider_call,v.state AS provider_state
  FROM call_entries e JOIN tickets t ON (e.workspace_id,e.ticket_id)=(t.workspace_id,t.id)
  LEFT JOIN voice_calls v ON (v.workspace_id,v.entry_id)=(e.workspace_id,e.id)
- WHERE e.workspace_id=$1 ORDER BY (e.callback_at IS NOT NULL AND e.completed_at IS NULL) DESC,
+ WHERE e.workspace_id=$1 AND staff_can_read(t.workspace_id,$2,t.group_id,t.assignee_id) ORDER BY (e.callback_at IS NOT NULL AND e.completed_at IS NULL) DESC,
  CASE WHEN e.completed_at IS NULL THEN e.callback_at END ASC,e.logged_at DESC LIMIT 100`,
-      [user.workspace_id],
+      [user.workspace_id, user.id],
     );
     return rows;
   });
   app.post(path, async (req) => {
     const input = callInput.parse(req.body);
-    return command(db, req, ["agent", "admin"], "call.log", input, (ctx) =>
-      recordCall(ctx, input),
+    return command(
+      db,
+      req,
+      ["agent", "admin"],
+      "call.log",
+      input,
+      (ctx) => recordCall(ctx, input),
+      async ({ c, user }) => {
+        await rosterLock(c, user.workspace_id, false);
+        if (!input.reference) {
+          if (user.staff_scope !== "workspace")
+            throw new Problem(403, "Confirm a visible ticket number.");
+          return;
+        }
+        if (
+          !(
+            await c.query(
+              "SELECT 1 FROM tickets WHERE workspace_id=$1 AND number=$2 AND staff_can_read(workspace_id,$3,group_id,assignee_id)",
+              [user.workspace_id, input.reference, user.id],
+            )
+          ).rowCount
+        )
+          missing();
+      },
     );
   });
   app.post(path + "/complete", async (req) => {
@@ -122,7 +145,7 @@ export function calls(app: FastifyInstance, db: Pool) {
       input,
       async ({ c, user, trace }) => {
         const changed = await c.query(
-          "UPDATE call_entries SET completed_at=now(),completed_by=$3 WHERE workspace_id=$1 AND id=$2 AND callback_at IS NOT NULL AND completed_at IS NULL",
+          "UPDATE call_entries SET completed_at=now(),completed_by=$3 WHERE workspace_id=$1 AND id=$2 AND callback_at IS NOT NULL AND completed_at IS NULL AND EXISTS(SELECT 1 FROM tickets t WHERE t.workspace_id=$1 AND t.id=call_entries.ticket_id AND staff_can_read(t.workspace_id,$3,t.group_id,t.assignee_id))",
           [user.workspace_id, input.id, user.id],
         );
         if (!changed.rowCount)
@@ -136,6 +159,19 @@ export function calls(app: FastifyInstance, db: Pool) {
           input.id,
         );
         return { completed: true };
+      },
+      async ({ c, user }) => {
+        await rosterLock(c, user.workspace_id, false);
+        if (
+          !(
+            await c.query(
+              `SELECT 1 FROM call_entries e JOIN tickets t ON (t.workspace_id,t.id)=(e.workspace_id,e.ticket_id)
+ WHERE e.workspace_id=$1 AND e.id=$2 AND staff_can_read(t.workspace_id,$3,t.group_id,t.assignee_id)`,
+              [user.workspace_id, input.id, user.id],
+            )
+          ).rowCount
+        )
+          throw new Problem(409, "No pending callback found.");
       },
     );
   });

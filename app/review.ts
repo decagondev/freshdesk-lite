@@ -6,7 +6,7 @@ import { tx } from "./database.ts";
 import { audit } from "./audit.ts";
 import { Problem, missing } from "./http.ts";
 import { ticketId } from "./lifecycle.ts";
-import type { Command } from "./commands.ts";
+import { requireTicket, type Command } from "./commands.ts";
 
 type Decision = "insert" | "discard" | "sent";
 
@@ -18,6 +18,7 @@ export async function review(
 ) {
   const { c, user, trace } = ctx;
   const w = user.workspace_id;
+  await requireTicket(c, user, ticket);
   const {
     rows: [record],
   } = await c.query(

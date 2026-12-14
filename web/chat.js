@@ -4,7 +4,7 @@ export function availability(root, ticket) {
   async function refresh() {
     if (!root.isConnected) return;
     try {
-      const { available, active } = await api("agent/chat");
+      const { available, active, intake } = await api("agent/chat");
       if (!root.isConnected) return;
       if (ticket) {
         const current = active?.find((x) => x.id === ticket.id);
@@ -24,7 +24,9 @@ export function availability(root, ticket) {
           active
             ?.map((t) => `<a href="/?ticket=${t.id}">Chat #${t.number}</a>`)
             .join(" ") || "";
-        const html = `<button type="button" class="secondary">${available ? "Go offline" : "Take chats for 15 minutes"}</button> ${list}`;
+        const html = !intake
+          ? list
+          : `<button type="button" class="secondary">${available ? "Go offline" : "Take chats for 15 minutes"}</button> ${list}`;
         if (root.dataset.view !== html) {
           root.innerHTML = html;
           root.dataset.view = html;

@@ -37,8 +37,9 @@ export function issueRoutes(app: FastifyInstance, db: Pool) {
     const {
       rows: [row],
     } = await db.query(
-      "SELECT number,summary FROM simulated_issues WHERE workspace_id=$1 AND number=$2",
-      [user.workspace_id, number],
+      `SELECT i.number,i.summary FROM simulated_issues i JOIN tickets t ON (t.workspace_id,t.id)=(i.workspace_id,i.ticket_id)
+ WHERE i.workspace_id=$1 AND i.number=$2 AND staff_can_read(t.workspace_id,$3,t.group_id,t.assignee_id)`,
+      [user.workspace_id, number, user.id],
     );
     if (!row) missing();
     return { simulation: true, repository, ...row };
@@ -169,8 +170,9 @@ export async function dispatchIssue(
     if (!row) return null;
     const { workspace_id: w, ticket_id: id } = row;
     const staff = await c.query(
-      "SELECT 1 FROM members WHERE workspace_id=$1 AND id=$2 AND active AND role IN ('agent','admin') FOR SHARE",
-      [w, row.agent_id],
+      `SELECT 1 FROM tickets t JOIN members m ON m.workspace_id=t.workspace_id AND m.id=$2
+ WHERE t.workspace_id=$1 AND t.id=$3 AND staff_can_read(t.workspace_id,m.id,t.group_id,t.assignee_id) FOR SHARE OF t,m`,
+      [w, row.agent_id, id],
     );
     const state =
       row.state === "sending"

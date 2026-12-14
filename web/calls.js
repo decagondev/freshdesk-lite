@@ -1,15 +1,16 @@
 import { $, api, date, h, notice, retryKey } from "./common.js";
 export async function calls() {
+  const scoped = document.body.dataset.scope !== "workspace";
   const root = $("#inbox"),
     [rows, review] = await Promise.all([
       api("agent/calls"),
-      api("agent/voice"),
+      scoped ? [] : api("agent/voice"),
     ]);
-  root.innerHTML = `<h1>Calls</h1><p>Staff only. A phone number never identifies a customer. Leave the reference empty to open an unlinked request.</p>
+  root.innerHTML = `<h1>Calls</h1><p>Staff only. A phone number never identifies a customer. ${scoped ? "Enter a confirmed reference for a ticket you can see." : "Leave the reference empty to open an unlinked request."}</p>
  <div class="thread spaced"><section class="panel"><h2>Log a call</h2>
  ${review.length ? `<label>Missed call to review<select id="provider"><option value="">Manual entry</option>${review.map((c) => `<option value="${h(c.provider_call)}">${h(c.provider_call)} · ${date(c.occurred_at)}</option>`).join("")}</select></label><p class="hint">Confirm only after checking the provider outcome. Enter a callback time. The call ID does not identify a customer.</p>` : ""}
  <form id="call-entry"><label>Outcome<select name="outcome"><option value="answered">Answered</option><option value="missed">Missed</option><option value="voicemail">Voicemail</option></select></label>
- <label>Ticket number (optional)<input type="number" min="1" max="2147483647" name="reference"></label>
+ <label>Ticket number${scoped ? "" : " (optional)"}<input ${scoped ? "required" : ""} type="number" min="1" max="2147483647" name="reference"></label>
  <label class="row"><input type="checkbox" name="confirmed">I verified the caller and they confirmed this ticket number</label>
  <label>Phone (optional)<input type="tel" name="phone" maxlength="32"></label>
  <label><span id="callback-label">Callback (optional, local time)</span><input type="datetime-local" name="callback"></label>

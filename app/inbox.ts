@@ -23,36 +23,44 @@ const request = z.union([
 
 export function inbox(app: FastifyInstance, db: Pool) {
   viewRoutes(app, db);
-  app.get("/v1/agent/tickets", async (req) =>
-    tx(db, async (c) => {
-      await c.query(
-        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY",
-      );
-      const user = await actor(c, req, ["agent", "admin"]);
-      const { before, ...params } = request.parse(req.query);
-      const { query, warning, choices, views, selected } = await resolveView(
-        c,
-        user,
-        params,
-      );
-      const { queue, priority, status, q, group, type, tag } = query;
-      if (warning)
-        return {
-          ...choices,
-          views,
-          selected,
-          warning,
-          counts: { all: 0, mine: 0, unassigned: 0 },
-          tickets: [],
-          next: null,
-        };
-      const lookup = /^#?([0-9]+)$/.exec(q);
-      const exact = lookup ? lookup[1].replace(/^0+(?=\d)/, "") : null;
-      // Same snapshot for the badges and page. Keep the database timestamp precision in the cursor.
-      const {
-        rows: [result],
-      } = await c.query(
-        `WITH teams AS (
+  for (const path of ["/v1/agent/tickets", "/v1/agent/export"])
+    app.get(path, async (req, res) =>
+      tx(db, async (c) => {
+        await c.query(
+          "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY",
+        );
+        const user = await actor(c, req, ["agent", "admin"]);
+        const { before, ...params } = request.parse(req.query);
+        const { query, warning, choices, views, selected } = await resolveView(
+          c,
+          user,
+          params,
+        );
+        const { queue, priority, status, q, group, type, tag } = query;
+        const download = path === "/v1/agent/export";
+        if (download) {
+          res
+            .header("content-disposition", 'attachment; filename="queue.json"')
+            .header("cache-control", "private, no-store");
+          if (warning) return [];
+        }
+        if (warning)
+          return {
+            ...choices,
+            views,
+            selected,
+            warning,
+            counts: { all: 0, mine: 0, unassigned: 0 },
+            tickets: [],
+            next: null,
+          };
+        const lookup = /^#?([0-9]+)$/.exec(q);
+        const exact = lookup ? lookup[1].replace(/^0+(?=\d)/, "") : null;
+        // Same snapshot for the badges and page. Keep the database timestamp precision in the cursor.
+        const {
+          rows: [result],
+        } = await c.query(
+          `WITH teams AS (
     SELECT g.id,g.name,EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2) AS joined
     FROM support_groups g WHERE g.workspace_id=$1 AND g.active
    ), filtered AS NOT MATERIALIZED (
@@ -82,34 +90,50 @@ export function inbox(app: FastifyInstance, db: Pool) {
     'unassigned',count(*) FILTER(WHERE assignee_id IS NULL)) AS counts,
     (SELECT json_agg(p ORDER BY p.updated_at DESC,p.id DESC) FROM page p) AS items
     FROM filtered`,
-        [
-          user.workspace_id,
-          user.id,
-          status ?? null,
-          priority ?? null,
-          queue,
-          before?.[0] ?? null,
-          before?.[1] ?? null,
-          exact,
-          q,
-          group ?? null,
-          group && group !== "mine" && group !== "none" ? group : null,
-          type ?? null,
-          tag ?? null,
-          user.staff_scope === "workspace",
-        ],
-      );
-      const items = result.items ?? [];
-      const last = items[24];
-      return {
-        ...choices,
-        views,
-        selected,
-        warning,
-        counts: result.counts,
-        tickets: items.slice(0, 25),
-        next: items.length > 25 ? last.updated_at + "_" + last.id : null,
-      };
-    }),
-  );
+          [
+            user.workspace_id,
+            user.id,
+            status ?? null,
+            priority ?? null,
+            queue,
+            before?.[0] ?? null,
+            before?.[1] ?? null,
+            exact,
+            q,
+            group ?? null,
+            group && group !== "mine" && group !== "none" ? group : null,
+            type ?? null,
+            tag ?? null,
+            user.staff_scope === "workspace",
+          ],
+        );
+        const items = result.items ?? [];
+        if (download)
+          return items
+            .slice(0, 25)
+            .map(
+              ({
+                number,
+                subject,
+                status,
+                priority,
+              }: Record<string, unknown>) => ({
+                number,
+                subject,
+                status,
+                priority,
+              }),
+            );
+        const last = items[24];
+        return {
+          ...choices,
+          views,
+          selected,
+          warning,
+          counts: result.counts,
+          tickets: items.slice(0, 25),
+          next: items.length > 25 ? last.updated_at + "_" + last.id : null,
+        };
+      }),
+    );
 }
