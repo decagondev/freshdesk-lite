@@ -93,3 +93,31 @@ test("editing the CC list or draft resets confirmation and copies never carry ov
   await expect(cc).toHaveValue("");
   await expect(page.getByText("Send reply")).toBeVisible();
 });
+test("staff preview a public quotation and see exactly who gets it", async (t) => {
+  const { db, browser, signIn } = await journey(t);
+  await emailTicket(db);
+  const page = await browser.newPage({ viewport: { width: 380, height: 800 } });
+  await signIn(page, "agent");
+  await page.getByRole("link", { name: /Invoice/ }).click();
+  await page.getByLabel("Reply to maya@north.example").fill("**Ready**");
+  await page.getByLabel("CC (optional)").fill("new@north.example");
+  const quote = page.getByLabel("Quote a public message");
+  await quote.selectOption({ index: 1 });
+  await page.getByText("Review recipients").click();
+  await expect(page.locator("#audience blockquote")).toHaveText(
+    "Please send a statement",
+  );
+  await expect(
+    page.getByText("Quotation only for · maya@north.example", { exact: true }),
+  ).toBeVisible();
+  await quote.selectOption("");
+  await expect(page.locator("#audience")).toBeEmpty();
+  await quote.selectOption({ index: 1 });
+  await page.getByText("Review recipients").click();
+  await page.getByText("Confirm and send").click();
+  await expect(page.locator(".message")).toHaveCount(2);
+  await expect(quote).toHaveValue("");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(380);
+});

@@ -4,6 +4,7 @@ import { tx } from "../database.ts";
 import { audit } from "../audit.ts";
 import type { Command } from "../commands.ts";
 import type { Ticket } from "../lifecycle.ts";
+import { formatReply } from "./format.ts";
 import { audience, type Approval } from "./audience.ts";
 import { reconcile, advice } from "./feedback.ts";
 import { Problem } from "../http.ts";
@@ -26,6 +27,7 @@ export async function enqueue(
   const {
     from,
     to,
+    history,
     approval: { cc },
   } = await audience(
     { c, trace, user },
@@ -48,7 +50,10 @@ export async function enqueue(
       to: recipient,
       ...(cc.length ? { visibleTo: to, cc } : {}),
       subject: "Re: " + ticket.subject,
-      text,
+      ...formatReply(
+        text,
+        history?.recipients.includes(recipient) ? history.body : undefined,
+      ),
       parents: index ? [] : rows.reverse().map((r) => r.internet_id),
     };
     const {

@@ -689,3 +689,18 @@ summary {
   margin: 4px 0 12px;
   overflow-wrap: anywhere;
 }
+#quote {
+  min-width: 0;
+  max-width: 100%;
+}
+#audience {
+  overflow-wrap: anywhere;
+}
+#audience blockquote {
+  border-left: 3px solid currentColor;
+  margin: 0.5rem 0;
+  padding-left: 1rem;
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}

@@ -20,6 +20,7 @@ export type Outgoing = {
   cc?: string[];
   subject: string;
   text: string;
+  html?: string;
   parents: string[];
 };
 export type Accepted = { providerId: string; messageId: string };

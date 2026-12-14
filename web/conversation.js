@@ -128,6 +128,15 @@ function composer(t) {
    t.source === "email"
      ? `<label>CC (optional)<input id="copies" type="email" multiple maxlength="2560" autocomplete="off" aria-describedby="copy-help"></label>
  <p id="copy-help" class="hint">Enter up to 10 comma-separated .example addresses. Everyone sees the To and CC lists. Copies apply to this reply only.</p>
+ <label>Quote a public message<select id="quote"><option value="">No quotation</option>${t.messages
+   .filter((m) => m.visibility === "public")
+   .reverse()
+   .map(
+     (m) =>
+       `<option value="${m.id}">${h(m.by)} · ${h(m.body.slice(0, 60))}</option>`,
+   )
+   .join("")}</select></label>
+ <p class="hint">Use **bold** and blank lines for paragraphs. Review who can receive a quotation before sending.</p>
  <div id="audience" role="status"></div>`
      : ""
  }
@@ -282,18 +291,20 @@ export async function conversation(previous = {}, feedback = "") {
       suggestions($("#reply-tools"), path, draft, t.version);
   }
   const copies = $("#copies");
+  const quote = $("#quote");
   let review;
   function resetReview() {
     if (!copies) return;
     review = null;
     $("#audience").replaceChildren();
-    $("#replies button").textContent = copies.value.trim()
-      ? "Review recipients"
-      : "Send reply";
+    $("#replies button").textContent =
+      copies.value.trim() || quote.value ? "Review recipients" : "Send reply";
   }
   if (copies) {
     copies.readOnly = Boolean(paused || t.suppressed);
     copies.value = previous.copies ?? "";
+    quote.disabled = copies.readOnly;
+    quote.value = previous.quote ?? "";
     $("#replies").addEventListener("input", resetReview);
     resetReview();
   }
@@ -314,6 +325,7 @@ export async function conversation(previous = {}, feedback = "") {
         suggestion: draft.dataset.suggestion,
         mode: $("#notes").hidden ? "replies" : "notes",
         copies: copies?.value,
+        quote: quote?.value,
         properties: patch(t, Object.fromEntries(new FormData(props))),
         files: Object.fromEntries(
           modes.map((m) => [m, field($("#" + m), "attachment")?.files]),
@@ -336,10 +348,13 @@ export async function conversation(previous = {}, feedback = "") {
             : "Reply posted.";
       try {
         try {
-          if (name === "replies" && copies?.value.trim()) {
+          if (name === "replies" && (copies?.value.trim() || quote?.value)) {
             const selection = {
               body: body.body,
-              cc: copies.value.split(",").map((address) => address.trim()),
+              cc: copies.value.trim()
+                ? copies.value.split(",").map((address) => address.trim())
+                : [],
+              quote: quote.value || undefined,
             };
             const fingerprint = JSON.stringify(selection);
             if (review?.fingerprint !== fingerprint) {
@@ -352,6 +367,13 @@ export async function conversation(previous = {}, feedback = "") {
               const cc = preview.approval.cc.join(", ") || "None";
               $("#audience").innerHTML =
                 `<p><strong>Review before sending</strong><br>To · ${h(preview.to)}<br>CC · ${h(cc)}</p>${preview.excluded.length ? `<p>Excluded (already addressed, mailbox or blocked) · ${h(preview.excluded.join(", "))}</p>` : ""}`;
+              if (preview.quotation) {
+                const { body, recipients } = preview.quotation;
+                $("#audience").insertAdjacentHTML(
+                  "beforeend",
+                  `<p>Quotation only for · ${h(recipients.join(", "))}</p><blockquote>${h(body)}</blockquote>`,
+                );
+              }
               $("#replies button").textContent = "Confirm and send";
               return;
             }
@@ -366,6 +388,7 @@ export async function conversation(previous = {}, feedback = "") {
           if (name === "replies") {
             delete pending.suggestion;
             delete pending.copies;
+            delete pending.quote;
           }
           delete pending[name];
           delete pending.files[name];
