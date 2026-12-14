@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Show customers only the public fields for their request type (see #127 for current verification and status).
-- **Next** · Review the six stories under #105, then start #128 for workspace tags.
+- **Stage** · Apply and remove workspace tags (see #128 for current verification and status).
+- **Next** · #129 combines these tags with other filters in saved personal views.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#128](https://github.com/decagondev/freshdesk-lite/issues/128) · Apply and remove workspace tags
+
+- Agents can edit comma-separated tags on a ticket and see them in the inbox. Matching folds case, spacing and Unicode variants while retaining the first display spelling in each workspace. History lists actual additions and removals.
+- **Verification** · Exercised concurrent removal and replay, separate workspace spellings, an unrelated addition during a browser conflict and rollback at the workspace limit. Portal history excluded tags. See the linked PR for results.
+- The initial limits are 12 tags per ticket, 40 characters per tag and 500 distinct tags per workspace. Revert the editor and keep the directory and change history for recovery.
+- **Next** · #129 combines these tags with other filters in saved personal views.
 
 ## 2026-12-14 · [#127](https://github.com/decagondev/freshdesk-lite/issues/127) · Show customers only the public fields for their request type
 

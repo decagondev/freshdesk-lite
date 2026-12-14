@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { actor } from "./identity.ts";
 import { ticketId, allowed, type Status } from "./lifecycle.ts";
 import { publicAnswers, publicForm } from "./public-form.ts";
+import { ticketTags } from "./tags.ts";
 import { staffForm } from "./answers.ts";
 import { caseHistory } from "./case-history.ts";
 import { eligibility } from "./messaging.ts";
@@ -62,7 +63,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     const {
       rows: [ticket],
     } = await db.query(
-      `SELECT t.*,${staffForm},(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,CASE WHEN t.source='phone' THEN 'Unlinked phone request' ELSE coalesce(r.channel_address,r.email) END AS email,a.name AS assignee,
+      `SELECT t.*,${ticketTags},${staffForm},(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,CASE WHEN t.source='phone' THEN 'Unlinked phone request' ELSE coalesce(r.channel_address,r.email) END AS email,a.name AS assignee,
    (SELECT json_build_object('id',k.id,'name',k.name,'active',k.active) FROM ticket_types k WHERE k.workspace_id=t.workspace_id AND k.id=t.type_id) AS ticket_type,
    (SELECT json_agg(json_build_object('id',d.id,'state',d.state,'label',d.label,'active',d.active) ORDER BY lower(d.label))
     FROM desk_statuses d WHERE d.workspace_id=t.workspace_id AND (d.active OR d.id=t.status_id)) AS statuses,
