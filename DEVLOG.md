@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview service targets and preserve the chosen revisions (see #157 for current verification and status).
-- **Next** · #158 derives first and subsequent reply clocks from public conversation events.
+- **Stage** · Track first and subsequent public reply deadlines (see #158 for current verification and status).
+- **Next** · #159 adds paused resolution clocks and explains working time through reopen and follow-up.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#158](https://github.com/decagondev/freshdesk-lite/issues/158) · Track first and subsequent public reply deadlines
+
+- Replay public conversation events against pinned working hours and retain the first unanswered due time. Staff see UTC deadlines and measured reply history. Private notes and automated receipts leave the clock unchanged.
+- **Verification** · Replay four labelled timelines at fixed instants, including a Friday intake, duplicate events and a reply exactly on time. Check policy edits, isolation, disabling and re-enabling, and the mobile staff journey. See the linked PR for results.
+- Clocks measure posting to the conversation. Disable the calendar or targets to hide results and preserve the ledger. Review sparse calendars if no due time fits the calculation horizon.
+- **Next** · #159 adds paused resolution clocks and explains working time through reopen and follow-up.
 
 ## 2026-12-14 · [#157](https://github.com/decagondev/freshdesk-lite/issues/157) · Preview service targets and preserve the chosen revisions
 
