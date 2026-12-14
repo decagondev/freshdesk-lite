@@ -19,6 +19,9 @@ export const filters = z.strictObject({
     .regex(/^[^\x00\r\n]*$/)
     .default(""),
   priority: priority.optional(),
+  deadline: z
+    .enum(["due", "overdue", "paused", "later", "unavailable"])
+    .optional(),
   status: z.union([status, id]).optional(),
   type: id.optional(),
   tag: id.optional(),
@@ -34,6 +37,7 @@ type View = {
   requires_membership: boolean;
 };
 type Catalog = {
+  clocks: boolean;
   answerFields: (Field & { form: string })[];
   groups: Option[];
   types: Option[];
@@ -46,6 +50,8 @@ async function directory(c: PoolClient, user: Actor) {
     rows: [result],
   } = await c.query<Catalog>(
     `SELECT
+ coalesce((SELECT enabled FROM service_policies WHERE workspace_id=$1 ORDER BY revision DESC LIMIT 1),false)
+ AND coalesce((SELECT enabled FROM service_calendars WHERE workspace_id=$1 ORDER BY revision DESC LIMIT 1),false) AS clocks,
  ARRAY(SELECT f.definition||jsonb_build_object('id',f.id,'type_id',k.id,'form',k.name)
  FROM ticket_fields f JOIN ticket_types k ON k.workspace_id=f.workspace_id AND k.id=f.type_id
  WHERE f.workspace_id=$1 AND k.active AND f.definition @> '{"active":true,"filterable":true}'
@@ -82,6 +88,7 @@ function typed(catalog: Catalog, filter: Filters) {
   return validValue(f, value) ? { type: f.type_id, value } : null;
 }
 function issue(catalog: Catalog, filter: Filters, guard = false) {
+  if (filter.deadline && !catalog.clocks) return "Service deadlines are off.";
   if (filter.group && id.safeParse(filter.group).success) {
     const team = catalog.groups.find((g) => g.id === filter.group);
     if (!team) return "Group retired or unavailable.";

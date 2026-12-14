@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Explain resolution time through pauses and reopening (see #159 for current verification and status).
-- **Next** · #160 adds due, overdue and paused views with scoped counts and ticket history.
+- **Stage** · Filter scoped inboxes and saved views by deadline (see #160 for current verification and status).
+- **Next** · #161 adds warning and escalation handling after the five-story W8 velocity review.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#160](https://github.com/decagondev/freshdesk-lite/issues/160) · Filter scoped inboxes and saved views by deadline
+
+- Show working targets, UTC due times, holds and policy revisions in expandable inbox rows. Personal views and exports use the same access checks. A saved deadline view returns no results when measurement is off.
+- **Verification** · Compare controlled pending, due and overdue records, hidden teams, role removal and disabled policy results. Verify that Auckland and Los Angeles browser sessions show the same due instant as the staff timeline. See the linked PR for results.
+- Due soon means the next 60 elapsed minutes. A ticket can match separate reply and resolution filters. Disable the calendar or targets to remove indicators and reset a saved view to return to the normal inbox.
+- **Next** · #161 adds warning and escalation handling after the five-story W8 velocity review.
 
 ## 2026-12-14 · [#159](https://github.com/decagondev/freshdesk-lite/issues/159) · Explain resolution time through pauses and reopening
 
