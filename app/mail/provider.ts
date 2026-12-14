@@ -14,7 +14,10 @@ export type Receipt = {
 };
 export type Outgoing = {
   from?: string;
+  // A send key always authorises one envelope recipient. Visible headers are display only.
   to: string;
+  visibleTo?: string;
+  cc?: string[];
   subject: string;
   text: string;
   parents: string[];

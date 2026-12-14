@@ -16,6 +16,7 @@ import { enqueueEvents } from "./connectors/events.ts";
 import { routeNew } from "./apply-routing.ts";
 import { review } from "./review.ts";
 import { queueMessage } from "./messaging.ts";
+import { audience, approval, copies, type Approval } from "./mail/audience.ts";
 import { enqueue } from "./mail/outbox.ts";
 import { timelines } from "./timeline.ts";
 import { Problem } from "./http.ts";
@@ -115,11 +116,14 @@ export async function postMessage(
   note: boolean,
   version?: number,
   attachment?: Upload,
+  approved?: Approval,
 ) {
   const { c, user, trace } = ctx;
   const { workspace_id: w } = user;
   const ticket = await locked(ctx, id, version);
   const customer = user.role === "requester";
+  if (approved && (customer || note || ticket.source !== "email"))
+    throw new Problem(409, "Copies require an email reply.");
   if (!note && ticket.source === "phone")
     throw new Problem(409, "Phone requests accept staff notes only.");
   if (note && customer) throw new Problem(403, "Staff only");
@@ -171,7 +175,7 @@ export async function postMessage(
     await queueMessage(ctx, id, ticket.requester_id, msg.id);
   const outbox =
     !customer && !note && ticket.source === "email"
-      ? await enqueue(ctx, ticket, msg.id, text)
+      ? await enqueue(ctx, ticket, msg.id, text, approved)
       : null;
   if (customer) await alertStaff(ctx, id, changed.version, "customer_reply");
   if (!customer && !note)
@@ -188,6 +192,20 @@ export async function postMessage(
 
 export function ticketRoutes(app: FastifyInstance, db: Pool) {
   timelines(app, db);
+  app.post("/v1/agent/tickets/:id/audience", async (req) => {
+    const id = ticketId(req.params);
+    const version = matchVersion(req.headers["if-match"]);
+    const input = z.strictObject({ body, cc: copies }).parse(req.body);
+    return command(
+      db,
+      req,
+      ["agent", "admin"],
+      "mail.preview:" + id,
+      { ...input, version },
+      async (ctx) =>
+        audience(ctx, await locked(ctx, id, version), input.body, input.cc),
+    );
+  });
   for (const path of [
     "me/tickets/:id/replies",
     "agent/tickets/:id/replies",
@@ -199,6 +217,10 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
         .object({
           body,
           attachment: upload.optional(),
+          approval:
+            path === "agent/tickets/:id/replies"
+              ? approval.optional()
+              : z.never().optional(),
           suggestion:
             path === "agent/tickets/:id/replies"
               ? z.uuid().optional()
@@ -225,6 +247,7 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
             path.endsWith("notes"),
             version,
             input.attachment,
+            input.approval,
           );
         },
       );

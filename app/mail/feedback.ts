@@ -2,7 +2,6 @@ import type { Pool, PoolClient } from "pg";
 import { tx } from "../database.ts";
 import { z } from "zod";
 import { audit } from "../audit.ts";
-import { Problem } from "../http.ts";
 
 const key = z.string().regex(/^[A-Za-z0-9._:-]{1,160}$/);
 const schema = z
@@ -15,20 +14,6 @@ const schema = z
   .strict();
 export const advice =
   "Email blocked. Ask an administrator to review the delivery history and verify a corrected address.";
-export async function canQueue(c: PoolClient, w: string, recipient: string) {
-  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,1))", [
-    w + recipient,
-  ]);
-  if (
-    (
-      await c.query(
-        "SELECT 1 FROM mail_suppression WHERE workspace_id=$1 AND recipient=$2",
-        [w, recipient],
-      )
-    ).rowCount
-  )
-    throw new Problem(409, advice);
-}
 export async function recordFeedback(db: Pool, input: unknown, trace: string) {
   const { eventId, providerId, recipient, outcome } = schema.parse(input);
   await tx(db, async (c) => {

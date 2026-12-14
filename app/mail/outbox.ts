@@ -4,7 +4,8 @@ import { tx } from "../database.ts";
 import { audit } from "../audit.ts";
 import type { Command } from "../commands.ts";
 import type { Ticket } from "../lifecycle.ts";
-import { canQueue, reconcile, advice } from "./feedback.ts";
+import { audience, type Approval } from "./audience.ts";
+import { reconcile, advice } from "./feedback.ts";
 import { Problem } from "../http.ts";
 import {
   mailbox as pilot,
@@ -18,51 +19,49 @@ export async function enqueue(
   ticket: Ticket,
   msg: string,
   text: string,
+  approved?: Approval,
 ) {
   const w = user.workspace_id;
   const mailbox = ticket.mailbox;
   const {
-    rows: [box],
-  } = await c.query(
-    "SELECT sender FROM mailboxes WHERE workspace_id=$1 AND address=$2 AND active FOR SHARE",
-    [w, mailbox],
+    from,
+    to,
+    approval: { cc },
+  } = await audience(
+    { c, trace, user },
+    ticket,
+    text,
+    approved?.cc ?? [],
+    approved,
   );
-  if (!box)
-    throw new Problem(
-      409,
-      "Receiving mailbox unavailable. Ask an administrator to resume it.",
-    );
-  const {
-    rows: [contact],
-  } = await c.query(
-    `SELECT channel_address AS recipient FROM members
-  WHERE workspace_id=$1 AND id=$2 AND channel=$3`,
-    [w, ticket.requester_id, "email:" + mailbox],
-  );
-  if (!contact) throw new Problem(409, "Mail destination needs review");
-  await canQueue(c, w, contact.recipient);
   const { rows } = await c.query(
-    `SELECT internet_id FROM mail_links
- WHERE workspace_id=$1 AND mailbox=$2 AND ticket_id=$3 ORDER BY linked_at DESC,internet_id LIMIT 20`,
+    `SELECT l.internet_id FROM mail_links l
+ WHERE l.workspace_id=$1 AND l.mailbox=$2 AND l.ticket_id=$3
+ AND NOT EXISTS (SELECT 1 FROM mail_outbox o WHERE (o.workspace_id,o.message_id,o.internet_id)=(l.workspace_id,l.message_id,l.internet_id) AND o.copy_index>0) ORDER BY linked_at DESC,internet_id LIMIT 20`,
     [w, mailbox, ticket.id],
   );
   if (!rows.length) throw new Problem(409, "Mail history needs review");
-  const payload: Outgoing = {
-    from: box.sender,
-    to: contact.recipient,
-    subject: "Re: " + ticket.subject,
-    text,
-    parents: rows.reverse().map((r) => r.internet_id),
-  };
-  const {
-    rows: [job],
-  } = await c.query(
-    `INSERT INTO mail_outbox(workspace_id,ticket_id,message_id,mailbox,payload)
- VALUES($1,$2,$3,$4,$5) RETURNING id`,
-    [w, ticket.id, msg, mailbox, payload],
-  );
-  await audit(c, trace, w, user.id, "mail.enqueued", job.id);
-  return job.id;
+  let primary: string | undefined;
+  for (const [index, recipient] of [to, ...cc].entries()) {
+    const payload: Outgoing = {
+      from,
+      to: recipient,
+      ...(cc.length ? { visibleTo: to, cc } : {}),
+      subject: "Re: " + ticket.subject,
+      text,
+      parents: index ? [] : rows.reverse().map((r) => r.internet_id),
+    };
+    const {
+      rows: [job],
+    } = await c.query(
+      `INSERT INTO mail_outbox(workspace_id,ticket_id,message_id,mailbox,payload,copy_index)
+ VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [w, ticket.id, msg, mailbox, payload, index],
+    );
+    primary ??= job.id;
+    await audit(c, trace, w, user.id, "mail.enqueued", job.id);
+  }
+  return primary;
 }
 type Job = {
   id: string;
@@ -87,9 +86,9 @@ async function claim(db: Pool) {
      AND (o.first_attempt IS NULL OR o.first_attempt>now()-interval '20 hours')
      AND o.attempts<5 AND b.active AND b.sender=coalesce(o.payload->>'from',$1)
      AND EXISTS(SELECT 1 FROM workspaces w WHERE w.id=o.workspace_id AND NOT w.mail_paused)
-     AND NOT EXISTS(SELECT 1 FROM mail_outbox p WHERE p.workspace_id=o.workspace_id AND p.ticket_id=o.ticket_id
+     AND NOT EXISTS(SELECT 1 FROM mail_outbox p WHERE p.workspace_id=o.workspace_id AND p.ticket_id=o.ticket_id AND p.message_id<>o.message_id
        AND p.state IN ('queued','uncertain') AND (p.created_at,p.id)<(o.created_at,o.id))
-     ORDER BY o.next_attempt,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED FOR SHARE OF b SKIP LOCKED)
+     ORDER BY o.next_attempt,o.created_at,o.copy_index,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED FOR SHARE OF b SKIP LOCKED)
     UPDATE mail_outbox m SET attempts=attempts+1,first_attempt=coalesce(first_attempt,now()),state='uncertain',
      next_attempt=now()+interval '1 minute'*(ARRAY[1,5,20,60])[attempts+1]+interval '1 second'*random()*5
     FROM candidate WHERE m.id=candidate.id RETURNING m.*`,
