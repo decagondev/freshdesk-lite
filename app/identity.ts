@@ -211,7 +211,7 @@ export function identity(
     await tx(db, async (c) => {
       await rosterLock(c, user.workspace_id, true);
       const changed = await c.query(
-        "UPDATE members SET active=false WHERE workspace_id=$1 AND id=$2 AND active AND role<>'admin'",
+        "UPDATE members SET active=false,notify_assignments=false,notify_replies=false WHERE workspace_id=$1 AND id=$2 AND active AND role<>'admin'",
         keys,
       );
       if (!changed.rowCount) missing();

@@ -7,6 +7,7 @@ import {
 } from "./lifecycle.ts";
 import { answers, writeAnswers } from "./answers.ts";
 import { checkType } from "./public-form.ts";
+import { alertStaff } from "./staff-alerts.ts";
 import { notifyCustomer } from "./notifications.ts";
 import { rosterLock } from "./assignment.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
@@ -93,6 +94,7 @@ export async function createTicket(
   );
   if (input.attachment) await saveImage(c, w, initial.id, input.attachment);
   await routeNew(c, w, ticket.id);
+  await alertStaff({ c, user, trace }, ticket.id, ticket.version, "assigned");
   await notifyCustomer(
     { c, user, trace },
     ticket.id,
@@ -168,6 +170,7 @@ export async function postMessage(
     !customer && !note && ticket.source === "email"
       ? await enqueue(ctx, ticket, msg.id, text)
       : null;
+  if (customer) await alertStaff(ctx, id, changed.version, "customer_reply");
   if (!customer && !note)
     await notifyCustomer(ctx, id, changed.version, "reply");
   return {

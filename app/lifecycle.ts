@@ -1,5 +1,6 @@
 import { enqueueSlack } from "./connectors/slack.ts";
 import { checkCompletion } from "./completion.ts";
+import { alertStaff } from "./staff-alerts.ts";
 import { notifyCustomer } from "./notifications.ts";
 import { changeTags, tagChanges } from "./tags.ts";
 import { answers, writeAnswers } from "./answers.ts";
@@ -191,6 +192,8 @@ export async function setProperties(
  VALUES($1,$2,$3,$4,$5,$6)`,
     [w, row.id, ticket.version, user.id, before, after],
   );
+  if (after.assignee_id && before.assignee_id !== after.assignee_id)
+    await alertStaff(ctx, row.id, ticket.version, "assigned");
   if (before.status !== "resolved" && after.status === "resolved")
     await notifyCustomer(ctx, row.id, ticket.version, "resolved");
   if (before.priority !== "urgent" && after.priority === "urgent")

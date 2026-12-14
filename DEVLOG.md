@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Send simulated customer updates once per public action (see #130 for current verification and status).
-- **Next** · #131 adds opt-in staff alerts with an ownership check at delivery.
+- **Stage** · Opt in to assignment and customer reply alerts (see #131 for current verification and status).
+- **Next** · #132 rehearses two configured workspaces, queue performance, restore and the W6 journal release.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#131](https://github.com/decagondev/freshdesk-lite/issues/131) · Opt in to assignment and customer reply alerts
+
+- Staff can choose each alert independently. Local notices link to the signed-in desk without a subject or conversation content. The worker checks ownership, membership and preference again before accepting a delivery.
+- **Verification** · Replayed assignments and replies. Transferred a ticket away and back, disabled alerts and removed membership before dispatch. Confirmed cancelled deliveries, checked a staff link in the browser and reran the customer recipient matrix. See the linked PR for results.
+- Both preferences start off. Turning one off cancels its pending alerts. Pause local sending before rollback and preserve the receipts for review. External delivery remains unverified.
+- **Next** · #132 rehearses two configured workspaces, queue performance, restore and the W6 journal release.
 
 ## 2026-12-14 · [#130](https://github.com/decagondev/freshdesk-lite/issues/130) · Send simulated customer updates once per public action
 
