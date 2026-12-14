@@ -76,7 +76,7 @@ export async function attach(
   }
 }
 
-const eligible = `f.screening='clean' AND f.completed_at IS NOT NULL AND org.document_mode='simulated'
+export const eligible = `f.screening='clean' AND f.completed_at IS NOT NULL AND org.document_mode='simulated'
  AND f.mime=ANY(org.document_types) AND f.bytes<=org.document_limit`;
 export const messageFiles = `(SELECT json_agg(json_build_object('id',f.id,'name',f.name,'bytes',f.bytes,'mime',f.mime) ORDER BY f.created_at,f.id)
  FROM private_objects f JOIN workspaces org ON org.id=f.workspace_id WHERE (f.workspace_id,f.message_id)=(m.workspace_id,m.id) AND ${eligible})`;

@@ -62,6 +62,16 @@ export async function withClient<T>(
       [hash(token), workspace],
     );
     if (!client) throw new Problem(401, "Service identity unavailable.");
+    if (
+      client.group_id &&
+      !(
+        await c.query(
+          "SELECT 1 FROM support_groups WHERE workspace_id=$1 AND id=$2 AND active FOR SHARE",
+          [client.workspace_id, client.group_id],
+        )
+      ).rowCount
+    )
+      throw new Problem(401, "Service identity unavailable.");
     if (!client.scopes.includes(permission))
       throw new Problem(403, "Service permission required.");
     const active = await c.query(
