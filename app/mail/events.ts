@@ -5,6 +5,7 @@ import { z } from "zod";
 import { tx } from "../database.ts";
 import { audit } from "../audit.ts";
 import { Problem } from "../http.ts";
+import { recordFeedback } from "./feedback.ts";
 import { mailbox } from "./provider.ts";
 
 const key = z.string().regex(/^[A-Za-z0-9._:-]{1,160}$/);
@@ -27,7 +28,7 @@ export function mailEvents(app: FastifyInstance, db: Pool, secret: Buffer) {
       { parseAs: "buffer" },
       (_req, body, done) => done(null, body),
     );
-    scoped.post("/v1/local/inbound", async (req, res) => {
+    scoped.addHook("preHandler", async (req) => {
       const raw = req.body as Buffer;
       const supplied = req.headers["x-local-signature"];
       if (
@@ -45,7 +46,14 @@ export function mailEvents(app: FastifyInstance, db: Pool, secret: Buffer) {
       } catch {
         throw new Problem(400, "Invalid event");
       }
-      const { account, eventId, providerId, recipient } = event.parse(input);
+      req.body = input;
+    });
+    scoped.post("/v1/local/feedback", async (req, res) => {
+      await recordFeedback(db, req.body, req.id);
+      return res.code(202).send({ received: true });
+    });
+    scoped.post("/v1/local/inbound", async (req, res) => {
+      const { account, eventId, providerId, recipient } = event.parse(req.body);
       await tx(db, async (c) => {
         const {
           rows: [receipt],

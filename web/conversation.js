@@ -107,6 +107,14 @@ export async function conversation(previous = {}, feedback = "") {
   switchMode(previous.mode ?? "replies");
   for (const b of root.querySelectorAll("[data-mode]"))
     b.onclick = () => switchMode(b.dataset.mode);
+  if (t.suppressed) {
+    $("#replies button").disabled = true;
+    $("#replies textarea").readOnly = true;
+    $("#replies .hint").textContent =
+      "Email blocked after a " +
+      t.suppressed +
+      ". Ask an administrator to review the delivery history and verify a corrected address.";
+  }
   if (closed) {
     $(".composer").hidden = !previous.replies && !previous.notes;
     for (const el of root.querySelectorAll("form button,select"))
