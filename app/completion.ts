@@ -10,10 +10,12 @@ export async function checkCompletion(
   ticket: string,
   type: string | null,
   state: Status,
+  preview = false,
 ) {
   if (!type || state === "open") return;
   const w = user.workspace_id;
-  await c.query("SELECT id FROM workspaces WHERE id=$1 FOR SHARE", [w]);
+  if (!preview)
+    await c.query("SELECT id FROM workspaces WHERE id=$1 FOR SHARE", [w]);
   const { rows } = await c.query<{
     id: string;
     definition: Field;
