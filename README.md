@@ -17,6 +17,7 @@ Ship a verified customer portal and an agent inbox with assignment, public repli
 | Threading decisions, deliverability and mailbox recovery | [Email pilot](docs/email.md) |
 | Private file staging, integrity checks and expiry | [Documents](docs/documents.md) |
 | Worker controls, recovery and retries | [Scheduled actions](docs/scheduled.md) |
+| Simulated client permissions and API | [Integration API](docs/integration.md) |
 | Test commands, golden sets, model evaluation and release gates | [Quality](docs/quality.md) |
 | Issue, branch, verification and PR workflow | [Ticket-first instructions](AGENTS.md) |
 | Latest changes and next step | [Living devlog](DEVLOG.md) |
