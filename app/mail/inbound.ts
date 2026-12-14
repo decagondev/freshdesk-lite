@@ -1,3 +1,4 @@
+import { deliveryReport } from "./intake.ts";
 import { participants, externalParticipants } from "./participants.ts";
 import { scan, type Scanned } from "../attachments.ts";
 import { convert } from "html-to-text";
@@ -28,6 +29,9 @@ export function localReader(db: Pool) {
 }
 export async function extract(receipt: Receipt, mode = "off") {
   const email = await parseMail(receipt.raw);
+  // A delivery report is never proof of a bounce. Only reconciled provider feedback changes suppression.
+  if (email.headers.some((h) => deliveryReport(h.key, h.value)))
+    return { reason: "delivery_report", content: null };
   const address = sender(email, receipt.evidence);
   const people = participants(email, address, receipt.recipient);
   if (!people) return { reason: "participant_limit", content: null };
@@ -36,6 +40,8 @@ export async function extract(receipt: Receipt, mode = "off") {
     "in-reply-to",
     "references",
     "auto-submitted",
+    "x-autoreply",
+    "x-autorespond",
     "precedence",
     "return-path",
     "x-auto-response-suppress",

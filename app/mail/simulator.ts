@@ -41,6 +41,9 @@ export class SimulatedMail implements MailProvider {
       "From: " + sender,
       "To: " + (mail.visibleTo ?? mail.to),
       ...(mail.cc?.length ? ["Cc: " + mail.cc.join(", ")] : []),
+      ...(mail.automatic
+        ? ["Auto-Submitted: auto-generated", "X-Auto-Response-Suppress: All"]
+        : []),
       "Reply-To: " + sender,
       "Message-ID: " + result.messageId,
       "Subject: " + mail.subject,

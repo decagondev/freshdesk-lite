@@ -1,0 +1,16 @@
+{
+  "limit": 12,
+  "windowMs": 60000,
+  "cases": [
+    {"headers":["Auto-Submitted: auto-replied"],"expected":"automated"},
+    {"headers":["Auto-Submitted: auto-generated"],"expected":"automated"},
+    {"headers":["X-Autoreply: yes"],"expected":"automated"},
+    {"headers":["Return-Path: <>"],"expected":"delivery_report"},
+    {"headers":["Content-Type: multipart/report; report-type=delivery-status; boundary=report"],"expected":"delivery_report"},
+    {"headers":["Content-Type: message/delivery-status"],"expected":"delivery_report"},
+    {"subject":"Out of office: annual leave","expected":"possible_automation"},
+    {"subject":"Automatic reply: help","expected":"possible_automation"},
+    {"subject":"Undeliverable: Support request","expected":"possible_automation"},
+    {"from":"mailer-daemon@local.example","expected":"possible_automation"}
+  ]
+}

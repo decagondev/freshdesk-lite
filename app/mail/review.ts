@@ -35,7 +35,7 @@ export function mailReview(app: FastifyInstance, db: Pool) {
       [w],
     );
     const { rows: items } = await db.query(
-      `SELECT id,reason,received_at,content->>'address' AS sender,
+      `SELECT id,mailbox,reason,received_at,content->>'address' AS sender,
    content->>'subject' AS subject,content->>'text' AS body FROM inbound_mail WHERE workspace_id=$1 AND state='held'
    ORDER BY received_at,id LIMIT 25`,
       [w],

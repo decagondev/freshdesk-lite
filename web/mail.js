@@ -4,6 +4,8 @@ function item(row) {
   const eligible = row.sender && row.reason === "uncertain_thread";
   return `<article class="panel review">
  <span class="eyebrow">${h(row.reason.replaceAll("_", " "))} · ${date(row.received_at)}</span>
+ <p class="hint">Receiving mailbox · ${h(row.mailbox)}</p>
+ ${row.reason === "sender_burst" ? "<p>The sender reached 12 messages in one minute for this mailbox. New mail resumes as the window clears. Check this message separately.</p>" : ""}
  <h2>${h(row.subject || "Message unavailable")}</h2>
  <strong>${h(row.sender || "Sender unverified")}</strong><p>${h(row.body || "Content held outside the queue.")}</p>
  ${eligible ? "" : "<p>Do not release this message. Verify the sender or content separately before dismissing.</p>"}

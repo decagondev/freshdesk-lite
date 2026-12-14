@@ -1,3 +1,4 @@
+import { admit, possibleAutomation } from "./intake.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { tx } from "../database.ts";
@@ -38,6 +39,8 @@ function parse(content: Content, mailbox: string) {
     content.address === mailbox ||
     get("return-path").includes("<>") ||
     get("auto-submitted").some((v) => !/^no(?:;|$)/i.test(v)) ||
+    get("x-autoreply").length > 0 ||
+    get("x-autorespond").length > 0 ||
     get("precedence").some((v) => /^(bulk|junk|list)$/i.test(v)) ||
     get("content-type").some((v) => /^multipart\/report/i.test(v)) ||
     get("x-auto-response-suppress").length > 0;
@@ -92,6 +95,7 @@ export async function routeMail(
   row: Inbound,
   trace: string,
   review?: number | "new",
+  now: () => Date = () => new Date(),
 ) {
   const { workspace_id: w, mailbox, content } = row;
   const { internetId, parents, hint, automated, invalid, fingerprint } = parse(
@@ -110,6 +114,8 @@ export async function routeMail(
     return { state: "ignored", reason: "automated" };
   if (!content.address || invalid)
     return { state: "held", reason: "ambiguous_headers" };
+  if (possibleAutomation(content.address, content.subject))
+    return { state: "held", reason: "possible_automation" };
   await rosterLock(c, w, false);
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
     w + mailbox + internetId,
@@ -156,6 +162,8 @@ export async function routeMail(
     [w, mailbox],
   );
   if (!box) return { state: "held", reason: "mailbox_unavailable" };
+  if (!(await admit(c, row, now)))
+    return { state: "held", reason: "sender_burst" };
   const ctx = { c, user: await contact(c, row), trace };
   const result = match
     ? await postMessage(ctx, match.id, content.text, false)
@@ -185,7 +193,7 @@ export async function routeMail(
     await saveImage(c, w, linked.message_id, content.attachment);
   return { state: "processed", reason, ticketId: result.id };
 }
-export async function threadNext(db: Pool) {
+export async function threadNext(db: Pool, now: () => Date = () => new Date()) {
   return tx(db, async (c) => {
     const {
       rows: [item],
@@ -193,7 +201,7 @@ export async function threadNext(db: Pool) {
     ORDER BY received_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`);
     if (!item) return null;
     const trace = randomUUID();
-    const result = await routeMail(c, item, trace);
+    const result = await routeMail(c, item, trace, undefined, now);
     await c.query(
       "UPDATE inbound_mail SET state=$2,reason=$3,ticket_id=$4 WHERE id=$1",
       [item.id, result.state, result.reason, result.ticketId ?? null],
