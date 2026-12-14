@@ -1,4 +1,5 @@
 import { database } from "../app/database.ts";
+import { executeWaiting } from "../app/schedule/apply.ts";
 import { runNext } from "../app/schedule/queue.ts";
 const [slug] = process.argv.slice(2);
 if (!["north", "south"].includes(slug)) throw Error("Choose north or south.");
@@ -10,7 +11,7 @@ try {
   if (!w) throw Error("Run staging first.");
   const results: string[] = [];
   for (let i = 0; i < 25; i++) {
-    const result = await runNext(db, w.id);
+    const result = await runNext(db, w.id, executeWaiting);
     if (!result) break;
     results.push(result);
   }

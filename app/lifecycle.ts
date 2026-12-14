@@ -1,3 +1,4 @@
+import { planWaiting } from "./schedule/waiting.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
 import { checkCompletion } from "./completion.ts";
 import { alertStaff } from "./staff-alerts.ts";
@@ -199,6 +200,7 @@ export async function setProperties(
     await notifyCustomer(ctx, row.id, ticket.version, "resolved");
   if (before.priority !== "urgent" && after.priority === "urgent")
     await enqueueSlack(c, w, row.id);
+  if (before.status !== after.status) await planWaiting(c, w, ticket);
   await audit(c, trace, w, user.id, "ticket.updated", row.id);
   return ticket;
 }

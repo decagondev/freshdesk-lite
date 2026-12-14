@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Recover delayed ticket actions without repeating them (see #149 for current verification and status).
-- **Next** · #150 adds optional waiting reminders and automatic closure to the worker.
+- **Stage** · Preview waiting reminders and automatic closure (see #150 for current verification and status).
+- **Next** · #151 adds scoped, expiring identities for simulated integration clients.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#150](https://github.com/decagondev/freshdesk-lite/issues/150) · Preview waiting reminders and automatic closure
+
+- Two optional rules use elapsed hours. A pending request can show a staff-only follow-up flag. Automatic closure uses the normal lifecycle for a resolved request. Each action records its own rule revision.
+- **Verification** · Preview Friday to Sunday, disable only the reminder, insert a customer reply after leasing and reconcile a completed closure after lost acknowledgement. Check staff visibility, workspace isolation and mobile settings. See the linked PR for results.
+- Disable either rule to invalidate earlier work or pause the worker. Any later ticket change cancels the old action. Existing closures remain in history. These timers include nights and weekends.
+- **Next** · #151 adds scoped, expiring identities for simulated integration clients.
 
 ## 2026-12-14 · [#149](https://github.com/decagondev/freshdesk-lite/issues/149) · Recover delayed ticket actions without repeating them
 

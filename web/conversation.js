@@ -201,7 +201,7 @@ export async function conversation(previous = {}, feedback = "") {
       ".";
   root.innerHTML = `<a href="/?${h(params.toString())}">← Inbox</a>
  <div class="thread"><section class="panel history"><div class="line"><span class="eyebrow">Ticket #${t.number}</span>${status(t.status)}</div>
- <h1>${h(t.subject)}</h1>${t.source === "chat" ? `<p id="live" role="status"></p>` : ""}
+ <h1>${h(t.subject)}</h1>${t.follow_up ? "<p><strong>Follow-up due</strong> · Review this waiting request.</p>" : ""}${t.source === "chat" ? `<p id="live" role="status"></p>` : ""}
  ${t.follows_id ? `<p><a href="/?ticket=${t.follows_id}">View original request</a></p>` : ""}
  ${messages(t.messages)}<div id="escalation"></div>
  <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
