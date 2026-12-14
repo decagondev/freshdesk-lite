@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Screen configured documents and quarantine unverified uploads (see #146 for current verification and status).
-- **Next** · #147 attaches eligible files to portal messages and rechecks access at download.
+- **Stage** · Share portal files with short-lived download access (see #147 for current verification and status).
+- **Next** · #148 adds reviewed attachments to simulated incoming and outgoing mail.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#147](https://github.com/decagondev/freshdesk-lite/issues/147) · Share portal files with short-lived download access
+
+- Requests, follow-ups, portal replies and staff notes accept up to three screened documents. File links last sixty seconds and recheck the viewer, team, ticket, message visibility and workspace policy on each read.
+- **Verification** · Mobile requesters upload two files and download a public response. Tests reject copied links, expired grants, private-note access, stale retries, removed staff and access after ticket transfer. A follow-up keeps its own files. See the linked PR for results.
+- Turn off the document policy to stop downloads. Preserve linked files and their metadata. Previously saved local copies cannot be recalled.
+- **Next** · #148 adds reviewed attachments to simulated incoming and outgoing mail.
 
 ## 2026-12-14 · [#146](https://github.com/decagondev/freshdesk-lite/issues/146) · Screen configured documents and quarantine unverified uploads
 

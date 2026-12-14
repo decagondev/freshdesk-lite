@@ -26,3 +26,49 @@ test("admin chooses accepted types and reviews held counts without disclosing fi
   await expect(page.getByLabel("Plain text")).toBeChecked();
   await expect(page.getByLabel("PNG")).not.toBeChecked();
 });
+test("requester submits multiple files and downloads a reply while a private attachment stays internal", async (t) => {
+  const s = await journey(t);
+  await files(s).configure(await s.login("admin"));
+  const customer = await s.browser.newPage({
+    viewport: { width: 380, height: 800 },
+  });
+  const agent = await s.browser.newPage();
+  const file = (name: string) => ({
+    name: name + ".txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(name),
+  });
+  await s.signIn(customer);
+  await customer.getByLabel("Subject").fill("Document exchange");
+  await customer
+    .getByLabel("Message", { exact: true })
+    .fill("See my documents");
+  await customer
+    .locator("#intake [data-files]")
+    .setInputFiles([file("invoice"), file("schedule")]);
+  await customer.getByText("Submit request").click();
+  await customer.getByText("View request").click();
+  await expect(customer.getByText("Download invoice.txt")).toBeVisible();
+  await s.signIn(agent, "agent");
+  await agent.getByRole("link", { name: /Document exchange/ }).click();
+  await expect(agent.getByText("Download schedule.txt")).toBeVisible();
+  await agent
+    .getByRole("button", { name: "Private note", exact: true })
+    .click();
+  await agent.locator("#notes textarea").fill("Internal");
+  await agent.locator("#notes [data-files]").setInputFiles(file("internal"));
+  await agent.getByText("Add private note").click();
+  await expect(agent.getByText("Download internal.txt")).toBeVisible();
+  await agent.getByRole("button", { name: "Public reply" }).click();
+  await agent.locator("#replies textarea").fill("Returning statement");
+  await agent.locator("#replies [data-files]").setInputFiles(file("statement"));
+  await agent.getByText("Send reply").click();
+  await expect(agent.getByText("Download statement.txt")).toBeVisible();
+  await customer.reload();
+  const ready = customer.waitForEvent("download", { timeout: 6000 });
+  await customer.getByText("Download statement.txt").click();
+  const downloaded = await ready;
+  expect(downloaded.suggestedFilename()).toBe("statement.txt");
+  expect(await downloaded.failure()).toBeNull();
+  await expect(customer.locator("#history")).not.toContainText("internal.txt");
+});

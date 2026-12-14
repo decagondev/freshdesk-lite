@@ -55,6 +55,7 @@ export function intakeFields() {
         subject,
         body,
         attachment,
+        documents: values.documents,
         form_version: config.version,
       };
       if (selected) result.type_id = selected;

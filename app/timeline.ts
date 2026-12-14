@@ -1,3 +1,4 @@
+import { messageFiles } from "./files/access.ts";
 import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
@@ -52,7 +53,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     FROM ticket_changes c WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id
     AND c.before_values->>'status' IS DISTINCT FROM c.after_values->>'status') AS activity,
    (SELECT json_agg(json_build_object('id',m.id,'body',m.body,'created_at',m.created_at,
-      'attachment',m.attachment_status,'by',CASE WHEN m.author_id=t.requester_id THEN 'You' ELSE 'Support' END) ORDER BY m.seq)
+      'documents',${messageFiles},'attachment',m.attachment_status,'by',CASE WHEN m.author_id=t.requester_id THEN 'You' ELSE 'Support' END) ORDER BY m.seq)
     FROM messages m WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id AND m.visibility='public') AS messages
     FROM tickets t WHERE t.workspace_id=$1 AND t.id=$2 AND t.requester_id=$3`,
       [user.workspace_id, ticketId(req.params), user.id],
@@ -92,7 +93,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     LEFT JOIN members n ON (n.workspace_id,n.id)=(c.workspace_id,(c.after_values->>'assignee_id')::uuid)
     WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
-     'attachment',m.attachment_status,'visibility',m.visibility,'participants',${staffParticipants},'author_id',m.author_id,'call', (SELECT json_build_object('callback',e.callback_at,'completed',e.completed_at,'confirmed',e.confirmed)
+     'documents',${messageFiles},'attachment',m.attachment_status,'visibility',m.visibility,'participants',${staffParticipants},'author_id',m.author_id,'call', (SELECT json_build_object('callback',e.callback_at,'completed',e.completed_at,'confirmed',e.confirmed)
  FROM call_entries e WHERE (e.workspace_id,e.message_id)=(m.workspace_id,m.id)), 'messaging',mo.state,'delivery',o.state,'copies',(SELECT json_agg(json_build_object('address',job.payload->>'to','state',job.state) ORDER BY job.copy_index) FROM mail_outbox job WHERE (job.workspace_id,job.message_id)=(m.workspace_id,m.id) AND job.copy_index>0),'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
     LEFT JOIN messaging_outbox mo ON (mo.workspace_id,mo.message_id)=(m.workspace_id,m.id)

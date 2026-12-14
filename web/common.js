@@ -25,6 +25,57 @@ async function api(path, method = "GET", body, headers = {}) {
   }
   return data;
 }
+const transfers = new WeakMap();
+async function stageFile(file) {
+  let transfer = transfers.get(file);
+  if (!transfer) {
+    transfer = { reserve: crypto.randomUUID(), complete: crypto.randomUUID() };
+    transfers.set(file, transfer);
+  }
+  if (transfer.id) return transfer.id;
+  const bytes = await file.arrayBuffer();
+  const digest = Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+  const { id } = await api(
+    "documents",
+    "POST",
+    {
+      name: file.name,
+      mime: file.type || "application/octet-stream",
+      bytes: file.size,
+      digest,
+    },
+    { "Idempotency-Key": transfer.reserve },
+  );
+  const base64 = await new Promise((ok, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => ok(reader.result.split(",")[1]);
+    reader.onerror = fail;
+    reader.readAsDataURL(file);
+  });
+  const { screening } = await api(
+    "documents/" + id + "/complete",
+    "POST",
+    { base64 },
+    { "Idempotency-Key": transfer.complete },
+  );
+  if (screening !== "clean") {
+    transfer.complete = crypto.randomUUID();
+    throw Object.assign(
+      Error(
+        file.name +
+          " withheld · " +
+          screening +
+          ". Review the file before retrying.",
+      ),
+      { status: 422 },
+    );
+  }
+  transfer.id = id;
+  return id;
+}
 function bind(form, submit) {
   if (!form) return;
   if (
@@ -36,6 +87,18 @@ function bind(form, submit) {
     picker.innerHTML =
       'Screenshot (optional)<input name="attachment" type="file" accept="image/png,image/jpeg"><span class="hint">PNG or JPEG up to 512 KiB. Local simulated screening only. Use synthetic images.</span>';
     form.lastElementChild.before(picker);
+  }
+  let documents;
+  if (
+    document.body.dataset.documents &&
+    (["intake", "reply", "notes"].includes(form.id) ||
+      form.hasAttribute("data-screenshot"))
+  ) {
+    const label = document.createElement("label");
+    label.innerHTML = `Documents (optional)<input type="file" data-files multiple><span class="hint">Up to 3 synthetic files · ${h(document.body.dataset.documents)} · ${Number(document.body.dataset.documentLimit).toLocaleString()} bytes each. ${form.id === "notes" ? "Private to staff." : "Shared with this conversation."}</span>`;
+    documents = label.querySelector("input");
+    documents.accept = document.body.dataset.documents;
+    form.lastElementChild.before(label);
   }
   let busy = false;
   form.addEventListener("input", (e) => {
@@ -81,6 +144,21 @@ function bind(form, submit) {
           });
           values.attachment = { mime: file.type, base64 };
         }
+      }
+      if (documents?.files.length) {
+        if (
+          documents.files.length > 3 ||
+          Array.from(documents.files).some(
+            (f) =>
+              !f.size || f.size > Number(document.body.dataset.documentLimit),
+          )
+        ) {
+          notice("Choose up to three non-empty files within the size limit.");
+          return;
+        }
+        values.documents = [];
+        for (const file of documents.files)
+          values.documents.push(await stageFile(file));
       }
       await submit(values);
     } catch (err) {
@@ -153,7 +231,7 @@ export function messages(items, activity = []) {
          .join("")
      : ""
  }
- <p>${h(m.body)}</p>${m.attachment === "available" ? `<button type="button" class="secondary" data-image="${m.id}">Download screenshot</button>` : m.attachment ? `<span class="hint">Screenshot withheld · ${h(m.attachment)}</span>` : ""}${m.call ? `<p class="hint">${m.call.confirmed ? "Confirmed reference" : "Unlinked caller"}${m.call.callback ? " · Callback " + date(m.call.callback) + (m.call.completed ? " · completed" : "") : ""} · <a href="/?calls">View calls</a></p>` : ""}${m.messaging ? `<small class="delivery">Simulated messaging · ${h(m.messaging)}</small>` : ""}${m.delivery ? `<small class="delivery">Simulated email · ${h(m.delivery)}</small>` : ""}${(m.copies ?? []).map((copy) => `<small class="delivery">CC · ${h(copy.address)} · ${h(copy.state)}</small>`).join("")}${m.feedback ? `<details><summary>Delivery history</summary><ol>${m.feedback.map((event) => `<li>${h(event.outcome)} · ${date(event.at)}</li>`).join("")}</ol></details>` : ""}</article>${updates.get(m.id)?.join("") ?? ""}`,
+ <p>${h(m.body)}</p>${(m.documents ?? []).map((f) => `<p><button type="button" class="secondary" data-document="${f.id}" data-name="${h(f.name)}">Download ${h(f.name)}</button> <small>${f.bytes} bytes</small></p>`).join("")}${m.attachment === "available" ? `<button type="button" class="secondary" data-image="${m.id}">Download screenshot</button>` : m.attachment ? `<span class="hint">Screenshot withheld · ${h(m.attachment)}</span>` : ""}${m.call ? `<p class="hint">${m.call.confirmed ? "Confirmed reference" : "Unlinked caller"}${m.call.callback ? " · Callback " + date(m.call.callback) + (m.call.completed ? " · completed" : "") : ""} · <a href="/?calls">View calls</a></p>` : ""}${m.messaging ? `<small class="delivery">Simulated messaging · ${h(m.messaging)}</small>` : ""}${m.delivery ? `<small class="delivery">Simulated email · ${h(m.delivery)}</small>` : ""}${(m.copies ?? []).map((copy) => `<small class="delivery">CC · ${h(copy.address)} · ${h(copy.state)}</small>`).join("")}${m.feedback ? `<details><summary>Delivery history</summary><ol>${m.feedback.map((event) => `<li>${h(event.outcome)} · ${date(event.at)}</li>`).join("")}</ol></details>` : ""}</article>${updates.get(m.id)?.join("") ?? ""}`,
     )
     .join("");
 }

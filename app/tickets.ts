@@ -5,6 +5,8 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { grants, linkDocuments, documentIds } from "./files/access.ts";
+import type { ObjectStore } from "./files/storage.ts";
 import { answers, writeAnswers } from "./answers.ts";
 import { checkType } from "./public-form.ts";
 import { alertStaff } from "./staff-alerts.ts";
@@ -190,7 +192,12 @@ export async function postMessage(
   };
 }
 
-export function ticketRoutes(app: FastifyInstance, db: Pool) {
+export function ticketRoutes(
+  app: FastifyInstance,
+  db: Pool,
+  store?: ObjectStore,
+) {
+  grants(app, db, store);
   timelines(app, db);
   app.post("/v1/agent/tickets/:id/audience", async (req) => {
     const id = ticketId(req.params);
@@ -238,6 +245,7 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
         .object({
           body,
           attachment: upload.optional(),
+          documents: documentIds.optional(),
           approval:
             path === "agent/tickets/:id/replies"
               ? approval.optional()
@@ -261,7 +269,7 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
         { ...input, version },
         async (ctx) => {
           if (input.suggestion) await review(ctx, id, input.suggestion, "sent");
-          return postMessage(
+          const posted = await postMessage(
             ctx,
             id,
             input.body,
@@ -270,6 +278,15 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
             input.attachment,
             input.approval,
           );
+          if (input.documents)
+            await linkDocuments(
+              ctx,
+              input.documents,
+              posted.id,
+              "message_id" in posted ? posted.message_id : undefined,
+              store,
+            );
+          return posted;
         },
       );
       return res.code(201).send(result);
@@ -293,14 +310,27 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
     );
   });
   app.post("/v1/me/tickets", { bodyLimit: 1600000 }, async (req, res) => {
-    const input = creation.parse(req.body);
+    const input = creation
+      .extend({ documents: documentIds.optional() })
+      .parse(req.body);
     const result = await command(
       db,
       req,
       ["requester"],
       "ticket.create",
       input,
-      (ctx) => createTicket(ctx, input),
+      async (ctx) => {
+        const ticket = await createTicket(ctx, input);
+        if (input.documents)
+          await linkDocuments(
+            ctx,
+            input.documents,
+            ticket.id,
+            undefined,
+            store,
+          );
+        return ticket;
+      },
     );
     const { id, number, status } = result;
     return res.code(201).send({ id, number, status });
