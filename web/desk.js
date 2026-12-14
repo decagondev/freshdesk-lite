@@ -1,4 +1,5 @@
 import { $, api, bind, field, notice, retryKey, showError } from "./common.js";
+import { calls } from "./calls.js";
 import { conversation } from "./conversation.js";
 import { connectors } from "./connectors.js";
 import { routing } from "./routing.js";
@@ -41,19 +42,21 @@ function newRequest() {
   });
 }
 if ($("#inbox"))
-  (new URLSearchParams(location.search).has("connectors")
-    ? connectors()
-    : new URLSearchParams(location.search).has("rules")
-      ? routing()
-      : new URLSearchParams(location.search).has("library")
-        ? library()
-        : new URLSearchParams(location.search).has("editor")
-          ? editor()
-          : new URLSearchParams(location.search).has("mail")
-            ? mail()
-            : new URLSearchParams(location.search).has("ticket")
-              ? conversation()
-              : inbox()
+  (new URLSearchParams(location.search).has("calls")
+    ? calls()
+    : new URLSearchParams(location.search).has("connectors")
+      ? connectors()
+      : new URLSearchParams(location.search).has("rules")
+        ? routing()
+        : new URLSearchParams(location.search).has("library")
+          ? library()
+          : new URLSearchParams(location.search).has("editor")
+            ? editor()
+            : new URLSearchParams(location.search).has("mail")
+              ? mail()
+              : new URLSearchParams(location.search).has("ticket")
+                ? conversation()
+                : inbox()
   ).catch(showError);
 if ($("#guidance")) guidance().catch(showError);
 if ($("#history")) portal().catch(showError);

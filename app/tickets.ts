@@ -81,6 +81,8 @@ export async function postMessage(
   const { workspace_id: w } = user;
   const ticket = await locked(ctx, id, version);
   const customer = user.role === "requester";
+  if (!note && ticket.source === "phone")
+    throw new Problem(409, "Phone requests accept staff notes only.");
   if (note && customer) throw new Problem(403, "Staff only");
   if (ticket.status === "closed") {
     if (!customer) throw new Problem(409, "Closed history is read-only");

@@ -183,3 +183,8 @@ npm.cmd run messaging -- off north
 One simulated account per workspace supplies verified sender and conversation IDs. Channel contacts cannot sign in and remain separate from portal and email contacts. No public ingestion route is installed. Reusing the same provider event has no effect. A conflicting reuse or change of sender on a conversation is rejected.
 
 The simulated policy permits plain text only with current consent and before 24 hours since the last accepted inbound message from that sender. The service checks both when queueing and dispatching. Opt-out events or a STOP message block pending sends. Opting back in does not restore them. Disabling messaging stops dispatch and blocks outstanding work. Private notes remain available. Revisit provider policy, inbound verification, delayed events and live delivery in #193.
+### Manual calls
+
+Open **Calls** as staff. Select an outcome, enter a private summary and optionally schedule a manual callback in local time. Supply a ticket reference only after verifying the caller and confirming that reference with them. This is staff attestation. A number alone is never sufficient. Call metadata stays in the staff queue. The summary is a private note on the ticket. The callback list orders pending items first and displays up to 100 entries.
+
+Without a reference each submission starts a separate unlinked phone request with a new non-login contact, even when two calls use the same number. The phone request accepts only staff notes. No recording, automatic dialling, contact lookup or automatic merge takes place. Completing a callback records the staff member and time. Use only synthetic details until retention and pilot checks in #193 are resolved.

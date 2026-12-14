@@ -55,7 +55,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     const {
       rows: [ticket],
     } = await db.query(
-      `SELECT t.*,(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,coalesce(r.channel_address,r.email) AS email,a.name AS assignee,
+      `SELECT t.*,(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,CASE WHEN t.source='phone' THEN 'Unlinked phone request' ELSE coalesce(r.channel_address,r.email) END AS email,a.name AS assignee,
    EXISTS(SELECT 1 FROM connector_destinations d WHERE d.workspace_id=t.workspace_id AND d.destination='github' AND d.state='active') AS engineering,
    (SELECT json_build_object('state',e.state,'url',e.issue_url,'at',e.updated_at)
     FROM escalations e WHERE (e.workspace_id,e.ticket_id)=(t.workspace_id,t.id)) AS escalation,
@@ -74,7 +74,8 @@ export function timelines(app: FastifyInstance, db: Pool) {
     LEFT JOIN members n ON (n.workspace_id,n.id)=(c.workspace_id,(c.after_values->>'assignee_id')::uuid)
     WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
-     'attachment',m.attachment_status,'visibility',m.visibility,'author_id',m.author_id,'messaging',mo.state,'delivery',o.state,'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
+     'attachment',m.attachment_status,'visibility',m.visibility,'author_id',m.author_id,'call', (SELECT json_build_object('callback',e.callback_at,'completed',e.completed_at,'confirmed',e.confirmed)
+ FROM call_entries e WHERE (e.workspace_id,e.message_id)=(m.workspace_id,m.id)), 'messaging',mo.state,'delivery',o.state,'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
     LEFT JOIN messaging_outbox mo ON (mo.workspace_id,mo.message_id)=(m.workspace_id,m.id)
     LEFT JOIN mail_outbox o ON (o.workspace_id,o.message_id)=(m.workspace_id,m.id)
