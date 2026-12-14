@@ -107,22 +107,27 @@ if ($("#logout"))
     }
   };
 document.addEventListener("click", async (event) => {
-  const button = event.target.closest("[data-image]");
+  const button = event.target.closest("[data-image],[data-document]");
   if (!button) return;
+  const doc = button.dataset.document;
+  const path = doc ? "documents/" : "screenshots/";
   try {
     const { grant_id } = await api(
-      "screenshots/" + button.dataset.image + "/grant",
+      path + (doc || button.dataset.image) + "/grant",
       "POST",
       {},
     );
-    const response = await fetch("/v1/screenshots/" + grant_id);
+    const response = await fetch("/v1/" + path + grant_id);
     if (!response.ok) throw Error();
     const link = document.createElement("a");
     link.href = URL.createObjectURL(await response.blob());
-    link.download = "screenshot.png";
+    link.download = doc ? button.dataset.name : "screenshot.png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   } catch {
-    notice("Screenshot unavailable. Refresh or contact your administrator.");
+    notice(
+      (doc ? "Document" : "Screenshot") +
+        " unavailable. Refresh or contact your administrator.",
+    );
   }
 });

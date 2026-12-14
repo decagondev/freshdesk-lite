@@ -58,7 +58,7 @@ export function service(
     identity(routes, pool, deliver);
     attachments(routes, pool);
     documentRoutes(routes, pool, store);
-    ticketRoutes(routes, pool);
+    ticketRoutes(routes, pool, store);
     inbox(routes, pool);
     batchRoutes(routes, pool);
     knowledge(routes, pool);

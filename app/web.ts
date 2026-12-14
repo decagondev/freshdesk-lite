@@ -41,12 +41,21 @@ async function intake(pool: Pool, w: string) {
  <div><button>Submit request →</button></div>
  </form></section>`;
 }
-function layout(user: Actor | undefined, content: string, screenshots = false) {
+function layout(
+  user: Actor | undefined,
+  content: string,
+  settings?: {
+    screenshot_mode: string;
+    document_mode: string;
+    document_types: string[];
+    document_limit: number;
+  },
+) {
   const wide = user?.staff_scope === "workspace";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Freshdesk Lite · Support</title><link rel="stylesheet" href="/assets/desk.css"><link rel="icon" href="/assets/mark.svg">
  <script type="module" src="/assets/desk.js"></script></head>
- <body data-workspace="${html(user?.workspace ?? "")}" data-screenshots="${screenshots}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}" data-scope="${user?.staff_scope ?? ""}">
+ <body data-workspace="${html(user?.workspace ?? "")}" data-screenshots="${Boolean(settings && settings.screenshot_mode !== "off")}" data-documents="${settings && settings.document_mode !== "off" ? html(settings.document_types.join(",")) : ""}" data-document-limit="${settings?.document_limit ?? 0}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}" data-scope="${user?.staff_scope ?? ""}">
  <a class="skip" href="#main">Skip to content</a>
  <header><a class="brand" href="/"><img alt="" width="38" height="38" src="/assets/mark.svg"> Freshdesk Lite</a>
  ${
@@ -132,11 +141,11 @@ export function web(app: FastifyInstance, pool: Pool) {
           user
             ? (
                 await pool.query(
-                  "SELECT screenshot_mode FROM workspaces WHERE id=$1",
+                  "SELECT screenshot_mode,document_mode,document_types,document_limit FROM workspaces WHERE id=$1",
                   [user.workspace_id],
                 )
-              ).rows[0].screenshot_mode !== "off"
-            : false,
+              ).rows[0]
+            : undefined,
         ),
       );
   });

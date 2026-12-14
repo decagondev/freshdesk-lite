@@ -327,6 +327,9 @@ export async function conversation(previous = {}, feedback = "") {
         copies: copies?.value,
         quote: quote?.value,
         properties: patch(t, Object.fromEntries(new FormData(props))),
+        documents: Object.fromEntries(
+          modes.map((m) => [m, $("#" + m + " [data-files]")?.files]),
+        ),
         files: Object.fromEntries(
           modes.map((m) => [m, field($("#" + m), "attachment")?.files]),
         ),
@@ -392,6 +395,7 @@ export async function conversation(previous = {}, feedback = "") {
           }
           delete pending[name];
           delete pending.files[name];
+          delete pending.documents[name];
         } catch (error) {
           if (name === "replies" && error.status === 409) resetReview();
           if (editing && error.data?.fieldErrors)
@@ -413,6 +417,9 @@ export async function conversation(previous = {}, feedback = "") {
         if ($("#feedback")?.textContent) $("#feedback").focus();
       }
     });
+    const documents = $("#" + name + " [data-files]");
+    if (documents && previous.documents?.[name])
+      documents.files = previous.documents[name];
     const picker = field($("#" + name), "attachment");
     if (picker && previous.files?.[name]) picker.files = previous.files[name];
   }

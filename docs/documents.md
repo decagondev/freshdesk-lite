@@ -27,3 +27,12 @@ In **Documents**, administrators select **Simulated screening**, one or more for
 Use authenticated `POST /v1/documents` with name, mime, bytes and digest to reserve. Submit `base64` to `POST /v1/documents/:id/complete` as the same owner. Use a request key at both steps. Repeat an identical key for the original receipt. After recovery use a fresh completion key to request a new check of the same bytes before expiry. A receipt cannot authorise download or override later policy changes.
 
 To roll back set the policy to **Off**, retain the manifest and review [the screening cases](../evals/document-screening.json) and [the policy test](../tests/service/screening.test.ts) before enabling formats again.
+## Portal files and private notes
+
+With screening enabled, select up to three files on a request, follow-up, public portal reply or private note. Each is staged independently. One rejected file stops the whole submission. Remove the rejected file or retry after an outage. If the reservation expires, reselect the files. Submitting again with unchanged selections after a lost response reuses request keys.
+
+The message accepts a `documents` array of distinct reserved IDs. One transaction checks the owner, workspace, current type and size policy, expiry, completed screening, integrity and lack of an existing message link. A private attachment cannot be moved onto a public reply. A closed-ticket follow-up attaches to its new request.
+
+Only a current reader of the message can request `POST /v1/documents/:id/grant`. The resulting `GET /v1/documents/:grant` is scoped to that workspace and member for sixty seconds. Every read requires an active session, current group and ticket access or public requester ownership, current policy, eligible object and intact bytes. Use the download buttons for a fresh grant. Files download as attachments, never inline. A local copy already saved cannot be recalled.
+
+Turn the document policy off to stop grants and reads. Preserve linked objects and grant history until expiry. See [access regressions](../tests/service/document-access.test.ts) and [the browser exchange](../tests/journeys/documents.test.ts).
