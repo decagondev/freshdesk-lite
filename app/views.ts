@@ -1,0 +1,155 @@
+import type { FastifyInstance } from "fastify";
+import type { Pool, PoolClient } from "pg";
+import { z } from "zod";
+import type { Actor } from "./identity.ts";
+import { command } from "./commands.ts";
+import { audit } from "./audit.ts";
+import { missing, Problem } from "./http.ts";
+import { priority, status } from "./lifecycle.ts";
+
+const id = z.uuid().toLowerCase();
+export const filters = z.strictObject({
+  queue: z.enum(["mine", "unassigned", "all"]).default("all"),
+  group: z.union([id, z.enum(["mine", "none"])]).optional(),
+  q: z
+    .string()
+    .trim()
+    .max(160)
+    .regex(/^[^\x00\r\n]*$/)
+    .default(""),
+  priority: priority.optional(),
+  status: z.union([status, id]).optional(),
+  type: id.optional(),
+  tag: id.optional(),
+});
+type Filters = z.infer<typeof filters>;
+type Option = { id: string; name: string; joined?: boolean };
+type View = {
+  id: string;
+  name: string;
+  filters: Filters;
+  requires_membership: boolean;
+};
+type Catalog = {
+  groups: Option[];
+  types: Option[];
+  tags: Option[];
+  statuses: Option[];
+  views: View[];
+};
+async function directory(c: PoolClient, user: Actor) {
+  const {
+    rows: [result],
+  } = await c.query<Catalog>(
+    `SELECT
+ ARRAY(SELECT json_build_object('id',g.id,'name',g.name,'joined',EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2))
+ FROM support_groups g WHERE workspace_id=$1 AND active ORDER BY lower(name)) groups,
+ ARRAY(SELECT json_build_object('id',id,'name',name) FROM ticket_types WHERE workspace_id=$1 AND active ORDER BY position,lower(name)) types,
+ ARRAY(SELECT json_build_object('id',id,'name',label) FROM workspace_tags WHERE workspace_id=$1 ORDER BY normalized) tags,
+ ARRAY(SELECT json_build_object('id',id,'name',label) FROM desk_statuses WHERE workspace_id=$1 AND active ORDER BY lower(label)) statuses,
+ ARRAY(SELECT json_build_object('id',id,'name',name,'filters',filters,'requires_membership',requires_membership) FROM inbox_views WHERE workspace_id=$1 AND member_id=$2 ORDER BY lower(name)) views`,
+    [user.workspace_id, user.id],
+  );
+  return result;
+}
+function issue(catalog: Catalog, filter: Filters, guard = false) {
+  if (filter.group && id.safeParse(filter.group).success) {
+    const team = catalog.groups.find((g) => g.id === filter.group);
+    if (!team) return "Group retired or unavailable.";
+    if (guard && !team.joined)
+      return "You are no longer a member of this group.";
+  }
+  if (
+    filter.status &&
+    !status.safeParse(filter.status).success &&
+    !catalog.statuses.some((s) => s.id === filter.status)
+  )
+    return "Status retired or unavailable.";
+  if (filter.type && !catalog.types.some((t) => t.id === filter.type))
+    return "Type retired or unavailable.";
+  if (filter.tag && !catalog.tags.some((t) => t.id === filter.tag))
+    return "Tag unavailable.";
+  return null;
+}
+export async function resolveView(
+  c: PoolClient,
+  user: Actor,
+  params: Record<string, unknown>,
+) {
+  const { views, ...choices } = await directory(c, user);
+  const catalog = { views, ...choices };
+  const view =
+    params.view === undefined
+      ? undefined
+      : (views.find((x) => x.id === params.view) ?? missing());
+  const query = filters.parse(
+    view
+      ? { ...view.filters, ...(params.queue ? { queue: params.queue } : {}) }
+      : params,
+  );
+  const warning = issue(catalog, query, view?.requires_membership);
+  return {
+    query,
+    warning,
+    choices,
+    selected: view ? { name: view.name, id: view.id, filters: query } : null,
+    views: views.map((v) => ({
+      id: v.id,
+      name: v.name,
+      warning: issue(catalog, v.filters, v.requires_membership),
+    })),
+  };
+}
+const write = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("save"),
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[^\0\r\n]+$/),
+    filters,
+  }),
+  z.strictObject({ action: z.literal("delete"), id }),
+]);
+export function viewRoutes(app: FastifyInstance, db: Pool) {
+  app.post("/v1/agent/views", async (req) => {
+    const input = write.parse(req.body);
+    return command(
+      db,
+      req,
+      ["agent", "admin"],
+      "view.write",
+      input,
+      async ({ c, user, trace }) => {
+        const keys = [user.workspace_id, user.id];
+        if (input.action === "delete") {
+          const result = await c.query(
+            "DELETE FROM inbox_views WHERE workspace_id=$1 AND member_id=$2 AND id=$3",
+            [...keys, input.id],
+          );
+          if (!result.rowCount) missing();
+          await audit(c, trace, keys[0], keys[1], "view.deleted", input.id);
+          return { id: input.id };
+        }
+        const catalog = await directory(c, user);
+        const warning = issue(catalog, input.filters);
+        if (warning) throw new Problem(422, warning);
+        const guard = catalog.groups.some(
+          (g) => g.id === input.filters.group && g.joined,
+        );
+        const {
+          rows: [row],
+        } = await c.query(
+          `INSERT INTO inbox_views(workspace_id,member_id,name,filters,requires_membership)
+ VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id`,
+          [...keys, input.name, input.filters, guard],
+        );
+        if (!row) throw new Problem(409, "Choose another view name.");
+        await audit(c, trace, keys[0], keys[1], "view.saved", row.id);
+        return row;
+      },
+    );
+  });
+}
