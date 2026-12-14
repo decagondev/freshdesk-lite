@@ -1,0 +1,36 @@
+import { test } from "node:test";
+import { expect } from "@playwright/test";
+import { journey } from "./browser.ts";
+
+test("Administrator and lead manage a team without losing its earlier label", async (t) => {
+  const { browser, signIn } = await journey(t);
+  const page = await browser.newPage({ viewport: { width: 380, height: 800 } });
+  await signIn(page, "admin");
+  await page.getByRole("link", { name: "Groups" }).click();
+  await page.getByText("New group", { exact: true }).click();
+  await page.getByLabel("Group name").fill("Returns");
+  await page.getByLabel("Alex").selectOption("lead");
+  await page.getByText("Create group", { exact: true }).click();
+  await page.getByText("Returns · Active · 1 staff").click();
+  const lead = await browser.newPage();
+  await signIn(lead, "agent");
+  await lead.getByRole("link", { name: "Groups" }).click();
+  await lead.getByText("Returns · Active · 1 staff").click();
+  await lead.getByLabel("Robin").selectOption("member");
+  await lead.getByText("Save group").click();
+  await expect(lead.getByText("Returns · Active · 2 staff")).toBeVisible();
+  await page.getByText("Save group").click();
+  await expect(page.getByRole("alert")).toContainText("Group changed");
+  await page.reload();
+  await page.getByText("Returns · Active · 2 staff").click();
+  const team = page.locator("details[open] > form");
+  await team.getByLabel("Group name").fill("Repairs");
+  await team.getByLabel("Availability").selectOption("no");
+  await team.getByText("Save group").click();
+  await page.getByText("Repairs · Retired · 2 staff").click();
+  await page.getByText("Group history").click();
+  await expect(page.getByText("v1 · Returns")).toBeVisible();
+  await team.getByLabel("Availability").selectOption("yes");
+  await team.getByText("Save group").click();
+  await expect(page.getByText("Repairs · Active · 2 staff")).toBeVisible();
+});

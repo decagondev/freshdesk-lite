@@ -10,6 +10,7 @@ import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
 import { inbox } from "./inbox.ts";
 import { contactLinks } from "./contact-links.ts";
+import { groups } from "./groups.ts";
 import { companies } from "./companies.ts";
 import { contacts } from "./contacts.ts";
 import { voice } from "./voice.ts";
@@ -63,6 +64,7 @@ export function service(
     voice(routes, pool);
     contacts(routes, pool);
     companies(routes, pool);
+    groups(routes, pool);
     contactLinks(routes, pool);
   });
   app.get("/live", async () => ({ alive: true }));

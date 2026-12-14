@@ -28,6 +28,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-018 | 2026-12-14 / #185 | S3 | Assignees hidden on project views and missing on parent issues | [#185](https://github.com/decagondev/freshdesk-lite/issues/185) | Fixed | Show Assignees on both views and claim the parent and child together | tests/claim.test.js and tests/ticket.test.js |
 | BUG-019 | 2026-12-14 / #43 | S2 | Engineering preview captured the confirmation handler | [#43](https://github.com/decagondev/freshdesk-lite/issues/43) | Fixed | Scope the confirmation selector to the inner review section | tests/journeys/issues.test.ts |
 | BUG-020 | 2026-12-14 / #48 | S3 | Missed-call review labelled a required callback time optional | [#48](https://github.com/decagondev/freshdesk-lite/issues/48) | Fixed | Update the label when an event is selected | tests/journeys/voice.test.ts and tests/journeys/calls.test.ts |
+| BUG-021 | 2026-12-14 / #119 | S3 | Group journey matched historical and current labels | [#119](https://github.com/decagondev/freshdesk-lite/issues/119) | Fixed | Match the full roster summary | tests/journeys/groups.test.ts |
+
+### BUG-021 · Group journey matched historical and current labels
+
+The browser stopped before the lead could edit a team because both the summary and its first revision contained the same name and availability. Checking the staff count targets the current summary and verifies the roster changes across both sessions.
+
 
 ### BUG-020 · Missed-call review labelled a required callback time optional
 
@@ -127,7 +133,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-021 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-022 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

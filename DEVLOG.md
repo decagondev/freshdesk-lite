@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Show staff recent customer and company cases (see #118 for current verification and status).
-- **Next** · #119 adds support groups, membership and leads.
+- **Stage** · Manage support groups and team leads (see #119 for current verification and status).
+- **Next** · #120 adds versioned transfers between teams and individual owners.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#119](https://github.com/decagondev/freshdesk-lite/issues/119) · Manage support groups and team leads
+
+- Administrators can name, retire and restore teams. Leads can edit ordinary membership in their active groups. Each change keeps the label and roster as they stood at the time.
+- **Verification** · Checked conflicting saves from two browser sessions, cross-workspace isolation, duplicate submissions, staff eligibility, retirement and reactivation. Reinviting a former lead did not restore membership. See the linked PR for results.
+- Retirement retains the roster for deliberate reactivation. Remove access before reactivation if responsibilities have changed. To roll back, revert the group routes and editor and retain the revision tables and deactivation cleanup.
+- **Next** · #120 adds versioned transfers between teams and individual owners.
 
 ## 2026-12-14 · [#118](https://github.com/decagondev/freshdesk-lite/issues/118) · Show staff recent customer and company cases
 
