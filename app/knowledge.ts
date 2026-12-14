@@ -39,17 +39,28 @@ const review = z
   })
   .strict();
 const publicQuery = z
-  .object({ workspace: line, q: z.string().trim().max(160).default("") })
+  .object({
+    workspace: line,
+    q: z
+      .string()
+      .trim()
+      .max(160)
+      .regex(/^[^\0]*$/)
+      .default(""),
+  })
   .strict();
 
 export function knowledge(app: FastifyInstance, db: Pool) {
   app.get("/v1/articles", async (req) => {
     const { workspace, q } = publicQuery.parse(req.query);
     const { rows } = await db.query(
-      `SELECT a.id,a.title,a.category,a.folder,a.revision,left(a.body,180) AS excerpt
-    FROM published_articles a JOIN workspaces w ON a.workspace_id=w.id WHERE w.slug=$1
-    AND (strpos(lower(a.title),lower($2))>0 OR strpos(lower(a.body),lower($2))>0)
-    ORDER BY a.category,a.folder,a.title,a.id`,
+      `WITH docs AS (
+      SELECT a.*,setweight(to_tsvector('english',a.title),'A')||setweight(to_tsvector('english',a.body),'B') AS terms
+      FROM published_articles a JOIN workspaces w ON a.workspace_id=w.id WHERE w.slug=$1)
+      SELECT id,title,category,folder,revision,left(body,180) AS excerpt FROM docs,plainto_tsquery('english',$2) query
+      WHERE $2='' OR terms@@query OR strpos(lower(title),lower($2))>0 OR strpos(lower(body),lower($2))>0
+      ORDER BY (lower(title)=lower($2)) DESC,(strpos(lower(title),lower($2))>0) DESC,
+      ts_rank_cd(terms,query) DESC,category,folder,title,id`,
       [workspace, q],
     );
     return rows;

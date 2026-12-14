@@ -548,3 +548,14 @@ summary {
 .thread > * {
   min-width: 0;
 }
+.guide p {
+  white-space: pre-wrap;
+  color: var(--ink);
+}
+#results details {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+#guidance form {
+  margin-top: 20px;
+}

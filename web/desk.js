@@ -3,6 +3,7 @@ import { conversation } from "./conversation.js";
 import { editor } from "./editor.js";
 import { mail } from "./mail.js";
 import { inbox } from "./inbox.js";
+import { guidance } from "./guidance.js";
 import { portal } from "./portal.js";
 function loginScreen() {
   const form = $("#login");
@@ -45,6 +46,7 @@ if ($("#inbox"))
         ? conversation()
         : inbox()
   ).catch(showError);
+if ($("#guidance")) guidance().catch(showError);
 if ($("#history")) portal().catch(showError);
 if ($("#login")) loginScreen();
 if ($("#intake")) newRequest();

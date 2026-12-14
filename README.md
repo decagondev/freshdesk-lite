@@ -67,3 +67,6 @@ npm.cmd run check
 ```
 
 The suite checks backlog consistency, HTTP smoke, regression, two offline evaluation sets and browser journeys. See [test scope and production gates](docs/quality.md).
+## Public guidance on staging
+
+A staff member can open Articles to save a draft. An admin approves the saved revision. Browse the [North help centre](http://127.0.0.1:4190/?help=north) without a login, or expand Search the help centre while entering a request. The other workspace has a separate [South help centre](http://127.0.0.1:4190/?help=south). Only published revisions are listed.

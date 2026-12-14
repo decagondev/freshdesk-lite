@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Draft and publish versioned help articles (see #31 for current verification and status).
-- **Next** · #32 adds public browsing and ranked search before a customer submits a request.
+- **Stage** · Search published guidance without losing a support request (see #32 for current verification and status).
+- **Next** · #33 adds personal and shared reply libraries.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#32](https://github.com/decagondev/freshdesk-lite/issues/32) · Search published guidance without losing a support request
+
+- Public workspace help centres group articles by category and folder. Search ranks exact titles, title fragments and weighted English text. Stable links recheck publication on each read. A requester can browse while composing and bring a search back into an empty subject.
+- **Verification** · The labelled search set placed 30 of 30 expected guides in the top three. All three unrelated queries returned no match. Verified workspace isolation, withdrawal on detail and search, and retention of the customer’s draft. See the linked PR for results.
+- The relevance score describes a small English fixture set. Revert the guidance view to return to direct intake. The approved publication pointer remains authoritative.
+- **Next** · #33 adds personal and shared reply libraries.
 
 ## 2026-12-14 · [#31](https://github.com/decagondev/freshdesk-lite/issues/31) · Draft and publish versioned help articles
 
