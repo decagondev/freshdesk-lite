@@ -9,6 +9,7 @@ import { routing } from "./routing.ts";
 import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
 import { inbox } from "./inbox.ts";
+import { widget } from "./widget.ts";
 import { web } from "./web.ts";
 import { ticketRoutes } from "./tickets.ts";
 import { randomUUID } from "node:crypto";
@@ -50,6 +51,7 @@ export function service(
     snippets(routes, pool);
     mailReview(routes, pool);
     web(routes, pool);
+    widget(routes, pool, deliver);
   });
   app.get("/live", async () => ({ alive: true }));
   app.get("/ready", async (_req, res) => {

@@ -603,3 +603,25 @@ summary {
 #rules .row {
   flex-wrap: wrap;
 }
+#widget {
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+#widget h1 {
+  font-size: 1.4rem;
+}
+#widget input,
+#widget textarea {
+  min-width: 0;
+  width: 100%;
+}
+#widget form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#widget .request {
+  display: block;
+}

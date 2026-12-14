@@ -55,6 +55,9 @@ export function web(app: FastifyInstance, pool: Pool) {
   for (const file of [
     "desk.css",
     "desk.js",
+    "widget.js",
+    "embed.js",
+    "embed.css",
     "common.js",
     "portal.js",
     "guidance.js",

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Confirm one reviewed engineering issue per ticket (see #43 for current verification and status).
-- **Next** · #44 begins W5 with the embedded help centre and verified offline form.
+- **Stage** · Embed public help and a verified offline request form (see #44 for current verification and status).
+- **Next** · #45 adds conversation handoff and recovery for a staffed widget.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#44](https://github.com/decagondev/freshdesk-lite/issues/44) · Embed public help and a verified offline request form
+
+- The local widget searches published articles and takes a message for later follow-up. It uses a separate verification code without exposing previous requests or starting a portal session. The launcher keeps a portal fallback.
+- **Verification** · Exercised a 360-pixel browser, Escape and focus return, public search, verified intake, fresh reopen and a second unlisted origin. Checked expired codes, wrong workspaces, duplicate submissions and staff exclusion. See the linked PR for results.
+- Offline means agents are away. A connection is required. Remove the embed to fall back to the portal. Channel pilot checks remain open in #193.
+- **Next** · #45 adds conversation handoff and recovery for a staffed widget.
 
 ## 2026-12-14 · [#43](https://github.com/decagondev/freshdesk-lite/issues/43) · Confirm one reviewed engineering issue per ticket
 
