@@ -5,6 +5,7 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { syncResolution } from "./deadlines/resolution.ts";
 import { syncResponses } from "./deadlines/responses.ts";
 import { pinTargets } from "./deadlines/targets.ts";
 import { grants, linkDocuments, documentIds } from "./files/access.ts";
@@ -103,6 +104,7 @@ export async function createTicket(
   await routeNew(c, w, ticket.id);
   await pinTargets(c, w, ticket.id, ticket.version);
   await syncResponses(c, w, ticket.id);
+  await syncResolution(c, w, ticket.id);
   await alertStaff({ c, user, trace }, ticket.id, ticket.version, "assigned");
   await notifyCustomer(
     { c, user, trace },

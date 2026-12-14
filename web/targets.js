@@ -35,8 +35,12 @@ const reasons = {
   disabled: "Targets off",
 };
 export async function targets(feedback = "") {
-  const [{ policy, calendar_revision, available }, companies] =
-    await Promise.all([api(path), api("agent/companies")]);
+  const [{ policy, calendar_revision, available }, companies, statuses] =
+    await Promise.all([
+      api(path),
+      api("agent/companies"),
+      api("admin/statuses"),
+    ]);
   $("#inbox").innerHTML = `<section class="intake">
  <a href="/?workflow">← Workflows</a><h1>Service targets</h1>
  <p id="target-feedback" role="status" tabindex="-1">${h(feedback)} ${policy.enabled && available ? "Enabled" : "Off"} · Revision ${policy.revision}</p>
@@ -49,6 +53,10 @@ export async function targets(feedback = "") {
  <h2>Overrides</h2>
  <div id="overrides"></div>
  <button id="add-rule" type="button" class="secondary">Add override</button>
+ <fieldset><legend>Pause resolution time</legend>
+ <p>Choose each waiting status that stops resolution time. Replies keep their original deadlines. Selections apply to new resolution cycles.</p>
+ ${[{ id: "pending", label: "Pending" }, ...statuses.filter((s) => s.active && s.state === "pending")].map((s) => `<label class="row"><input type="checkbox" data-pause="${s.id}" ${policy.pauses?.includes(s.id) ? "checked" : ""}>${h(s.label)}</label>`).join("")}
+ </fieldset>
  <h2>Try a request</h2>
  <label>Sample company<select name="company">${companyOptions(companies, null)}</select></label>
  <label>Sample priority<select name="priority">${options(priorities, "normal")}</select></label>
@@ -101,6 +109,10 @@ export async function targets(feedback = "") {
         enabled: Boolean(enabled),
         defaults: values($("#default-targets")),
         overrides,
+        pauses: Array.from(
+          form.querySelectorAll("[data-pause]:checked"),
+          (i) => i.dataset.pause,
+        ),
       },
     };
     const preview = {

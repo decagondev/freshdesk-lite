@@ -80,7 +80,7 @@ export function targetRoutes(app: FastifyInstance, db: Pool) {
         await checkPolicy(c, w, p);
         const revision = p.revision + 1;
         await c.query(
-          "INSERT INTO service_policies(workspace_id,revision,enabled,defaults,overrides,actor_id) VALUES($1,$2,$3,$4,$5,$6)",
+          "INSERT INTO service_policies(workspace_id,revision,enabled,defaults,overrides,actor_id,pauses) VALUES($1,$2,$3,$4,$5,$6,$7)",
           [
             w,
             revision,
@@ -88,6 +88,7 @@ export function targetRoutes(app: FastifyInstance, db: Pool) {
             p.defaults,
             JSON.stringify(p.overrides),
             user.id,
+            p.pauses ?? [],
           ],
         );
         await audit(

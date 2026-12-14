@@ -25,6 +25,10 @@ export const policy = z.strictObject({
   enabled: z.boolean(),
   defaults: targets,
   overrides: z.array(override).max(100),
+  pauses: z
+    .array(z.union([z.literal("pending"), z.uuid().toLowerCase()]))
+    .max(80)
+    .optional(),
 });
 export type Policy = z.infer<typeof policy>;
 type Sample = z.infer<typeof sample>;
@@ -57,6 +61,20 @@ export async function checkPolicy(
   config: Policy,
   example?: Sample,
 ) {
+  const pauses = config.pauses ?? [];
+  if (new Set(pauses).size !== pauses.length)
+    throw new Problem(400, "Choose each pause status once.");
+  const custom = pauses.filter((id) => id !== "pending");
+  if (
+    custom.length &&
+    (
+      await c.query(
+        "SELECT id FROM desk_statuses WHERE workspace_id=$1 AND id=ANY($2::uuid[]) AND active AND state='pending'",
+        [w, custom],
+      )
+    ).rowCount !== custom.length
+  )
+    throw new Problem(422, "Use active waiting statuses from this workspace.");
   const unique = new Set<string>(),
     ids = new Set<string>();
   if (example?.company_id) ids.add(example.company_id);
@@ -84,7 +102,7 @@ export async function currentPolicy(c: Pool | PoolClient, w: string) {
   const {
     rows: [p],
   } = await c.query<Policy>(
-    "SELECT revision,enabled,defaults,overrides FROM service_policies WHERE workspace_id=$1 ORDER BY revision DESC LIMIT 1",
+    "SELECT revision,enabled,defaults,overrides,pauses FROM service_policies WHERE workspace_id=$1 ORDER BY revision DESC LIMIT 1",
     [w],
   );
   return (

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Track first and subsequent public reply deadlines (see #158 for current verification and status).
-- **Next** · #159 adds paused resolution clocks and explains working time through reopen and follow-up.
+- **Stage** · Explain resolution time through pauses and reopening (see #159 for current verification and status).
+- **Next** · #160 adds due, overdue and paused views with scoped counts and ticket history.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#159](https://github.com/decagondev/freshdesk-lite/issues/159) · Explain resolution time through pauses and reopening
+
+- Pin selected waiting statuses to each cycle. Staff can review intervals of counted, paused and out-of-hours time. Reopening starts a fresh cycle and closed follow-ups keep their own history.
+- **Verification** · Verify a Friday start, two waiting reasons, a holiday and a pause after breach against hand-labelled results. Check policy changes, replay, agent and customer reopening, linked follow-ups, isolation and the mobile explanation. See the linked PR for results.
+- Remove pause settings for future cycles or disable the targets to stop measurement. Preserve earlier versions and completed cycles. Waiting never defers a reply clock.
+- **Next** · #160 adds due, overdue and paused views with scoped counts and ticket history.
 
 ## 2026-12-14 · [#158](https://github.com/decagondev/freshdesk-lite/issues/158) · Track first and subsequent public reply deadlines
 
