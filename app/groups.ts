@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { rosterLock } from "./assignment.ts";
+import { setProperties, type Ticket } from "./lifecycle.ts";
 import { actor } from "./identity.ts";
 import { command, type Command } from "./commands.ts";
 import { audit } from "./audit.ts";
@@ -61,6 +63,14 @@ export async function leaveGroups(ctx: Command, member: string) {
     await record(ctx, id, "group.member_removed");
   }
 }
+export async function releaseMember(ctx: Command, member: string) {
+  const { rows } = await ctx.c.query<Ticket>(
+    "SELECT * FROM tickets WHERE workspace_id=$1 AND assignee_id=$2 AND status<>'closed' ORDER BY id FOR UPDATE",
+    [ctx.user.workspace_id, member],
+  );
+  for (const ticket of rows)
+    await setProperties(ctx, ticket, { assignee_id: null });
+}
 type Input = z.infer<typeof schema>;
 async function save(ctx: Command, input: Input) {
   const { c, user } = ctx;
@@ -68,6 +78,7 @@ async function save(ctx: Command, input: Input) {
   const admin = user.role === "admin";
   if (!admin && input.action === "create")
     throw new Problem(403, "Administrator required.");
+  await rosterLock(c, w, true);
   const ids = input.roster.map((m) => m.id);
   // Lock staff before the group, in the same order used by deactivation.
   const eligible = await c.query(
@@ -115,6 +126,20 @@ async function save(ctx: Command, input: Input) {
           "Only an administrator can change group details or leads.",
         );
     }
+    // Release work against the old label before changing the roster.
+    const affected = await c.query<Ticket>(
+      `SELECT * FROM tickets WHERE workspace_id=$1 AND group_id=$2 AND status<>'closed'
+       AND (NOT $3::boolean OR (assignee_id IS NOT NULL AND NOT assignee_id=ANY($4::uuid[]))) ORDER BY id FOR UPDATE`,
+      [...keys, input.active, ids],
+    );
+    for (const ticket of affected.rows)
+      await setProperties(
+        ctx,
+        ticket,
+        input.active
+          ? { assignee_id: null }
+          : { assignee_id: null, group_id: null },
+      );
     group = (
       await c.query(
         "UPDATE support_groups SET name=$3,active=$4,version=version+1 WHERE workspace_id=$1 AND id=$2 RETURNING id,version",

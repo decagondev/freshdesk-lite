@@ -1,4 +1,5 @@
 import { enqueueSlack } from "./connectors/slack.ts";
+import { assignment } from "./assignment.ts";
 import { checkCompany } from "./companies.ts";
 import { z } from "zod";
 import { Problem, missing } from "./http.ts";
@@ -11,7 +12,8 @@ export const properties = z
   .object({
     status: status.optional(),
     priority: priority.optional(),
-    assignee_id: z.uuid().nullable().optional(),
+    assignee_id: z.uuid().toLowerCase().nullable().optional(),
+    group_id: z.uuid().toLowerCase().nullable().optional(),
     company_id: z.uuid().nullable().optional(),
   })
   .strict()
@@ -22,6 +24,7 @@ type Properties = {
   status: Status;
   priority: z.infer<typeof priority>;
   assignee_id: string | null;
+  group_id: string | null;
   company_id: string | null;
 };
 export type Ticket = Properties & {
@@ -66,8 +69,14 @@ export async function locked(ctx: Command, id: string, version?: number) {
     );
   return row;
 }
-function state({ status, priority, assignee_id, company_id }: Properties) {
-  return { status, priority, assignee_id, company_id };
+function state({
+  status,
+  priority,
+  assignee_id,
+  group_id,
+  company_id,
+}: Properties) {
+  return { status, priority, assignee_id, group_id, company_id };
 }
 
 export async function setProperties(
@@ -82,22 +91,23 @@ export async function setProperties(
   if (patch.status !== undefined && !allowed[row.status].includes(patch.status))
     throw new Problem(409, "Invalid status transition");
   if (patch.company_id) await checkCompany(c, w, patch.company_id);
-  if (patch.assignee_id) {
-    const staff = await c.query(
-      `SELECT id FROM members WHERE workspace_id=$1 AND id=$2 AND active
-      AND role IN ('agent','admin') FOR SHARE`,
-      [w, patch.assignee_id],
-    );
-    if (!staff.rowCount) throw new Problem(422, "Select an active team member");
-  }
   const before = state(row);
   const after = { ...before, ...patch };
+  if (patch.assignee_id !== undefined || patch.group_id !== undefined) {
+    const target = await assignment(c, w, before, patch);
+    Object.assign(before, { group_name: target.previous });
+    Object.assign(after, {
+      group_name: target.label,
+      group_id: target.group_id,
+      assignee_id: target.assignee_id,
+    });
+  }
   const {
     rows: [ticket],
   } = await c.query(
-    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,
+    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,group_id=$7,
  version=version+1,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2
- RETURNING id,number,status,assignee_id,priority,version,company_id`,
+ RETURNING id,number,status,assignee_id,priority,version,company_id,group_id`,
     [
       w,
       row.id,
@@ -105,6 +115,7 @@ export async function setProperties(
       after.priority,
       after.assignee_id,
       after.company_id,
+      after.group_id,
     ],
   );
   await c.query(

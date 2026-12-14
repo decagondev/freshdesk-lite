@@ -123,3 +123,88 @@ test("inactive, foreign and requester assignments never succeed", async (t) => {
     428,
   );
 });
+test("Transfers keep team history, enforce eligibility and race on a single ticket version", async (t) => {
+  const { call, a, b, requester, login, create, who, patch } =
+    await scenario(t);
+  const id = await create(),
+    first = await who(a),
+    second = await who(b);
+  const save = async (name: string, owner: string, session = b) =>
+    (
+      await call(
+        "POST",
+        "/v1/agent/groups",
+        session,
+        { action: "create", name, roster: [{ id: owner, lead: true }] },
+        { "idempotency-key": randomUUID() },
+      )
+    ).json().id;
+  const one = await save("Intake", first),
+    two = await save("Returns", second);
+  const other = await login("admin", "south");
+  const foreign = await save("Returns", await who(other), other);
+  for (const change of [
+    { group_id: foreign },
+    { group_id: two, assignee_id: first },
+  ])
+    assert.equal((await patch(id, b, 1, change)).statusCode, 422);
+  const key = randomUUID(),
+    start = { group_id: one, assignee_id: first };
+  const placed = await patch(id, a, 1, start, key);
+  assert.equal(placed.statusCode, 200, placed.body);
+  assert.deepEqual((await patch(id, a, 1, start, key)).json(), placed.json());
+  assert.equal(
+    (await patch(id, a, 2, { assignee_id: second })).statusCode,
+    422,
+  );
+  const transfer = await patch(id, a, 2, { group_id: two });
+  assert.equal(transfer.json().assignee_id, null);
+  const read = async () =>
+    (await call("GET", "/v1/agent/tickets/" + id, b)).json();
+  const event = (await read()).changes[1];
+  assert.equal(event.before.group_name, "Intake");
+  assert.equal(event.before.assignee_id, first);
+  assert.equal(event.values.group_name, "Returns");
+  const race = await Promise.all([
+    patch(id, a, 3, start),
+    patch(id, b, 3, { group_id: two, assignee_id: second }),
+  ]);
+  assert.deepEqual(race.map((r) => r.statusCode).sort(), [200, 412]);
+  assert.equal((await read()).changes.length, 3);
+  assert.equal((await patch(id, b, 4, start)).statusCode, 200);
+  const change = (
+    version: number,
+    active: boolean,
+    roster: { id: string; lead: boolean }[],
+  ) =>
+    call(
+      "POST",
+      "/v1/agent/groups",
+      b,
+      { action: "update", name: "Incoming", id: one, active, version, roster },
+      { "idempotency-key": randomUUID() },
+    );
+  assert.equal((await change(1, true, [])).statusCode, 200);
+  const unowned = await read();
+  assert.equal(unowned.group_id, one);
+  assert.equal(unowned.version, 6);
+  assert.equal(unowned.assignee_id, null);
+  assert.equal(unowned.changes[0].values.group_name, "Intake");
+  assert.equal((await patch(id, a, 6, start)).statusCode, 422);
+  assert.equal(
+    (await change(2, true, [{ id: first, lead: false }])).statusCode,
+    200,
+  );
+  assert.equal((await patch(id, b, 6, start)).statusCode, 200);
+  assert.equal(
+    (await call("DELETE", "/v1/admin/members/" + first, b)).statusCode,
+    204,
+  );
+  assert.equal((await read()).assignee_id, null);
+  assert.equal((await patch(id, b, 8, start)).statusCode, 422);
+  assert.equal((await change(4, false, [])).statusCode, 200);
+  assert.equal((await read()).group_id, null);
+  assert.equal((await patch(id, b, 9, { group_id: one })).statusCode, 422);
+  const portal = await call("GET", "/v1/me/tickets/" + id, requester);
+  assert.doesNotMatch(portal.body, /Incoming|Intake|Returns|group_id/);
+});

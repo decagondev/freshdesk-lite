@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Manage support groups and team leads (see #119 for current verification and status).
-- **Next** · #120 adds versioned transfers between teams and individual owners.
+- **Stage** · Transfer tickets between teams and individual owners (see #120 for current verification and status).
+- **Next** · #121 adds shared queues and a two-browser claim check.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#120](https://github.com/decagondev/freshdesk-lite/issues/120) · Transfer tickets between teams and individual owners
+
+- Dispatchers can choose a team and an eligible owner in one save. A move drops incompatible ownership. Removing staff releases their open work and retiring a group returns its active cases to the unassigned inbox. Closed records stay unchanged.
+- **Verification** · Raced two transfers, replayed a save, rejected foreign teams and inactive owners, and checked staff history after a rename. The browser shows the new team and unassigned owner together. Portal reads excluded both teams. See the linked PR for results.
+- Retirement does not automatically return assignments on reactivation. Use property history to restore them deliberately. Before rollback, clear active group assignments and retain the change log. The first five W6 closures averaged 12.2 minutes apart. Extrapolating across 61 more stories gives about 12.5 hours before any extra integration and recovery work.
+- **Next** · #121 adds shared queues and a two-browser claim check.
 
 ## 2026-12-14 · [#119](https://github.com/decagondev/freshdesk-lite/issues/119) · Manage support groups and team leads
 

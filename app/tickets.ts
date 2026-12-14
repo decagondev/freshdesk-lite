@@ -5,6 +5,7 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { rosterLock } from "./assignment.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
 import { enqueueEvents } from "./connectors/events.ts";
@@ -198,7 +199,11 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
       ["agent", "admin"],
       "ticket.update:" + id,
       { version, patch },
-      async (ctx) => setProperties(ctx, await locked(ctx, id, version), patch),
+      async (ctx) => {
+        if (patch.group_id !== undefined || patch.assignee_id !== undefined)
+          await rosterLock(ctx.c, ctx.user.workspace_id, false);
+        return setProperties(ctx, await locked(ctx, id, version), patch);
+      },
     );
   });
   app.post("/v1/me/tickets", { bodyLimit: 1600000 }, async (req, res) => {

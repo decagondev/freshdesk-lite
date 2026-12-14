@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
-import { leaveGroups } from "./groups.ts";
+import { rosterLock } from "./assignment.ts";
+import { leaveGroups, releaseMember } from "./groups.ts";
 import { revokeLinks } from "./contact-links.ts";
 import { verifiedRequester } from "./contacts.ts";
 import { audit } from "./audit.ts";
@@ -208,11 +209,13 @@ export function identity(
     if (!parsed.success) return missing();
     const keys = [user.workspace_id, parsed.data.id];
     await tx(db, async (c) => {
+      await rosterLock(c, user.workspace_id, true);
       const changed = await c.query(
         "UPDATE members SET active=false WHERE workspace_id=$1 AND id=$2 AND active AND role<>'admin'",
         keys,
       );
       if (!changed.rowCount) missing();
+      await releaseMember({ c, user, trace: req.id }, keys[1]);
       await leaveGroups({ c, user, trace: req.id }, keys[1]);
       await revokeLinks({ c, user, trace: req.id }, keys[1]);
       await audit(

@@ -21,7 +21,7 @@ export async function groups() {
    .join("")}</fieldset>
  <div><button>${group ? "Save group" : "Create group"}</button></div></form>`;
   $("#inbox").innerHTML =
-    `<h1>Support groups</h1><p class="hint spaced">${admin ? "Leads can change membership in their active groups. Retired groups keep their roster and history." : "You can change membership in groups you lead. Ask an administrator to change a lead."}</p>
+    `<h1>Support groups</h1><p class="hint spaced">${admin ? "Leads can change membership in their active groups. Removing a member releases their group work. Retiring a group returns its open work to the unassigned inbox and keeps the roster and history." : "You can change membership in groups you lead. Ask an administrator to change a lead."}</p>
  ${admin ? `<details class="panel spaced"><summary>New group</summary>${editor()}</details>` : ""}
  ${
    groups
