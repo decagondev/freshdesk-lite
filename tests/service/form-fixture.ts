@@ -7,6 +7,7 @@ export async function configure(
   { call, login }: Awaited<ReturnType<typeof staged>>,
   workspace = "north",
   name = "Product",
+  first?: Definition,
 ) {
   const admin = await login("admin", workspace);
   const publish = async (
@@ -41,13 +42,15 @@ export async function configure(
     return config.fields.find((f) => f.label === definition.label) as Field;
   };
   const common = { active: true, visibility: "public" as const, position: 1 };
-  const amount = await add({
-    ...common,
-    kind: "number",
-    label: "Quantity",
-    min: 0,
-    max: 10,
-  });
+  const amount = await add(
+    first ?? {
+      ...common,
+      kind: "number",
+      label: "Quantity",
+      min: 0,
+      max: 10,
+    },
+  );
   const checked = await add({
     ...common,
     kind: "checkbox",

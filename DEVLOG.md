@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Opt in to assignment and customer reply alerts (see #131 for current verification and status).
-- **Next** · #132 rehearses two configured workspaces, queue performance, restore and the W6 journal release.
+- **Stage** · Rehearse two configurable desks and restore their history (see #132 for current verification and status).
+- **Next** · Verify the W6 journal release and local service, then start W7 with #133 for group-restricted staff roles.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#132](https://github.com/decagondev/freshdesk-lite/issues/132) · Rehearse two configurable desks and restore their history
+
+- A product support desk and a severity-based desk each completed intake, team claim, resolution and reopening. Returning both to simple intake kept their earlier answers and did not repeat any of the eight simulated deliveries.
+- **Verification** · The Windows rehearsal restored 64 matching tables in 1,817 ms. With 10,000 tickets and ten readers the configured inbox and timeline p95 were 108 ms and 83 ms. Both measured 38 ms after restoring defaults. Tested isolation, replay and both browser journeys. See the linked PR for results.
+- Keep sending paused for rollback. Restore the simple default and retain revisions and receipts. Live mailbox, AI reviewer, connector and channel checks remain open. No helpdesk service is published.
+- **Next** · Verify the W6 journal release and local service, then start W7 with #133 for group-restricted staff roles.
 
 ## 2026-12-14 · [#131](https://github.com/decagondev/freshdesk-lite/issues/131) · Opt in to assignment and customer reply alerts
 

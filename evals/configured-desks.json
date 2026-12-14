@@ -1,0 +1,4 @@
+[
+  {"workspace":"north","type":"Product support","field":"Product family","answer":"screen","label":"Display","staff":"Reviewed","events":["assigned","customer_reply","received","resolved"]},
+  {"workspace":"south","type":"Incident","field":"Severity","answer":0,"label":"0","staff":"Reviewed","events":["assigned","customer_reply","received","resolved"]}
+]
