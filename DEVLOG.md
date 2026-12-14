@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Embed public help and a verified offline request form (see #44 for current verification and status).
-- **Next** · #45 adds conversation handoff and recovery for a staffed widget.
+- **Stage** · Hand off a widget conversation to one ticket (see #45 for current verification and status).
+- **Next** · #46 rehearses one opted-in messaging channel with a simulated provider.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#45](https://github.com/decagondev/freshdesk-lite/issues/45) · Hand off a widget conversation to one ticket
+
+- Staff can offer chat for 15 minutes. A verified visitor can opt in, receive public replies and retry after a disconnect. When staff are away the same request accepts an asynchronous follow-up.
+- **Verification** · Dropped a browser acknowledgement, retried and checked a second client cursor. Verified one ordered thread, no duplicate messages or private activity, unavailable staff, end and expiry. See the linked PR for results.
+- Chat polls while open. Closing or reloading discards the visitor session. Sign in to the portal to continue. Go offline to stop offering new chats. Live pilot evidence remains open in #193.
+- **Next** · #46 rehearses one opted-in messaging channel with a simulated provider.
 
 ## 2026-12-14 · [#44](https://github.com/decagondev/freshdesk-lite/issues/44) · Embed public help and a verified offline request form
 

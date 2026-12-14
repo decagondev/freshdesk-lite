@@ -1,4 +1,5 @@
 import { $, h, notice } from "./common.js";
+import { liveChat } from "./chat.js";
 const params = new URLSearchParams(location.search);
 const workspace = params.get("workspace");
 document.addEventListener("keydown", (e) => {
@@ -17,7 +18,7 @@ async function request(path, body) {
       : {}),
   });
   const data = await res.json();
-  if (!res.ok) throw Error(data.error);
+  if (!res.ok) throw Object.assign(Error(data.error), { status: res.status });
   return data;
 }
 function bind(form, submit) {
@@ -67,14 +68,17 @@ $("#reset").onclick = () => {
   notice();
   code.querySelector("input").focus();
 };
-bind(message, async ({ code, subject, body }) => {
+const session = crypto.randomUUID();
+bind(message, async ({ code, subject, body, chat }) => {
   const response = await request("widget/request", {
     workspace,
     email: address,
     code,
     request: { subject, body },
+    ...(chat ? { chat: session } : {}),
   });
+  if (response.chat) return liveChat(session, response.number, request);
   $("#offline").innerHTML =
-    `<h2 tabindex="-1">Request #${response.number} received</h2><p>Sign in to the portal to follow up.</p>`;
+    `<h2 tabindex="-1">Request #${response.number} received</h2>${chat ? "<p>Agents are away. Your message is in the queue.</p>" : ""}<p>Sign in to the portal to follow up.</p>`;
   $("#offline h2").focus();
 });

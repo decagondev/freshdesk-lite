@@ -625,3 +625,13 @@ summary {
 #widget .request {
   display: block;
 }
+#widget input[type="checkbox"] {
+  width: auto;
+}
+#widget [role="log"] p {
+  white-space: pre-wrap;
+  margin-block: 10px;
+}
+#presence {
+  margin-bottom: 1rem;
+}

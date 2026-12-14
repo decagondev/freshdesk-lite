@@ -10,6 +10,7 @@ export function options(list, current) {
     )
     .join("");
 }
+import { availability } from "./chat.js";
 const queues = { all: "All", unassigned: "Unassigned", mine: "Mine" };
 export async function inbox() {
   const root = $("#inbox");
@@ -27,6 +28,7 @@ export async function inbox() {
   }
   root.innerHTML = `<div class="line"><div><span class="eyebrow">Team workspace</span><h1>Inbox</h1></div>
  <a class="button secondary" href="${h(location.search || "/")}">Refresh</a></div>
+ <div class="row" id="presence"></div>
  <div class="tray"><aside aria-label="Queues">${Object.entries(queues)
    .map(
      ([q, label]) =>
@@ -54,6 +56,7 @@ export async function inbox() {
  <div class="line">${params.has("before") ? `<a href="${page(queue)}">Newest</a>` : ""}
  ${result.next ? `<a href="${page(queue, result.next)}">Older tickets →</a>` : ""}</div>
  </section></div>`;
+  availability($("#presence"));
   for (const button of root.querySelectorAll("[data-claim]")) {
     const t = result.tickets.find((t) => t.id === button.dataset.claim);
     const key = crypto.randomUUID();
