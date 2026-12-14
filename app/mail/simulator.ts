@@ -60,7 +60,7 @@ export class SimulatedMail implements MailProvider {
   }
 }
 // A durable local receiver used across worker restarts.
-export function localSender(db: import("pg").Pool) {
+export function localSender(db: import("pg").Pool | import("pg").PoolClient) {
   return {
     async send(key: string, mail: Outgoing): Promise<Accepted> {
       const transport = new SimulatedMail();

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Save and restore personal inbox views (see #129 for current verification and status).
-- **Next** · #130 adds simulated customer notifications for public changes.
+- **Stage** · Send simulated customer updates once per public action (see #130 for current verification and status).
+- **Next** · #131 adds opt-in staff alerts with an ownership check at delivery.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#130](https://github.com/decagondev/freshdesk-lite/issues/130) · Send simulated customer updates once per public action
+
+- Mail operations can enable receipt, public reply and resolution notices. They use the verified original requester, omit ticket content and share the local delivery simulator. A reply already queued as email gets no second notice.
+- **Verification** · Compared nine actions with a recipient matrix and replayed commands. Confirmed private notes and assignments sent nothing to customers. Tested paused dispatch, late suppression, two workers and disabling before processing. See the linked PR for results.
+- Off by default. Disabling cancels queued customer notices. Keep the event and receipt history on rollback. Only local simulation is wired and live mail remains unverified.
+- **Next** · #131 adds opt-in staff alerts with an ownership check at delivery.
 
 ## 2026-12-14 · [#129](https://github.com/decagondev/freshdesk-lite/issues/129) · Save and restore personal inbox views
 

@@ -1,0 +1,11 @@
+[
+ {"action":"receipt","kind":"received","to":["requester@north.example"],"replyJobs":0},
+ {"action":"assign","kind":null,"to":[],"replyJobs":0},
+ {"action":"note","kind":null,"to":[],"replyJobs":0},
+ {"action":"reply","kind":"reply","to":["requester@north.example"],"replyJobs":0},
+ {"action":"resolution","kind":"resolved","to":["requester@north.example"],"replyJobs":0},
+ {"action":"customer reply","kind":null,"to":[],"replyJobs":0},
+ {"action":"suppressed","kind":"resolved","to":[],"replyJobs":0},
+ {"action":"email intake","kind":"received","to":["maya@north.example"],"replyJobs":0},
+ {"action":"email response","kind":"reply","to":[],"replyJobs":1}
+]

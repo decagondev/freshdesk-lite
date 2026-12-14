@@ -31,6 +31,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-021 | 2026-12-14 / #119 | S3 | Group journey matched historical and current labels | [#119](https://github.com/decagondev/freshdesk-lite/issues/119) | Fixed | Match the full roster summary | tests/journeys/groups.test.ts |
 | BUG-022 | 2026-12-14 / #125 | S3 | GitHub returned 502 during assignment | [#125](https://github.com/decagondev/freshdesk-lite/issues/125) | Fixed | Read back the issue and retry the claim with backoff | Claim and ticket checks on #125 |
 | BUG-023 | 2026-12-14 / #129 | S3 | Tag filter journey timed out on the label lookup | [#129](https://github.com/decagondev/freshdesk-lite/issues/129) | Fixed | Use the combobox role and accessible name | tests/journeys/views.test.ts |
+| BUG-024 | 2026-12-14 / #130 | S3 | Customer notification fixture failed strict type checking | [#130](https://github.com/decagondev/freshdesk-lite/issues/130) | Fixed | Declare the recipient matrix row type | npm run types and tests/service/customer-notifications.test.ts |
+
+### BUG-024 · Customer notification fixture failed strict type checking
+
+The matrix collected rows in a nested test helper. Strict type checking could not infer the array shape even though the runtime cases passed. Declared the action, event, recipient list and reply count explicitly.
+
 
 ### BUG-023 · Tag filter journey timed out on the label lookup
 
@@ -145,7 +151,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-024 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-025 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
