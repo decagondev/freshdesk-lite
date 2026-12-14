@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Map custom status labels to the four lifecycle states (see #122 for current verification and status).
-- **Next** · #123 adds workspace ticket types and default form layouts.
+- **Stage** · Publish ordered request types and a default intake form (see #123 for current verification and status).
+- **Next** · #124 introduces typed field definitions, visibility and ordering.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#123](https://github.com/decagondev/freshdesk-lite/issues/123) · Publish ordered request types and a default intake form
+
+- Administrators can order types and choose the default form, instructions and whether subject or message comes first. New cases retain the type and form revision. Publishing a different default leaves existing requests alone.
+- **Verification** · Published different defaults in two workspaces and reopened a case after its type retired. Checked replay, invalid defaults, stale form submission, keyboard retry and a browser journey from publication to agent review. See the linked PR for results.
+- Switch to the simple form before retirement. Preserve type records and published revisions when rolling back. Customers can select a different type in the upcoming portal story.
+- **Next** · #124 introduces typed field definitions, visibility and ordering.
 
 ## 2026-12-14 · [#122](https://github.com/decagondev/freshdesk-lite/issues/122) · Map custom status labels to the four lifecycle states
 

@@ -96,6 +96,7 @@ function properties(t) {
  <h2>Request details</h2>
  <p>${t.contact ? `<a href="/?contacts=${t.contact.id}">${h(t.contact.name)}</a>` : h(t.requester)}<br>${h(t.email)}</p>
  <p class="hint">Via ${h(t.source)} · ${date(t.created_at)}</p>
+ ${t.ticket_type ? `<p>Type · ${h(t.ticket_type.name)}${t.ticket_type.active ? "" : " (retired)"}</p>` : ""}
  ${initialRoute(t.routing)}
  <form id="properties">
  ${t.companies?.length ? `<label>Ticket company<select name="company_id">${companyOptions(t.companies, t.company_id)}</select></label>` : ""}

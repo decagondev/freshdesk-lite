@@ -37,6 +37,7 @@ function loginScreen() {
 function newRequest() {
   const key = retryKey();
   bind($("#intake"), async (values) => {
+    values.form_version = Number($("#intake").dataset.version);
     const result = await api("me/tickets", "POST", values, key(values));
     $("#screen").innerHTML =
       `<section class="panel login"><span class="eyebrow">Request #${result.number}</span>
