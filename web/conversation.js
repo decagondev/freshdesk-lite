@@ -36,6 +36,13 @@ function changeList(t) {
           " to " +
           company(c.values.company_id),
       );
+    if ((c.before.group_id ?? null) !== (c.values.group_id ?? null))
+      differences.push(
+        "group from " +
+          (c.before.group_name || "none") +
+          " to " +
+          (c.values.group_name || "none"),
+      );
     if (c.before.assignee_id !== c.values.assignee_id)
       differences.push(
         "owner from " +
@@ -69,6 +76,7 @@ function properties(t) {
  ${initialRoute(t.routing)}
  <form id="properties">
  ${t.companies?.length ? `<label>Ticket company<select name="company_id">${companyOptions(t.companies, t.company_id)}</select></label>` : ""}
+ ${t.groups?.length ? `<label>Support group<select name="group_id"><option value="">No group</option>${t.groups.map((g) => `<option value="${g.id}" ${g.id === t.group_id ? "selected" : ""}>${h(g.name)}${g.active ? "" : " (retired)"}</option>`).join("")}</select></label><span class="hint">Changing group clears an owner outside that team.</span>` : ""}
  <label>Assignee<select name="assignee_id">${owners.map((o) => `<option value="${o.id}" ${o.id === t.assignee_id ? "selected" : ""}>${h(o.name)}</option>`).join("")}</select></label>
  <label>Priority<select name="priority">${options(priorities, t.priority)}</select></label>
  <label>Status<select name="status">${options([t.status, ...t.transitions], t.status)}</select></label>
@@ -132,6 +140,21 @@ export async function conversation(previous = {}, feedback = "") {
     const select = field(props, name);
     if ([...select.options].some((o) => o.value === (value ?? "")))
       select.value = value ?? "";
+  }
+  const group = field(props, "group_id");
+  const owner = field(props, "assignee_id");
+  if (group && !closed) {
+    const update = () => {
+      const team = t.groups.find((g) => g.id === group.value);
+      for (const option of owner.options) {
+        option.disabled = Boolean(
+          option.value && team && !team.members.includes(option.value),
+        );
+        if (option.disabled && option.selected) owner.value = "";
+      }
+    };
+    group.onchange = update;
+    update();
   }
   if (feedback) $("#feedback").focus();
   const modes = ["replies", "notes"];
