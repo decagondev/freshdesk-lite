@@ -1,3 +1,4 @@
+import { convert } from "html-to-text";
 import type { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 import { tx } from "../database.ts";
@@ -40,7 +41,20 @@ export async function extract(receipt: Receipt) {
     .filter((h) => fields.includes(h.key))
     .map((h) => ({ name: h.key, value: h.value }));
   const subject = email.subject?.trim() || "(No subject)";
-  const text = email.text?.trim() ?? "";
+  const html = email.html ?? "";
+  const text =
+    email.text?.trim() ||
+    (html.length && html.length <= 200_000
+      ? convert(html, {
+          wordwrap: false,
+          selectors: [
+            { selector: "a", options: { ignoreHref: true } },
+            { selector: "img", format: "skip" },
+            { selector: "style", format: "skip" },
+            { selector: "script", format: "skip" },
+          ],
+        }).trim()
+      : "");
   const unsupported =
     email.attachments.length > 0 ||
     !text ||

@@ -70,6 +70,7 @@ async function claim(db: Pool) {
     SELECT o.id FROM mail_outbox o WHERE o.state IN ('queued','uncertain') AND o.next_attempt<=now()
      AND (o.first_attempt IS NULL OR o.first_attempt>now()-interval '20 hours')
      AND o.attempts<5 AND o.mailbox=$1
+     AND EXISTS(SELECT 1 FROM workspaces w WHERE w.id=o.workspace_id AND NOT w.mail_paused)
      AND NOT EXISTS(SELECT 1 FROM mail_outbox p WHERE p.workspace_id=o.workspace_id AND p.ticket_id=o.ticket_id
        AND p.state IN ('queued','uncertain') AND (p.created_at,p.id)<(o.created_at,o.id))
      ORDER BY o.next_attempt,o.id LIMIT 1 FOR UPDATE SKIP LOCKED)

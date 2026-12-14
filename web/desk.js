@@ -1,5 +1,6 @@
 import { $, api, bind, field, notice, retryKey, showError } from "./common.js";
 import { conversation } from "./conversation.js";
+import { mail } from "./mail.js";
 import { inbox } from "./inbox.js";
 import { portal } from "./portal.js";
 function loginScreen() {
@@ -35,9 +36,11 @@ function newRequest() {
   });
 }
 if ($("#inbox"))
-  (new URLSearchParams(location.search).has("ticket")
-    ? conversation()
-    : inbox()
+  (new URLSearchParams(location.search).has("mail")
+    ? mail()
+    : new URLSearchParams(location.search).has("ticket")
+      ? conversation()
+      : inbox()
   ).catch(showError);
 if ($("#history")) portal().catch(showError);
 if ($("#login")) loginScreen();

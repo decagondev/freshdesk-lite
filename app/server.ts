@@ -1,4 +1,5 @@
 import { mailEvents } from "./mail/events.ts";
+import { mailReview } from "./mail/review.ts";
 import { inbox } from "./inbox.ts";
 import { web } from "./web.ts";
 import { ticketRoutes } from "./tickets.ts";
@@ -31,6 +32,7 @@ export function service(
     identity(routes, pool, deliver);
     ticketRoutes(routes, pool);
     inbox(routes, pool);
+    mailReview(routes, pool);
     web(routes, pool);
   });
   app.get("/live", async () => ({ alive: true }));
