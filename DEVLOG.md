@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Define typed fields on request forms (see #124 for current verification and status).
-- **Next** · #125 uses these definitions for ticket answers and their history.
+- **Stage** · Validate ticket answers and preserve concurrent edits (see #125 for current verification and status).
+- **Next** · #126 enforces required answers on lifecycle transitions.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#125](https://github.com/decagondev/freshdesk-lite/issues/125) · Validate ticket answers and preserve concurrent edits
+
+- Creation and staff edits now share one field validator. The editor submits only changed answers and preserves an unsaved value during a version conflict. History records the actor, ticket version and form revision for each change.
+- **Verification** · Raced two staff edits and retried the losing patch. Verified both zero and false survived. Checked unknown, foreign and hidden keys, stale forms, replay, clearing one answer, and history across a label change. The issue claim recovered after a temporary GitHub error. See the linked PR for results.
+- Retain answer history and revisions when disabling editing. Switching type loads its own fields after saving and keeps earlier answers under their original type.
+- **Next** · #126 enforces required answers on lifecycle transitions.
 
 ## 2026-12-14 · [#124](https://github.com/decagondev/freshdesk-lite/issues/124) · Define typed fields on request forms
 

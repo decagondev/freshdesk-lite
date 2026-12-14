@@ -87,7 +87,11 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
   app.post("/v1/widget/request", limited, async (req) => {
     const input = proof
       .extend({
-        request: creation.omit({ attachment: true, form_version: true }),
+        request: creation.omit({
+          attachment: true,
+          form_version: true,
+          answers: true,
+        }),
         chat: z.uuid().optional(),
       })
       .parse(req.body);

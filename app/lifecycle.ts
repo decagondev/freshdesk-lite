@@ -1,4 +1,5 @@
 import { enqueueSlack } from "./connectors/slack.ts";
+import { answers, writeAnswers } from "./answers.ts";
 import { assignment } from "./assignment.ts";
 import { checkCompany } from "./companies.ts";
 import { z } from "zod";
@@ -15,10 +16,13 @@ export const properties = z
     priority: priority.optional(),
     assignee_id: z.uuid().toLowerCase().nullable().optional(),
     group_id: z.uuid().toLowerCase().nullable().optional(),
+    answers: answers.optional(),
+    type_id: z.uuid().nullable().optional(),
+    form_version: z.number().int().nonnegative().optional(),
     company_id: z.uuid().nullable().optional(),
   })
   .strict()
-  .refine((x) => Object.keys(x).length > 0);
+  .refine((x) => Object.keys(x).some((k) => k !== "form_version"));
 
 export type Status = z.infer<typeof status>;
 type Properties = {
@@ -30,6 +34,7 @@ type Properties = {
   assignee_id: string | null;
   group_id: string | null;
   company_id: string | null;
+  type_id: string | null;
 };
 export type Ticket = Properties & {
   workspace_id: string;
@@ -82,6 +87,7 @@ function state({
   assignee_id,
   group_id,
   company_id,
+  type_id,
 }: Properties) {
   return {
     status,
@@ -92,6 +98,7 @@ function state({
     assignee_id,
     group_id,
     company_id,
+    type_id,
   };
 }
 
@@ -116,7 +123,20 @@ export async function setProperties(
     throw new Problem(409, "Invalid status transition");
   if (patch.company_id) await checkCompany(c, w, patch.company_id);
   const before = state(row);
-  const after = { ...before, ...patch, ...targetState };
+  const { answers: values, form_version, ...updates } = patch;
+  const after = { ...before, ...updates, ...targetState };
+  if (values || patch.type_id !== undefined) {
+    await writeAnswers(
+      ctx,
+      { id: row.id, version: row.version + 1, type_id: after.type_id },
+      form_version,
+      values ?? {},
+    );
+    Object.assign(after, {
+      answer_keys: Object.keys(values ?? {}),
+      form_version,
+    });
+  }
   if (patch.assignee_id !== undefined || patch.group_id !== undefined) {
     const target = await assignment(c, w, before, patch);
     Object.assign(before, { group_name: target.previous });
@@ -129,9 +149,9 @@ export async function setProperties(
   const {
     rows: [ticket],
   } = await c.query(
-    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,group_id=$7,status_id=$8,status_label=$9,status_version=$10,
+    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,group_id=$7,status_id=$8,status_label=$9,status_version=$10,type_id=$11,
  version=version+1,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2
- RETURNING id,number,status,assignee_id,priority,version,company_id,group_id,status_id,status_label,status_version`,
+ RETURNING id,number,status,assignee_id,priority,version,company_id,group_id,status_id,status_label,status_version,type_id`,
     [
       w,
       row.id,
@@ -143,6 +163,7 @@ export async function setProperties(
       after.status_id,
       after.status_label,
       after.status_version,
+      after.type_id,
     ],
   );
   await c.query(

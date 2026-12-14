@@ -5,6 +5,7 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { answers, writeAnswers } from "./answers.ts";
 import { rosterLock } from "./assignment.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
@@ -37,6 +38,7 @@ export const creation = z
       .regex(/^[^\r\n\0]+$/),
     body,
     attachment: upload.optional(),
+    answers: answers.optional(),
     form_version: z.number().int().nonnegative().optional(),
   })
   .strict();
@@ -54,13 +56,21 @@ export async function createTicket(
     `WITH counter AS (
     UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 AND ($6::int IS NULL OR form_version=$6) RETURNING last_ticket,default_type_id,form_version)
    INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id,type_id,form_version)
-    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),default_type_id,NULLIF(form_version,0) FROM counter RETURNING id,number,version,status`,
+    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),default_type_id,NULLIF(form_version,0) FROM counter RETURNING id,number,version,status,type_id`,
     [w, user.id, input.subject, follows, source, input.form_version ?? null],
   );
   if (!ticket)
     throw new Problem(
       409,
       "The form has changed. Review the current form before submitting.",
+    );
+  const { type_id, ...receipt } = ticket;
+  if (input.answers)
+    await writeAnswers(
+      { c, user, trace },
+      ticket,
+      input.form_version,
+      input.answers,
     );
   const {
     rows: [initial],
@@ -74,7 +84,7 @@ export async function createTicket(
   await enqueueEvents(c, w, ticket.id);
   await enqueueSlack(c, w, ticket.id);
   await audit(c, trace, w, user.id, "ticket.created", ticket.id);
-  return ticket;
+  return receipt;
 }
 export async function postMessage(
   ctx: Command,
