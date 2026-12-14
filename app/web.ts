@@ -83,6 +83,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "alerts.js",
     "workflow.js",
     "calendar.js",
+    "targets.js",
     "schedule.js",
     "forms.js",
     "fields.js",

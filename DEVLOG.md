@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview and version opt-in business calendars (see #156 for current verification and status).
-- **Next** · #157 adds target selection by priority and company with explicit precedence.
+- **Stage** · Preview service targets and preserve the chosen revisions (see #157 for current verification and status).
+- **Next** · #158 derives first and subsequent reply clocks from public conversation events.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#157](https://github.com/decagondev/freshdesk-lite/issues/157) · Preview service targets and preserve the chosen revisions
+
+- Set workspace defaults and separate first reply, next reply and resolution minutes. Match company and priority together before company, priority and default. Store the choice after routing and at customer messages for future interval calculations.
+- **Verification** · Compare overlapping rules in both orders, missing or unknown companies, disabled rules and policy changes. Verify idempotent publication, scoped history, stale calendar rejection and the mobile preview. BUG-040 covers saving a list of overrides. See the linked PR for results.
+- Disable the policy or calendar to stop new selections. Preserve immutable decisions. Recording a later message does not restart an outstanding deadline.
+- **Next** · #158 derives first and subsequent reply clocks from public conversation events.
 
 ## 2026-12-14 · [#156](https://github.com/decagondev/freshdesk-lite/issues/156) · Preview and version opt-in business calendars
 

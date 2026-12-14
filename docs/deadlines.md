@@ -27,3 +27,21 @@ Open **Workflows → Business calendar** as an administrator. Each workspace sta
 ```
 
 [Golden examples](../evals/calendar.json) cover gaps, repeated hours, fractional offsets, holidays and the week boundary. [Service checks](../tests/service/calendar.test.ts) verify approval rights, overlap, isolation and replay. [Mobile journey](../tests/journeys/calendar.test.ts) checks preview invalidation and disabling. Time zone rules come from the Node runtime. Rerun the golden cases after a runtime update.
+## Service targets
+
+A workspace administrator sets targets in **Workflows → Service targets**. Choose first reply, next reply and resolution in whole working minutes, from 1 to 43,200 each. These are separate targets. An override supplies all three. Try a sample priority and company to see the result before publishing. Enabling requires an active calendar. Other staff can inspect the selected target values for tickets they can read.
+
+| Order | Match | Example |
+| --- | --- | --- |
+| 1 | Both the ticket company and priority | Urgent requests from the selected company |
+| 2 | Ticket company alone | All other priorities for that company |
+| 3 | Priority alone | Urgent requests without a matching company rule |
+| 4 | Workspace default | Everything else |
+
+Skip disabled rules. Up to 100 overrides can be defined. Duplicate conditions are rejected even when inactive. An absent company skips company matches. An unknown company in a configuration or preview is rejected. Only the company on the ticket participates in the match.
+
+The staff API at `GET /v1/agent/tickets/{id}/targets` returns the reason, ticket version, priority, working minutes and calendar and policy revisions. It omits the wider company directory. A new ticket captures inputs after initial routing. Later customer messages capture the then-current inputs. This records the choice available when starting an interval. It does not reset an unanswered request. Priority edits, company edits and replacement calendars cannot rewrite existing decisions. No selections are added while either switch is off.
+
+`GET /v1/admin/targets` returns the current policy, calendar revision and availability. `POST /v1/admin/targets/preview` accepts a draft policy, `calendar_revision` and a `sample` containing `priority` and nullable `company_id`. Use `POST /v1/admin/targets` with the same draft, calendar revision and an idempotency key, omitting the sample. The draft contains the current revision, an enabled flag, default minutes under `defaults` and a list of `overrides`. Each override has an enabled flag, optional matching dimensions represented by null, and `targets`. Minute keys are `first`, `next` and `resolution`.
+
+For rollback clear the enable checkbox, preview the disabled state and publish. Keep all earlier versions for review. [Policy regression](../tests/service/targets.test.ts) checks precedence, missing companies, workspace boundaries, replay and revision history. The [browser journey](../tests/journeys/targets.test.ts) compares sample results before saving.

@@ -12,7 +12,7 @@ function editor(row) {
 export async function workflow() {
   const rows = await api(path);
   $("#inbox").innerHTML =
-    `<h1>Workflows</h1><p class="row" id="service-tools"><a href="/?calendar">Business calendar</a></p><section class="panel spaced" id="schedule"></section><div id="forms"></div><h2>Ticket statuses</h2>
+    `<h1>Workflows</h1><p class="row" id="service-tools"><a href="/?calendar">Business calendar</a><a href="/?targets">Service targets</a></p><section class="panel spaced" id="schedule"></section><div id="forms"></div><h2>Ticket statuses</h2>
  <p class="hint spaced">Customers see Open, Pending, Resolved or Closed. Staff can choose a more specific label. The lifecycle state stays fixed. Retiring a label keeps earlier changes readable.</p>
  <details class="panel spaced"><summary>New status</summary>${editor()}</details>
  ${rows.map((r) => `<details class="panel spaced"><summary>${h(r.label)} · ${r.state} · v${r.version}${r.active ? "" : " · Retired"}</summary>${editor(r)}</details>`).join("")}`;

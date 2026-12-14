@@ -5,6 +5,7 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { pinTargets } from "./deadlines/targets.ts";
 import { grants, linkDocuments, documentIds } from "./files/access.ts";
 import type { ObjectStore } from "./files/storage.ts";
 import { answers, writeAnswers } from "./answers.ts";
@@ -99,6 +100,7 @@ export async function createTicket(
   );
   if (input.attachment) await saveImage(c, w, initial.id, input.attachment);
   await routeNew(c, w, ticket.id);
+  await pinTargets(c, w, ticket.id, ticket.version);
   await alertStaff({ c, user, trace }, ticket.id, ticket.version, "assigned");
   await notifyCustomer(
     { c, user, trace },
@@ -206,6 +208,7 @@ export async function postMessage(
     !customer && !note && ticket.source === "email"
       ? await enqueue(ctx, ticket, msg.id, text, approved, store)
       : null;
+  if (customer) await pinTargets(c, w, id, changed.version);
   if (customer) await alertStaff(ctx, id, changed.version, "customer_reply");
   if (!customer && !note)
     await notifyCustomer(ctx, id, changed.version, "reply");
