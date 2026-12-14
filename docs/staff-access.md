@@ -25,3 +25,10 @@ After removal, check both a related case and the old link. The first loses the r
 On an inbox page, administrators and scoped leads can expand **Bulk changes**, select up to 25 tickets and preview a change. Leads can act only on their active led teams, even with a wider reading exception. Choose an owner in the current group, remove ownership, add or remove a tag, or close resolved requests. A preview does not save a change or send an alert.
 
 Review each result. Resolve an open ticket before closure and fill required fields first. Refresh stale versions. Unavailable tickets show no subject or reference. Changing the selection or proposed action discards the preview. The preview is a snapshot and confers no ongoing access.
+## Apply and recover
+
+Select **Apply eligible changes** after reviewing the results. Only the eligible subset enters the request. The review is bound to the operator, workspace, IDs, versions and requested change. Start within ten minutes. Refresh and preview again if an unaccepted review expires or the process restarts.
+
+Each row runs as a separate ticket update. A changed version, revoked permission or newly required answer can block one row while others finish. The result lists the outcome for each submitted ticket. On an interrupted connection use **Retry reviewed changes** in the same tab. The service records acceptance before the first update and keeps successful receipts with their updates. The same request can resume after a service restart. Access is checked even before showing an earlier success. No client-side copy is kept after the tab closes. Refresh the queue to verify current assignments and history before starting a different batch.
+
+To stop further use, remove the commit route and button together. Keep the receipts and ticket history. Reverse ownership and tags with a fresh reviewed change. Closed tickets stay closed and follow-up needs a new linked request.

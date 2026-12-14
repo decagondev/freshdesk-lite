@@ -74,3 +74,6 @@ This is a reusable product roadmap. It excludes data imports, tenant-specific po
 ## Delivery controls
 
 Each ticket should include a success path, a permission or failure path, relevant regression coverage and a reversal procedure. Keep fixtures synthetic. Review expected outputs before implementing the behaviour. Record any discovered defect and its reproducer in the [mitigation register](../BUGS_AND_MITIGATIONS.md). Never use a passing mock as evidence for an external service. Re-estimate remaining delivery from measured closure intervals after the first five stories in a new wave.
+### W7 estimate after five stories
+
+GitHub completion times on 14 December gave intervals of 17m02s, 15m52s, 4h34m33s, 14m17s and 15m44s from #132 through #137. The third interval included the machine restart. The other four averaged 15m44s, including the board, local checks and CI. At that pace the 43 remaining stories would take about 11h16m of uninterrupted delivery. Allow roughly 13–17 hours with longer integrations, release drills and retries. That allowance is a planning judgement. Further downtime and real-provider verification are outside the estimate. Recheck after five W8 stories.

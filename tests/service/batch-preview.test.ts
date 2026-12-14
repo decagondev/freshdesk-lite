@@ -71,7 +71,8 @@ test("Preview combines eligible, stale, closed, unavailable and blocked rows wit
     unavailable: 1,
     unchanged: 0,
   });
-  assert.deepEqual(result.json(), (await preview(close)).json());
+  assert.deepEqual(result.json().rows, (await preview(close)).json().rows);
+  assert.deepEqual(result.json().review.items, [items[0], items[5]]);
   assert.match(result.json().rows[3].reason, /required/);
   assert.equal(
     (await preview({ tags: { add: ["New"] } })).json().counts.eligible,

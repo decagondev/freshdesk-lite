@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview bulk changes without writing tickets (see #137 for current verification and status).
-- **Next** · #138 applies reviewed changes with separate results and retry protection for each ticket.
+- **Stage** · Apply reviewed batches with per-ticket recovery (see #138 for current verification and status).
+- **Next** · #139 introduces mailbox identities after the team permissions review.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#138](https://github.com/decagondev/freshdesk-lite/issues/138) · Apply reviewed batches with per-ticket recovery
+
+- Supervisors can confirm an eligible subset. Each row passes live permission, version and completion checks through the normal ticket update. Accepted work can resume after interruption without duplicating alerts.
+- **Verification** · Interrupted a four-ticket batch after one write. Revoked a team, changed a version, replaced the service and retried twice. Two assignments and two alerts remained, one row was unavailable and one stale. Verified a new closure requirement, successful closure, tag replay and browser confirmation. The first five W7 closures informed the updated estimate. See the linked PR for results.
+- Keep receipts when disabling the commit route. Correct ownership and tags with a new review. Closed cases require linked follow-up. Local staging only.
+- **Next** · #139 introduces mailbox identities after the team permissions review.
 
 ## 2026-12-14 · [#137](https://github.com/decagondev/freshdesk-lite/issues/137) · Preview bulk changes without writing tickets
 

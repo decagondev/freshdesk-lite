@@ -33,8 +33,11 @@ test("Supervisors select a page subset and changing the action discards the old 
   await p.getByLabel("New owner").selectOption({ label: "Alex" });
   await p.getByText("Preview selected").click();
   await expect(p.getByText("2 of 2 eligible")).toBeVisible();
-  await p.reload();
-  await expect(p.getByRole("link", { name: "Unassigned 2" })).toBeVisible();
+  await p.getByText("Apply 2 eligible changes").click();
+  await expect(p.getByText("2 of 2 applied")).toBeVisible();
+  await p.getByText("Refresh queue").click();
+  await expect(p.getByRole("link", { name: "Unassigned 0" })).toBeVisible();
+  await expect(p.locator(".ticket").filter({ hasText: "Alex" })).toHaveCount(2);
   await expect(
     p.locator(".ticket").filter({ hasText: "Urgent review" }),
   ).toHaveCount(0);
