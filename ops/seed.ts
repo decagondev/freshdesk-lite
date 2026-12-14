@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { tx } from "../app/database.ts";
 
-export function seed(pool: Pool) {
+export function seed(pool: Pool, release: "W0" | "current" = "current") {
   return tx(pool, async (c) => {
     for (const [slug, name] of [
       ["north", "North Studio"],
@@ -11,7 +11,7 @@ export function seed(pool: Pool) {
         "INSERT INTO workspaces(slug,name) VALUES ($1,$2) ON CONFLICT DO NOTHING",
         [slug, name],
       );
-      if (slug === "north") {
+      if (release === "current" && slug === "north") {
         await c.query(
           `INSERT INTO mailboxes(workspace_id,address,sender) SELECT id,'help@pilot.north.example','help@pilot.north.example' FROM workspaces WHERE slug='north' ON CONFLICT DO NOTHING`,
         );
