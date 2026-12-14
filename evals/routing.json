@@ -1,0 +1,9 @@
+[
+ ["overlap",true,"HELP@north.example","New invoice [1]",2,"urgent"],
+ ["disabled first",true,"help@north.example","New invoice",3,"normal"],
+ ["exact address",true,"other@north.example","Invoice [1]",4,"high"],
+ ["literal brackets",true,null,"Invoice 1",null,null],
+ ["portal",true,null,"Re: [1]",4,"high"],
+ ["off",false,"help@north.example","Invoice [1]",null,null],
+ ["wrong subject",true,"help@north.example","Refund",null,null]
+]

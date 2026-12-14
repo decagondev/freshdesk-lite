@@ -576,3 +576,30 @@ summary {
   padding-left: 1rem;
   border-left: 3px solid currentColor;
 }
+.rule {
+  min-width: 0;
+  margin-inline: 0;
+}
+.rule legend {
+  font-weight: 700;
+  padding-inline: 0.5rem;
+}
+.rule-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.rule-grid label {
+  min-width: 0;
+}
+.rule-grid input,
+.rule-grid select {
+  width: 100%;
+}
+.rule button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+#rules .row {
+  flex-wrap: wrap;
+}

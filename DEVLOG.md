@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Show and enforce issue ownership on the project (see #185 for current verification and status).
-- **Next** · #39 starts ordered routing previews after the W3 journal release.
+- **Stage** · Preview ordered creation rules before publication (see #39 for current verification and status).
+- **Next** · #40 applies the selected version once when a ticket is created.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#39](https://github.com/decagondev/freshdesk-lite/issues/39) · Preview ordered creation rules before publication
+
+- Admins can edit, reorder and disable rules, then preview a sample and see the first matching conditions and actions. Publication checks active staff, isolates workspaces and rejects stale edits.
+- **Verification** · Seven labelled previews cover overlap, disabled rules, exact mailbox, literal text, portal, global off and no match. Checked read-only preview counts, permissions, invalid targets, retry and browser publication on isolated PostgreSQL 17. See the linked PR for results.
+- Existing tickets are untouched. Routing defaults to off. The local Docker database timed out again, so checks use the separate loopback instance.
+- **Next** · #40 applies the selected version once when a ticket is created.
 
 ## 2026-12-14 · [#185](https://github.com/decagondev/freshdesk-lite/issues/185) · Show and enforce issue ownership on the project
 
