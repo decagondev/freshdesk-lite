@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Issue and revoke scoped local integration accounts (see #151 for current verification and status).
-- **Next** · #152 adds incremental reads and reference data through the scoped service API.
+- **Stage** · Resume scoped integration reads across concurrent changes (see #152 for current verification and status).
+- **Next** · #153 adds versioned notes and staff review of proposed public replies.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#152](https://github.com/decagondev/freshdesk-lite/issues/152) · Resume scoped integration reads across concurrent changes
+
+- Add bounded service lists, public conversations and policy-checked document downloads. The change feed assigns positions after commit and signals removal when a record is deleted, withdrawn or leaves the team.
+- **Verification** · Exercise equal timestamps, two readers and reverse commits. Check filtered batches, withdrawal, policy changes and private files. Follow a new portal request through the feed over loopback HTTP. See the linked PR for results.
+- Local history grows with activity. Stop readers, revoke access and disable the routes to roll back. Preserve the change journal for a fresh sync.
+- **Next** · #153 adds versioned notes and staff review of proposed public replies.
 
 ## 2026-12-14 · [#151](https://github.com/decagondev/freshdesk-lite/issues/151) · Issue and revoke scoped local integration accounts
 
