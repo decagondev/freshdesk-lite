@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review attachments and recipients together in email (see #148 for current verification and status).
-- **Next** · Review file exchange under #109 and start #149 for reliable delayed actions.
+- **Stage** · Recover delayed ticket actions without repeating them (see #149 for current verification and status).
+- **Next** · #150 adds optional waiting reminders and automatic closure to the worker.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#149](https://github.com/decagondev/freshdesk-lite/issues/149) · Recover delayed ticket actions without repeating them
+
+- Administrators can pause a workspace and schedule a harmless test. The local worker leases jobs for sixty seconds, checks ticket versions and commits a unique receipt with each effect.
+- **Verification** · Race two workers under a controlled clock. Lose acknowledgement after acceptance, expire a lease, pause mid-flight, reject an obsolete ticket and exhaust three attempts. The browser verifies pause, resume and completion. See the linked PR for results.
+- Pause the workspace and stop the worker to roll back. Retain leases and effect receipts. Local passes run on demand. Handlers may enqueue delivery but cannot send within the transaction.
+- **Next** · #150 adds optional waiting reminders and automatic closure to the worker.
 
 ## 2026-12-14 · [#148](https://github.com/decagondev/freshdesk-lite/issues/148) · Review attachments and recipients together in email
 

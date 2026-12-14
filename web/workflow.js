@@ -1,4 +1,5 @@
 import { $, api, bind, h, retryKey } from "./common.js";
+import { schedule } from "./schedule.js";
 import { formEditor } from "./forms.js";
 import { options, states } from "./inbox.js";
 const path = "admin/statuses";
@@ -11,11 +12,14 @@ function editor(row) {
 export async function workflow() {
   const rows = await api(path);
   $("#inbox").innerHTML =
-    `<h1>Workflows</h1><div id="forms"></div><h2>Ticket statuses</h2>
+    `<h1>Workflows</h1><section class="panel spaced" id="schedule"></section><div id="forms"></div><h2>Ticket statuses</h2>
  <p class="hint spaced">Customers see Open, Pending, Resolved or Closed. Staff can choose a more specific label. The lifecycle state stays fixed. Retiring a label keeps earlier changes readable.</p>
  <details class="panel spaced"><summary>New status</summary>${editor()}</details>
  ${rows.map((r) => `<details class="panel spaced"><summary>${h(r.label)} · ${r.state} · v${r.version}${r.active ? "" : " · Retired"}</summary>${editor(r)}</details>`).join("")}`;
   await formEditor();
+  schedule().catch(
+    () => ($("#schedule").textContent = "Scheduled actions unavailable."),
+  );
   for (const row of [null, ...rows]) {
     const key = retryKey();
     bind(
