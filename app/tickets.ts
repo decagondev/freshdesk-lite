@@ -37,6 +37,7 @@ export const creation = z
       .regex(/^[^\r\n\0]+$/),
     body,
     attachment: upload.optional(),
+    form_version: z.number().int().nonnegative().optional(),
   })
   .strict();
 
@@ -51,11 +52,16 @@ export async function createTicket(
     rows: [ticket],
   } = await c.query(
     `WITH counter AS (
-    UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 RETURNING last_ticket)
-   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id)
-    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2) FROM counter RETURNING id,number,version,status`,
-    [w, user.id, input.subject, follows, source],
+    UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 AND ($6::int IS NULL OR form_version=$6) RETURNING last_ticket,default_type_id,form_version)
+   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id,type_id,form_version)
+    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),default_type_id,NULLIF(form_version,0) FROM counter RETURNING id,number,version,status`,
+    [w, user.id, input.subject, follows, source, input.form_version ?? null],
   );
+  if (!ticket)
+    throw new Problem(
+      409,
+      "The form has changed. Review the current form before submitting.",
+    );
   const {
     rows: [initial],
   } = await c.query(
