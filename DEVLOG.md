@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Hold delivery reports and sender bursts for review (see #144 for current verification and status).
-- **Next** · Review the six mailbox stories under #108, then start #145 for private file storage.
+- **Stage** · Stage documents in private storage (see #145 for current verification and status).
+- **Next** · #146 adds format policy, quarantine and simulated screening before user access.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#145](https://github.com/decagondev/freshdesk-lite/issues/145) · Stage documents in private storage
+
+- The desk reserves metadata and stores synthetic bytes separately. An operator can count and clean expired uploads per workspace. The initial limit is 1 MiB per file and one hour for unlinked reservations.
+- **Verification** · Fault injection stops a transfer after publication. Concurrent retries produce one completion. Checks cover invalid hashes, corruption, cross-workspace and owner denial, blocked direct URLs, partial cleanup and a retained message reference. See the linked PR for results.
+- Stop transfers and cleanup to roll back. Preserve migration 046 and private files at the same checkpoint. Host permissions still apply. The adapter confers no public download access.
+- **Next** · #146 adds format policy, quarantine and simulated screening before user access.
 
 ## 2026-12-14 · [#144](https://github.com/decagondev/freshdesk-lite/issues/144) · Hold delivery reports and sender bursts for review
 

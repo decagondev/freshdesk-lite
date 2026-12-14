@@ -66,7 +66,7 @@ An older regression inserted a provider job directly for a second mailbox. The n
 
 ### BUG-031 · A dropped GitHub connection delayed the mailbox claim
 
-The project read failed before ownership changed. Confirmed both items were still in Todo, retried the claim and verified both assignees and statuses before creating the branch. Related to BUG-022. During the same story the board audit also received a temporary 503. Checked the live assignment and repeated the audit before running local checks.
+The project read failed before ownership changed. Confirmed both items were still in Todo, retried the claim and verified both assignees and statuses before creating the branch. Related to BUG-022. During the same story the board audit also received a temporary 503. Checked the live assignment and repeated the audit before running local checks. The same 503 recurred on #144 during the issue lookup in CI. Verified assignment and the closing reference, then retried the unchanged revision. All checks passed.
 
 
 ### BUG-030 · Bulk preview journey timed out looking for the action selector
