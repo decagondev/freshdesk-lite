@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
+import { leaveGroups } from "./groups.ts";
 import { revokeLinks } from "./contact-links.ts";
 import { verifiedRequester } from "./contacts.ts";
 import { audit } from "./audit.ts";
@@ -212,6 +213,7 @@ export function identity(
         keys,
       );
       if (!changed.rowCount) missing();
+      await leaveGroups({ c, user, trace: req.id }, keys[1]);
       await revokeLinks({ c, user, trace: req.id }, keys[1]);
       await audit(
         c,
