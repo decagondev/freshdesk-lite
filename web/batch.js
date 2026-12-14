@@ -81,6 +81,44 @@ export function batch(tickets) {
       });
       if (token !== current) return;
       output.innerHTML = `<strong>${preview.counts.eligible} of ${items.length} eligible</strong><ol>${preview.rows.map((r) => `<li>${r.number ? "#" + r.number + " · " : ""}${h(r.reason)}</li>`).join("")}</ol>`;
+      if (preview.review) {
+        const apply = document.createElement("button");
+        apply.textContent =
+          "Apply " + preview.counts.eligible + " eligible changes";
+        const key = crypto.randomUUID();
+        output.append(apply);
+        apply.onclick = async () => {
+          notice();
+          apply.disabled = true;
+          form.inert = true;
+          for (const el of inputs) el.disabled = true;
+          try {
+            const result = await api(
+              "agent/batch/commit",
+              "POST",
+              preview.review,
+              { "idempotency-key": key },
+            );
+            output.innerHTML = `<strong>${result.applied} of ${result.rows.length} applied</strong>
+             <ol>${result.rows.map((r, i) => `<li>${r.number ? "#" + r.number : "Selection " + (i + 1)} · ${h(r.reason)}</li>`).join("")}</ol>
+             <a href="${h(location.search || "/")}">Refresh queue</a>`;
+            output.focus();
+          } catch (err) {
+            if (!err.status || err.status >= 500) {
+              notice(
+                "Some changes may have been saved. Retry to check each result.",
+              );
+              apply.textContent = "Retry reviewed changes";
+              apply.disabled = false;
+            } else {
+              notice(err.message);
+              form.inert = false;
+              for (const el of inputs) el.disabled = false;
+              reset();
+            }
+          }
+        };
+      }
       output.focus();
     } catch (err) {
       notice(err.message);

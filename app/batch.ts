@@ -3,10 +3,11 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { actor, type Actor } from "./identity.ts";
 import { tx } from "./database.ts";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Problem } from "./http.ts";
-import type { Command } from "./commands.ts";
-import { assignment } from "./assignment.ts";
-import { allowed, type Ticket } from "./lifecycle.ts";
+import { command, type Command } from "./commands.ts";
+import { assignment, rosterLock } from "./assignment.ts";
+import { allowed, locked, setProperties, type Ticket } from "./lifecycle.ts";
 import { checkCompletion } from "./completion.ts";
 import { tagChanges, tagPlan } from "./tags.ts";
 
@@ -118,7 +119,25 @@ export async function assess(
     return { ...row, state: "blocked", reason: e.message };
   }
 }
+const confirmation = selection.extend({
+  expires: z.number().int().positive(),
+  proof: z.string().regex(/^[a-f0-9]{64}$/),
+});
 export function batchRoutes(app: FastifyInstance, db: Pool) {
+  // A preview is read-only. Persist acceptance only when the operator commits it.
+  const secret = randomBytes(32);
+  const sign = (user: Actor, plan: Batch, expires: number) =>
+    createHmac("sha256", secret)
+      .update(
+        JSON.stringify([
+          user.workspace_id,
+          user.id,
+          plan.items,
+          plan.change,
+          expires,
+        ]),
+      )
+      .digest();
   app.post("/v1/agent/batch/preview", async (req) => {
     const input = selection.parse(req.body);
     return tx(db, async (c) => {
@@ -145,7 +164,91 @@ export function batchRoutes(app: FastifyInstance, db: Pool) {
         rows.push(row);
         counts[row.state]++;
       }
-      return { rows, counts };
+      const plan = {
+        items: rows
+          .filter((r) => r.state === "eligible")
+          .map(({ id, version }) => ({ id, version })),
+        change: input.change,
+      };
+      const expires = Date.now() + 600000;
+      const review = plan.items.length
+        ? { ...plan, expires, proof: sign(user, plan, expires).toString("hex") }
+        : null;
+      return { rows, counts, review };
     });
+  });
+  app.post("/v1/agent/batch/commit", async (req) => {
+    const input = confirmation.parse(req.body);
+    const roles = ["agent", "admin"] as const;
+    // The batch receipt binds one request key to the reviewed eligible subset.
+    // A restarted worker can resume an accepted request without its old signing key.
+    await command(
+      db,
+      req,
+      [...roles],
+      "batch.start",
+      input,
+      async ({ user }) => {
+        if (
+          input.expires < Date.now() ||
+          !timingSafeEqual(
+            Buffer.from(input.proof, "hex"),
+            sign(user, input, input.expires),
+          )
+        )
+          throw new Problem(409, "Preview these changes again.");
+        return { accepted: true };
+      },
+      async ({ user }) => supervisor(user),
+    );
+    const rows = [];
+    for (const entry of input.items) {
+      try {
+        const result = await command(
+          db,
+          req,
+          [...roles],
+          "batch.apply:" + entry.id,
+          { entry, change: input.change },
+          async (ctx) => {
+            const ticket = await locked(ctx, entry.id, entry.version);
+            const updated = await setProperties(ctx, ticket, input.change);
+            return {
+              id: entry.id,
+              number: ticket.number,
+              version: updated.version,
+              state: "applied",
+              reason: "Applied",
+            };
+          },
+          async (ctx) => {
+            await rosterLock(ctx.c, ctx.user.workspace_id, false);
+            const current = await actor(ctx.c, req, [...roles]);
+            supervisor(current);
+            if (!(await managed(ctx, entry, true)))
+              throw new Problem(404, "Unavailable");
+          },
+        );
+        rows.push(result);
+      } catch (error) {
+        if (
+          !(error instanceof Problem) ||
+          error.statusCode >= 500 ||
+          error.statusCode === 401
+        )
+          throw error;
+        const hidden = error.statusCode === 403 || error.statusCode === 404;
+        rows.push({
+          id: entry.id,
+          state: hidden
+            ? "unavailable"
+            : error.statusCode === 412
+              ? "stale"
+              : "blocked",
+          reason: hidden ? "Unavailable" : error.message,
+        });
+      }
+    }
+    return { rows, applied: rows.filter((r) => r.state === "applied").length };
   });
 }
