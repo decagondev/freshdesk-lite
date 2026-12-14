@@ -5,6 +5,7 @@ import { command, type Command } from "./commands.ts";
 import { audit } from "./audit.ts";
 import { actor } from "./identity.ts";
 import { tx } from "./database.ts";
+import { staffAlerts, staffTarget, staffText } from "./staff-alerts.ts";
 import { localSender } from "./mail/simulator.ts";
 
 const copy = {
@@ -59,17 +60,22 @@ async function next(c: PoolClient, workspace: string | null) {
   const {
     rows: [job],
   } = await c.query(
-    `SELECT n.*,e.ticket_id,e.kind,w.customer_updates
+    `SELECT n.*,e.ticket_id,e.kind,e.version,w.customer_updates
  FROM notification_outbox n JOIN notification_events e ON (e.workspace_id,e.id)=(n.workspace_id,n.event_id)
+ JOIN tickets t ON (t.workspace_id,t.id)=(e.workspace_id,e.ticket_id)
+ JOIN members member ON (member.workspace_id,member.id)=(n.workspace_id,n.member_id)
  JOIN workspaces w ON w.id=n.workspace_id WHERE n.state='queued' AND NOT w.mail_paused
- AND ($1::uuid IS NULL OR n.workspace_id=$1) ORDER BY e.created_at,n.id LIMIT 1 FOR UPDATE OF n SKIP LOCKED`,
+ AND ($1::uuid IS NULL OR n.workspace_id=$1) ORDER BY e.created_at,n.id LIMIT 1 FOR SHARE OF w,t,member SKIP LOCKED FOR UPDATE OF n SKIP LOCKED`,
     [workspace],
   );
   if (!job) return null;
   const w = job.workspace_id;
-  const target = job.customer_updates
-    ? await customer(c, w, job.ticket_id)
-    : null;
+  const target =
+    job.audience === "staff"
+      ? await staffTarget(c, w, job.ticket_id, job.kind, job.version)
+      : job.customer_updates
+        ? await customer(c, w, job.ticket_id)
+        : null;
   const eligible =
     target?.id === job.member_id && target?.recipient === job.recipient;
   const state = eligible ? "accepted" : "suppressed";
@@ -78,7 +84,10 @@ async function next(c: PoolClient, workspace: string | null) {
     await localSender(c).send(job.id, {
       to: job.recipient,
       subject: "Support request #" + target.number,
-      text: copy[job.kind as Kind] + " Reference #" + target.number + ".",
+      text:
+        job.audience === "staff"
+          ? staffText(job.kind, job.ticket_id)
+          : copy[job.kind as Kind] + " Reference #" + target.number + ".",
       parents: [],
     });
   await c.query(
@@ -90,6 +99,7 @@ async function next(c: PoolClient, workspace: string | null) {
 }
 export const dispatchNotice = (db: Pool) => tx(db, (c) => next(c, null));
 export function notifications(app: FastifyInstance, db: Pool) {
+  staffAlerts(app, db);
   const path = "/v1/admin/notifications";
   app.get(path, async (req) => {
     const user = await actor(db, req, ["admin"]);
