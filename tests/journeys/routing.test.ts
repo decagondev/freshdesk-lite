@@ -40,3 +40,41 @@ test("admin reorders, disables and publishes rules after a dry run", async (t) =
   await preview.click();
   await expect(result).toContainText("No matching rule");
 });
+test("staff see original routing after changing priority", async (t) => {
+  const { browser, signIn, login, call } = await journey(t);
+  const header = { "idempotency-key": "routing-ui" };
+  const rule = {
+    enabled: true,
+    name: "Invoices & receipts",
+    mailbox: null,
+    contains: "invoice",
+    priority: "urgent",
+    assignee: null,
+  };
+  await call(
+    "POST",
+    "/v1/admin/routing",
+    await login("admin"),
+    { version: 0, config: { enabled: true, rules: [rule] } },
+    header,
+  );
+  await call(
+    "POST",
+    "/v1/me/tickets",
+    await login(),
+    { subject: "Missing invoice", body: "Help" },
+    header,
+  );
+  const p = await browser.newPage();
+  await signIn(p, "agent");
+  await p.getByRole("link", { name: /Missing invoice/ }).click();
+  const original = p.locator("#initial-route");
+  await expect(original).toContainText("Rule 1 · Invoices & receipts");
+  const priority = p.getByRole("combobox", { name: "Priority" });
+  await expect(priority).toHaveValue("urgent");
+  await priority.selectOption("low");
+  await p.getByText("Save changes").click();
+  await expect(p.getByText("Property history (1)")).toBeVisible();
+  await expect(original).toContainText("urgent priority");
+  await expect(priority).toHaveValue("low");
+});
