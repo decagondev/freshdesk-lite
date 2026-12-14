@@ -49,7 +49,7 @@ function properties(t) {
 function composer(t) {
   return `<div class="composer">
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
- <form id="replies">${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Send reply</button></div></form>
  <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Add private note</button></div></form></div>`;
@@ -136,6 +136,9 @@ export async function conversation(previous = {}, feedback = "") {
       const pending = {
         mode: $("#notes").hidden ? "replies" : "notes",
         properties: patch(t, Object.fromEntries(new FormData(props))),
+        files: Object.fromEntries(
+          modes.map((m) => [m, field($("#" + m), "attachment")?.files]),
+        ),
       };
       // The submitting form is disabled by bind, so read its submitted values directly.
       if (editing) pending.properties = body;
@@ -158,6 +161,7 @@ export async function conversation(previous = {}, feedback = "") {
             { "If-Match": '"' + t.version + '"', ...key(body) },
           );
           delete pending[name];
+          delete pending.files[name];
         } catch (error) {
           if (error.status !== 412) throw error;
           message =
@@ -176,5 +180,7 @@ export async function conversation(previous = {}, feedback = "") {
         if ($("#feedback")?.textContent) $("#feedback").focus();
       }
     });
+    const picker = field($("#" + name), "attachment");
+    if (picker && previous.files?.[name]) picker.files = previous.files[name];
   }
 }

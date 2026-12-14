@@ -31,11 +31,11 @@ const intake = `<section class="intake">
  <p class="hint">Please leave out passwords, payment details and private account information.</p>
  <div><button>Submit request →</button></div>
  </form></section>`;
-function layout(user: Actor | undefined, content: string) {
+function layout(user: Actor | undefined, content: string, screenshots = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Freshdesk Lite · Support</title><link rel="stylesheet" href="/assets/desk.css"><link rel="icon" href="/assets/mark.svg">
  <script type="module" src="/assets/desk.js"></script></head>
- <body data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}">
+ <body data-screenshots="${screenshots}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}">
  <a class="skip" href="#main">Skip to content</a>
  <header><a class="brand" href="/"><img alt="" width="38" height="38" src="/assets/mark.svg"> Freshdesk Lite</a>
  ${
@@ -81,6 +81,21 @@ export function web(app: FastifyInstance, pool: Pool) {
           ? '<section class="intake" id="history" aria-live="polite">Loading requests…</section>'
           : intake
         : '<div id="inbox">Loading inbox…</div>';
-    return res.type("text/html").send(layout(user, screen));
+    return res
+      .type("text/html")
+      .send(
+        layout(
+          user,
+          screen,
+          user
+            ? (
+                await pool.query(
+                  "SELECT screenshot_mode FROM workspaces WHERE id=$1",
+                  [user.workspace_id],
+                )
+              ).rows[0].screenshot_mode !== "off"
+            : false,
+        ),
+      );
   });
 }

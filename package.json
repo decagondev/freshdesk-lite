@@ -27,6 +27,7 @@
     "journal": "node ops/preview.js",
     "recovery": "node ops/recovery.ts",
     "mail:feedback": "node --env-file=.local/staging.env ops/mail-feedback.ts",
+    "screenshots": "node --env-file=.local/staging.env ops/screenshots.ts",
     "mail:send": "node --env-file=.local/staging.env ops/mail-send.ts",
     "mail:receive": "node --env-file=.local/staging.env ops/mail-receive.ts",
     "pilot:mail": "node --input-type=module -e \"import {rehearse} from './ops/mail-pilot.ts'; console.log(JSON.stringify(await rehearse(),null,2))\"",
@@ -49,6 +50,7 @@
     "html-to-text": "10.0.1",
     "pg": "8.23.1",
     "postal-mime": "4.2.1",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   }
 }

@@ -1,3 +1,4 @@
+import { attachments } from "./attachments.ts";
 import { mailEvents } from "./mail/events.ts";
 import { mailReview } from "./mail/review.ts";
 import { inbox } from "./inbox.ts";
@@ -30,6 +31,7 @@ export function service(
   app.register(async (routes) => {
     if (localMailKey) mailEvents(routes, pool, localMailKey);
     identity(routes, pool, deliver);
+    attachments(routes, pool);
     ticketRoutes(routes, pool);
     inbox(routes, pool);
     mailReview(routes, pool);
