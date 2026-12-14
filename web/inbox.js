@@ -11,11 +11,23 @@ export function options(list, current) {
     .join("");
 }
 import { availability } from "./chat.js";
+function teamFilter(groups, current) {
+  if (!groups.length && !current) return "";
+  const choices = [
+    { id: "", name: "All groups" },
+    { id: "mine", name: "My groups" },
+    { id: "none", name: "No group" },
+    ...groups,
+  ];
+  if (current && !choices.some((g) => g.id === current))
+    choices.push({ id: current, name: "Unavailable group" });
+  return `<label class="group-filter">Support group<select name="group">${choices.map((g) => `<option value="${h(g.id)}" ${current === g.id ? "selected" : ""}>${h(g.name)}</option>`).join("")}</select></label>`;
+}
 const queues = { all: "All", unassigned: "Unassigned", mine: "Mine" };
 export async function inbox() {
   const root = $("#inbox");
   const params = new URLSearchParams(location.search);
-  for (const name of ["status", "priority"])
+  for (const name of ["status", "priority", "group"])
     if (!params.get(name)) params.delete(name);
   const queue = params.get("queue") || "all";
   const result = await api("agent/tickets?" + params);
@@ -38,6 +50,7 @@ export async function inbox() {
  <section class="panel queue"><form class="row filters" method="get">
  <input type="hidden" name="queue" value="${queue}">
  <label class="search">Find a ticket<input type="search" name="q" maxlength="160" placeholder="#123 or subject" value="${h(params.get("q") || "")}"></label>
+ ${teamFilter(result.groups, params.get("group")?.toLowerCase())}
  <label>Status<select name="status"><option value="">Any status</option>${options(states, params.get("status"))}</select></label>
  <label>Priority<select name="priority"><option value="">Any priority</option>${options(priorities, params.get("priority"))}</select></label>
  <button>Apply</button><a href="/">Reset</a></form>
@@ -46,9 +59,9 @@ export async function inbox() {
    result.tickets
      .map(
        (t) => `<article class="ticket">
- <div><strong><a href="/?${h(new URLSearchParams([...params, ["ticket", t.id]]).toString())}">#${t.number} · ${h(t.subject)}</a></strong><p class="hint">${h(t.requester)} · ${date(t.updated_at)}</p></div>
+ <div><strong><a href="/?${h(new URLSearchParams([...params, ["ticket", t.id]]).toString())}">#${t.number} · ${h(t.subject)}</a></strong><p class="hint">${h(t.requester)} · ${date(t.updated_at)}${t.group_name ? " · " + h(t.group_name) : ""}</p></div>
  <div class="row">${status(t.status)}<span class="priority ${t.priority}">${t.priority}</span></div>
- <div>${t.assignee ? h(t.assignee) : t.status === "closed" ? "Unassigned" : `<button class="secondary" data-claim="${t.id}" aria-label="Claim #${t.number}">Claim</button>`}</div></article>`,
+ <div>${t.assignee ? h(t.assignee) : t.status === "closed" ? "Unassigned" : !t.eligible ? "Team members only" : `<button class="secondary" data-claim="${t.id}" aria-label="Claim #${t.number}">Claim</button>`}</div></article>`,
      )
      .join("") ||
    '<p class="empty">No tickets match these filters. <a href="/">Reset filters</a></p>'
@@ -72,7 +85,9 @@ export async function inbox() {
           { "If-Match": '"' + t.version + '"', "Idempotency-Key": key },
         );
       } catch (error) {
-        if (error.status === 412 || error.status === 409)
+        if (error.status === 422)
+          feedback = "Membership changed. Check the refreshed team queue.";
+        else if (error.status === 412 || error.status === 409)
           feedback = `Ticket #${t.number} changed before you could claim it. The queue has been refreshed.`;
         else {
           notice(

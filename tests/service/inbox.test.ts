@@ -39,3 +39,78 @@ test("filtered queues page through exact ties and preserve microseconds", async 
     400,
   );
 });
+test("Team scope precedes counts and cursor paging, including ties and stale memberships", async (t) => {
+  const { call, login, db } = await staged(t);
+  const admin = await login("admin"),
+    agent = await login("agent"),
+    south = await login("admin", "south");
+  const who = (await call("GET", "/v1/me", agent)).json().id;
+  const path = "/v1/agent/groups";
+  const body = {
+    name: "Delivery",
+    action: "create",
+    roster: [{ id: who, lead: true }],
+  };
+  const created = (
+    await call("POST", path, admin, body, { "idempotency-key": "delivery" })
+  ).json();
+  await db.query(
+    `INSERT INTO tickets (workspace_id,requester_id,subject,number,updated_at,group_id,assignee_id)
+ SELECT w.id,m.id,'Parcel',n,'2026-10-03 03:04:05.987654+00',CASE WHEN n<=27 THEN $1::uuid END,CASE WHEN n=27 THEN $2::uuid END
+ FROM workspaces w JOIN members m ON m.workspace_id=w.id CROSS JOIN generate_series(1,28) n WHERE w.slug='north' AND m.role='requester'`,
+    [created.id, who],
+  );
+  const list = async (
+    group: string,
+    queue = "unassigned",
+    cookie = agent,
+    cursor = "",
+  ) => {
+    const res = await call(
+      "GET",
+      "/v1/agent/tickets?group=" +
+        group +
+        "&queue=" +
+        queue +
+        (cursor ? "&before=" + cursor : ""),
+      cookie,
+    );
+    assert.equal(res.statusCode, 200, res.body);
+    return res.json();
+  };
+  const first = await list(created.id);
+  assert.deepEqual(first.counts, { all: 27, mine: 1, unassigned: 26 });
+  assert.deepEqual(await list("mine"), first);
+  assert.equal((await list("mine", "mine")).tickets[0].number, 27);
+  assert.equal((await list("none")).tickets[0].number, 28);
+  const second = await list(created.id, "unassigned", agent, first.next);
+  assert.deepEqual(
+    await list(created.id, "unassigned", agent, first.next),
+    second,
+  );
+  assert.equal(
+    new Set([...first.tickets, ...second.tickets].map((t) => t.id)).size,
+    26,
+  );
+  assert.equal((await list(created.id, "all", south)).counts.all, 0);
+  assert.deepEqual((await list(created.id, "all", south)).groups, []);
+  assert.equal(
+    (await list(created.id, "all", admin)).tickets[0].eligible,
+    false,
+  );
+  assert.equal(
+    (
+      await call(
+        "POST",
+        path,
+        admin,
+        { ...body, ...created, action: "update", active: true, roster: [] },
+        { "idempotency-key": "remove" },
+      )
+    ).statusCode,
+    200,
+  );
+  assert.equal((await list("mine")).counts.all, 0);
+  assert.equal((await list(created.id)).counts.unassigned, 27);
+  assert.equal((await list(created.id)).tickets[0].eligible, false);
+});
