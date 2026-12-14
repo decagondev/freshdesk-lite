@@ -38,7 +38,7 @@ const schema = z
   })
   .strict();
 export type Envelope = { body: string; signature: string };
-function mac(secret: Buffer, body: string) {
+export function mac(secret: Buffer, body: string) {
   return createHmac("sha256", secret).update(body).digest();
 }
 export function sign(job: Job, secret: Buffer): Envelope {

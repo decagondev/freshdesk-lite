@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Separate private service notes from reviewed public replies (see #153 for current verification and status).
-- **Next** · #154 adds scoped event subscriptions and controlled replay.
+- **Stage** · Deliver signed change references to scoped local subscribers (see #154 for current verification and status).
+- **Next** · #155 rehearses cross-channel recovery, access boundaries and latency for the W7 exit.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#154](https://github.com/decagondev/freshdesk-lite/issues/154) · Deliver signed change references to scoped local subscribers
+
+- Administrators can subscribe an active reader to one record type, pause delivery, rotate signing keys, reconcile missed acknowledgements and replay the same event. Revocation or removal cancels outstanding work.
+- **Verification** · Check team transfer and workspace isolation, signature rotation, an offline receiver, duplicate attempts after a lost acknowledgement and cancellation before dispatch. Exercise recovery on a mobile screen. See the linked PR for results.
+- The simulated receiver holds independent receipts and uses ephemeral signing keys. Pause and reconcile before removal. Live delivery and persistent signing remain open under #189.
+- **Next** · #155 rehearses cross-channel recovery, access boundaries and latency for the W7 exit.
 
 ## 2026-12-14 · [#153](https://github.com/decagondev/freshdesk-lite/issues/153) · Separate private service notes from reviewed public replies
 
