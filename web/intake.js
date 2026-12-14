@@ -1,5 +1,5 @@
 import { $, h, api, field } from "./common.js";
-import { control, convert } from "./answers.js";
+import { control, convert, linkChoices } from "./answers.js";
 
 export function intakeFields() {
   const form = $("#intake");
@@ -29,6 +29,7 @@ export function intakeFields() {
     root.innerHTML = (current?.fields ?? [])
       .map((f) => control(f, drafts.get(f.id)))
       .join("");
+    linkChoices(form, current?.fields ?? []);
   }
   function chooser() {
     const root = $("#request-type");

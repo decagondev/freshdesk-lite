@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Command } from "./commands.ts";
 import { validValue } from "./fields.ts";
+import { dependentEdits } from "./dependencies.ts";
 import { forms } from "./forms.ts";
 import { Problem } from "./http.ts";
 
@@ -41,19 +42,21 @@ export async function writeAnswers(
       )
       .map((f) => [f.id, f]),
   );
-  for (const [id, value] of Object.entries(values)) {
+  const existing = await c.query(
+    "SELECT field_id,value FROM ticket_answers WHERE workspace_id=$1 AND ticket_id=$2",
+    [w, ticket.id],
+  );
+  const prior: Answers = Object.fromEntries(
+    existing.rows.map((r) => [r.field_id, r.value]),
+  );
+  const edits = dependentEdits([...fields.values()], prior, values);
+  for (const [id, value] of Object.entries(edits)) {
     const field = fields.get(id);
     if (!field) throw new Problem(422, "Unknown or unavailable field.");
     if (value !== null && !validValue(field, value))
       throw new Problem(422, "Check the value for " + field.label + ".");
     const keys = [w, ticket.id, id];
-    const {
-      rows: [old],
-    } = await c.query(
-      "SELECT value FROM ticket_answers WHERE workspace_id=$1 AND ticket_id=$2 AND field_id=$3",
-      keys,
-    );
-    if ((old?.value ?? null) === value) continue;
+    if ((prior[id] ?? null) === value) continue;
     if (value === null)
       await c.query(
         "DELETE FROM ticket_answers WHERE workspace_id=$1 AND ticket_id=$2 AND field_id=$3",
@@ -73,11 +76,12 @@ export async function writeAnswers(
         ticket.version,
         expected,
         user.id,
-        JSON.stringify(old?.value),
+        JSON.stringify(prior[id]),
         value === null ? null : JSON.stringify(value),
       ],
     );
   }
+  return Object.keys(edits);
 }
 
 // Only used inside the staff timeline query. Hidden field values never enter the response.

@@ -32,3 +32,18 @@ Each pass used ten concurrent signed-in readers and 10,000 tickets in the measur
 ## Recovery
 
 Pause simulated sending before a rollback. Turn off customer updates and staff alerts, select the simple default and retire the configured types. Retire a group only after reviewing its active assignments. This returns active work to the unassigned queue. Keep all revisions, change events and receipts. Recheck the original request and answer history, compare recipient counts and confirm that no deliveries were replayed. This establishes local behaviour only. The separate live verification issues stay open.
+## Dependent choices
+
+In Workflows, add single-choice fields to one request type. Publish the parent before adding its children. Choose **Depends on** and map each child key to a parent key. Three levels are supported. The position controls display order independently of these relationships.
+
+| Field | Depends on | Example line |
+| --- | --- | --- |
+| Product | Independent | `desk = Desktop` |
+| Module | Product | `desk/editor = Editor` |
+| Area | Module | `editor/print = Printing` |
+
+Keep keys unique within a field. Rename labels without changing keys. Public choices can depend only on public parents. A required child applies when its parent has a selected branch with available choices. Make the parent required too if a path is mandatory.
+
+Changing a parent clears incompatible answers under it and records each removal at the same ticket version. An explicitly mismatched pair fails the entire save. Review refreshed choices when a form changes while it is open.
+
+To stop offering an option, prefix the line with `!`, for example `!editor/print = Printing`. Retire children first. Keep at least one available choice or retire the whole field. Existing keys remain attached to their original branch and recorded answers remain in history. To restore a branch, reactivate the parent first and remove the prefix from each choice in turn. Keep the form revisions and answer history on rollback.

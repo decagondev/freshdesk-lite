@@ -22,7 +22,10 @@ export async function publicForm(db: Pool, w: string) {
           label: f.label,
           kind: f.kind,
           ...(f.kind === "choice"
-            ? { options: f.options }
+            ? {
+                parent_id: f.parent_id,
+                options: f.options.filter((o) => !o.retired),
+              }
             : f.kind === "number"
               ? { min: f.min, max: f.max }
               : f.kind === "text"

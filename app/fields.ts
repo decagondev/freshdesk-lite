@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Pool } from "pg";
 import type { FastifyInstance } from "fastify";
 import { command } from "./commands.ts";
-import { lockForm, publishForm } from "./forms.ts";
+import { checkReferences, checkTree } from "./dependencies.ts";
+import { forms, lockForm, publishForm } from "./forms.ts";
 import { Problem } from "./http.ts";
 
 const label = z
@@ -11,8 +12,11 @@ const label = z
   .min(1)
   .max(80)
   .regex(/^[^\r\n\0]+$/);
+const key = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
 const option = z.strictObject({
-  key: z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/),
+  key,
+  parent: key.optional(),
+  retired: z.boolean().optional(),
   label,
 });
 const common = {
@@ -44,6 +48,7 @@ const field = z
     z.strictObject({
       ...common,
       kind: z.literal("choice"),
+      parent_id: z.uuid().toLowerCase().optional(),
       options: z.array(option).min(1).max(100),
     }),
   ])
@@ -87,7 +92,7 @@ export function validValue(f: Definition, value: unknown): boolean {
     case "checkbox":
       return typeof value === "boolean";
     case "choice":
-      return f.options.some((o) => o.key === value);
+      return f.options.some((o) => o.key === value && !o.retired);
   }
 }
 
@@ -120,10 +125,17 @@ export function fieldRoutes(app: FastifyInstance, db: Pool) {
             "Retire this field and add a new kind separately.",
           );
         const { rows } = await c.query(
-          "SELECT DISTINCT value FROM ticket_answers WHERE workspace_id=$1 AND field_id=$2",
-          [w, input.id],
+          `SELECT DISTINCT value FROM ticket_answers WHERE workspace_id=$1 AND field_id=$2
+ UNION SELECT next_value FROM answer_changes WHERE workspace_id=$1 AND field_id=$2 AND $3::boolean AND next_value IS NOT NULL`,
+          [w, input.id, next.kind === "choice"],
         );
-        if (rows.some((r) => !validValue(next, r.value)))
+        if (next.kind === "choice" && old.definition.kind === "choice")
+          checkReferences(
+            old.definition,
+            next,
+            rows.map((r) => r.value),
+          );
+        else if (rows.some((r) => !validValue(next, r.value)))
           throw new Problem(
             422,
             "These limits or choices would invalidate existing answers.",
@@ -150,6 +162,12 @@ export function fieldRoutes(app: FastifyInstance, db: Pool) {
               "INSERT INTO ticket_fields(workspace_id,type_id,definition) VALUES($1,$2,$3) RETURNING id",
               [...keys, next],
             );
+        if (next.kind === "choice")
+          checkTree(
+            (await forms(c, w)).fields.filter(
+              (f) => f.type_id === input.type_id,
+            ),
+          );
         return publishForm(ctx, published.id);
       } catch (error) {
         if ((error as { code?: string }).code === "23505")

@@ -10,8 +10,8 @@ export function control(f, value = f.value) {
             { key: "true", label: "Yes" },
             { key: "false", label: "No" },
           ]
-        : f.options;
-    return `<label>${label}<select name="${name}"><option value="">No answer</option>${list.map((o) => `<option value="${h(o.key)}" ${String(value ?? "") === o.key ? "selected" : ""}>${h(o.label)}</option>`).join("")}</select></label>`;
+        : f.options.filter((o) => !o.retired || o.key === value);
+    return `<label>${label}<select name="${name}"><option value="">No answer</option>${list.map((o) => `<option value="${h(o.key)}" ${String(value ?? "") === o.key ? "selected" : ""}>${h(o.label)}${o.retired ? " (retired)" : ""}</option>`).join("")}</select></label>`;
   }
   const limits =
     f.kind === "number"
@@ -21,8 +21,47 @@ export function control(f, value = f.value) {
         : "";
   return `<label>${label}<input type="${f.kind}" name="${name}" value="${safe}" ${limits}></label>`;
 }
+// Rebuild from the roots, including after a refresh or a conflicting edit.
+export function linkChoices(form, fields) {
+  const choices = fields.filter(
+    (f) => f.kind === "choice" && f.active !== false,
+  );
+  const input = (f) => field(form, "answer_" + f.id);
+  const update = (f) => {
+    const el = input(f);
+    if (!el) return;
+    const current = el.value;
+    const parent = f.parent_id
+      ? field(form, "answer_" + f.parent_id)?.value
+      : undefined;
+    const available = f.options.filter(
+      (o) =>
+        o.parent === parent &&
+        (!o.retired || (o.key === f.value && o.key === current)),
+    );
+    el.replaceChildren(
+      new Option(
+        f.parent_id && !parent ? "Choose the parent first" : "No answer",
+        "",
+      ),
+    );
+    for (const o of available) {
+      const option = new Option(
+        o.label + (o.retired ? " (retired)" : ""),
+        o.key,
+      );
+      el.add(option);
+      if (current === o.key) el.value = current;
+    }
+    el.disabled = !available.length;
+    for (const child of choices.filter((x) => x.parent_id === f.id))
+      update(child);
+  };
+  for (const f of choices) if (input(f)) input(f).onchange = () => update(f);
+  for (const f of choices.filter((x) => !x.parent_id)) update(f);
+}
 export function convert(f, value) {
-  if (value === "") return null;
+  if (value == null || value === "") return null;
   if (f.kind === "checkbox") return value === "true";
   if (f.kind === "number") return Number(value);
   return value;
@@ -61,6 +100,7 @@ export function restore(form, t, previous) {
     const input = field(form, "answer_" + id);
     if (input) input.value = value ?? "";
   }
+  linkChoices(form, t.fields ?? []);
   const type = field(form, "type_id");
   if (!type) return;
   const update = () => {

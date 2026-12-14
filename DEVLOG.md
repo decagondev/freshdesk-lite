@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Enforce staff visibility across linked work (see #134 for current verification and status).
-- **Next** · #135 adds dependent choices to agent and portal forms.
+- **Stage** · Publish three levels of dependent choices (see #135 for current verification and status).
+- **Next** · #136 adds indexed answer filters to queues and saved views.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#135](https://github.com/decagondev/freshdesk-lite/issues/135) · Publish three levels of dependent choices
+
+- Administrators can link choices on the same form using stable keys. Both the portal and desk clear incompatible answers when a parent changes. A single save records the removals and rejects explicitly mismatched selections.
+- **Verification** · Changed a product during mobile intake and again on the desk. Tested a stale form, replay, a retired option, conditional completion, conflicting submissions, cycles, depth limits and separate types and workspaces. See the linked PR for results.
+- Retire branches from the leaves upwards. Keep historical keys and revisions. Reactivate parents first to restore a branch.
+- **Next** · #136 adds indexed answer filters to queues and saved views.
 
 ## 2026-12-14 · [#134](https://github.com/decagondev/freshdesk-lite/issues/134) · Enforce staff visibility across linked work
 
