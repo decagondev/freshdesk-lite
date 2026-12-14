@@ -1,3 +1,12 @@
+import {
+  parseParts,
+  publishParts,
+  reserveParts,
+  snapshot,
+  type Part,
+} from "../files/mail.ts";
+import { policy, type Policy } from "../files/screening.ts";
+import type { ObjectStore, Stored } from "../files/storage.ts";
 import { deliveryReport } from "./intake.ts";
 import { participants, externalParticipants } from "./participants.ts";
 import { scan, type Scanned } from "../attachments.ts";
@@ -27,7 +36,7 @@ export function localReader(db: Pool) {
     },
   };
 }
-export async function extract(receipt: Receipt, mode = "off") {
+export async function extract(receipt: Receipt, mode = "off", p?: Policy) {
   const email = await parseMail(receipt.raw);
   // A delivery report is never proof of a bounce. Only reconciled provider feedback changes suppression.
   if (email.headers.some((h) => deliveryReport(h.key, h.value)))
@@ -65,15 +74,21 @@ export async function extract(receipt: Receipt, mode = "off") {
           ],
         }).trim()
       : "");
+  const documents = p && p.mode !== "off" && email.attachments.length;
   const unsupported =
-    (email.attachments.length > 0 && mode === "off") ||
+    (email.attachments.length > 0 && mode === "off" && !documents) ||
     !text ||
     text.length > 10000 ||
     subject.length > 160 ||
     JSON.stringify([text, subject, headers]).includes("\\u0000");
   if (unsupported) return { reason: "unsupported_content", content: null };
   let attachment: Scanned | undefined;
-  if (email.attachments.length) {
+  let uploads: Part[] | undefined;
+  if (documents && p) {
+    const result = await parseParts(email.attachments, p);
+    if (result.reason) return { reason: result.reason, content: null };
+    uploads = result.uploads;
+  } else if (email.attachments.length) {
     const part = email.attachments[0];
     attachment =
       email.attachments.length !== 1 || typeof part.content === "string"
@@ -89,6 +104,7 @@ export async function extract(receipt: Receipt, mode = "off") {
           );
   }
   return {
+    uploads,
     reason: address ? null : "sender_review",
     content: {
       address,
@@ -117,8 +133,16 @@ export async function fetchNext(
   db: Pool,
   provider: Pick<MailProvider, "fetch">,
   timeout = 3000,
+  store?: ObjectStore,
 ) {
-  return tx(db, async (c) => {
+  let pending:
+    | {
+        row: { id: string; workspace_id: string };
+        files: Stored[];
+        uploads: Part[];
+      }
+    | undefined;
+  const result = await tx(db, async (c) => {
     const {
       rows: [row],
     } =
@@ -149,12 +173,14 @@ export async function fetchNext(
       } = await c.query("SELECT screenshot_mode FROM workspaces WHERE id=$1", [
         row.workspace_id,
       ]);
-      const parsed = await extract(receipt, workspace.screenshot_mode).catch(
-        () => ({
-          reason: "invalid_message",
-          content: null,
-        }),
-      );
+      const parsed = await extract(
+        receipt,
+        workspace.screenshot_mode,
+        await policy(c, row.workspace_id),
+      ).catch(() => ({
+        reason: "invalid_message",
+        content: null,
+      }));
       reason = parsed.reason;
       content = parsed.content;
       if (content)
@@ -164,6 +190,12 @@ export async function fetchNext(
           content.participants,
         );
       if (reason) state = "held";
+      else if (content && "uploads" in parsed && parsed.uploads?.length) {
+        const files = await reserveParts(c, row, parsed.uploads);
+        pending = { row, files, uploads: parsed.uploads };
+        content = { ...content, files: files.map(snapshot) };
+        state = "queued";
+      }
     }
     await c.query(
       `UPDATE inbound_mail SET attempts=attempts+1,state=$2,reason=$3,content=$4,
@@ -180,4 +212,7 @@ export async function fetchNext(
     );
     return { id: row.id, state, reason };
   });
+  if (pending)
+    return publishParts(db, pending.row, pending.files, pending.uploads, store);
+  return result;
 }

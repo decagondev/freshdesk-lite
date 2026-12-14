@@ -119,6 +119,7 @@ export async function postMessage(
   version?: number,
   attachment?: Upload,
   approved?: Approval,
+  store?: ObjectStore,
 ) {
   const { c, user, trace } = ctx;
   const { workspace_id: w } = user;
@@ -177,7 +178,7 @@ export async function postMessage(
     await queueMessage(ctx, id, ticket.requester_id, msg.id);
   const outbox =
     !customer && !note && ticket.source === "email"
-      ? await enqueue(ctx, ticket, msg.id, text, approved)
+      ? await enqueue(ctx, ticket, msg.id, text, approved, store)
       : null;
   if (customer) await alertStaff(ctx, id, changed.version, "customer_reply");
   if (!customer && !note)
@@ -203,7 +204,12 @@ export function ticketRoutes(
     const id = ticketId(req.params);
     const version = matchVersion(req.headers["if-match"]);
     const input = z
-      .strictObject({ body, cc: copies, quote: z.uuid().optional() })
+      .strictObject({
+        body,
+        cc: copies,
+        quote: z.uuid().optional(),
+        documents: documentIds.optional(),
+      })
       .parse(req.body);
     return command(
       db,
@@ -219,6 +225,8 @@ export function ticketRoutes(
           input.cc,
           undefined,
           input.quote,
+          input.documents,
+          store,
         );
         return {
           ...review,
@@ -277,6 +285,7 @@ export function ticketRoutes(
             version,
             input.attachment,
             input.approval,
+            store,
           );
           if (input.documents)
             await linkDocuments(

@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { alternatives } from "./format.ts";
+import { maxMailBytes } from "../files/mail.ts";
+import { description, digest } from "../files/storage.ts";
+import { alternatives, mixed } from "./format.ts";
 import { z } from "zod";
 import {
   domain,
@@ -53,12 +55,35 @@ export class SimulatedMail implements MailProvider {
         "In-Reply-To: " + mail.parents.at(-1),
         "References: " + mail.parents.join(" "),
       );
+    const body = mail.html
+      ? alternatives(ref, mail.text, mail.html)
+      : ["Content-Type: text/plain; charset=utf-8", "", mail.text];
+    if (mail.files || mail.attachments) {
+      if (
+        !mail.html ||
+        !mail.files?.length ||
+        mail.files.length !== mail.attachments?.length
+      )
+        throw Error("Missing reviewed files");
+      for (const [i, f] of mail.attachments.entries()) {
+        const { name, mime, bytes, digest: hash } = mail.files[i];
+        description.parse({ name, mime, bytes, digest: hash });
+        const data = Buffer.from(f.base64, "base64");
+        if (
+          name !== f.name ||
+          mime !== f.mime ||
+          bytes !== data.length ||
+          digest(data) !== hash ||
+          data.toString("base64") !== f.base64
+        )
+          throw Error("Changed document");
+      }
+    }
     const raw = [
       ...headers,
-      ...(mail.html
-        ? alternatives(ref, mail.text, mail.html)
-        : ["Content-Type: text/plain; charset=utf-8", "", mail.text]),
+      ...(mail.attachments ? mixed(ref, body, mail.attachments) : body),
     ].join("\r\n");
+    if (Buffer.byteLength(raw) > maxMailBytes) throw Error("Message too large");
     this.messages.set(result.providerId, {
       providerId: result.providerId,
       recipient: mail.to,

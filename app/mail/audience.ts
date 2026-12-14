@@ -3,6 +3,9 @@ import { z } from "zod";
 import type { Command } from "../commands.ts";
 import type { Ticket } from "../lifecycle.ts";
 import { Problem } from "../http.ts";
+import { available, documentIds } from "../files/access.ts";
+import { snapshot, checkSize } from "../files/mail.ts";
+import type { ObjectStore } from "../files/storage.ts";
 import { quotation } from "./format.ts";
 import { advice } from "./feedback.ts";
 
@@ -17,6 +20,7 @@ export const copies = z
   .max(10);
 export const approval = z.strictObject({
   cc: copies,
+  documents: documentIds.optional(),
   quote: z.uuid().optional(),
   expires: z.number().int().positive(),
   confirm: z.string().regex(/^[a-f0-9]{64}$/),
@@ -26,13 +30,16 @@ const key = randomBytes(32);
 
 // Local previews are short lived. A service restart requires another review but cannot invalidate an accepted receipt.
 export async function audience(
-  { c, user }: Command,
+  ctx: Command,
   ticket: Ticket,
   text: string,
   requested: string[],
   approved?: Approval,
   quote = approved?.quote,
+  documents = approved?.documents,
+  store?: ObjectStore,
 ) {
+  const { c, user } = ctx;
   if (ticket.source !== "email" || ticket.status === "closed")
     throw new Problem(409, "Review an open email conversation.");
   const w = user.workspace_id;
@@ -75,6 +82,10 @@ export async function audience(
   const expires = approved?.expires ?? Date.now() + 600000;
   const from: string = box.sender;
   const history = await quotation(c, ticket, quote, to, cc);
+  const files = documents
+    ? (await available(ctx, documents, store)).map(snapshot)
+    : undefined;
+  if (files) checkSize(files, text, history?.body);
   const digest = createHmac("sha256", key)
     .update(
       JSON.stringify([
@@ -88,6 +99,7 @@ export async function audience(
         cc,
         text,
         history,
+        files,
         expires,
       ]),
     )
@@ -104,6 +116,13 @@ export async function audience(
     to,
     excluded,
     history,
-    approval: { cc, quote, expires, confirm: digest.toString("hex") },
+    files,
+    approval: {
+      cc,
+      quote,
+      documents,
+      expires,
+      confirm: digest.toString("hex"),
+    },
   };
 }

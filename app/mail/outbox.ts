@@ -5,6 +5,9 @@ import { audit } from "../audit.ts";
 import type { Command } from "../commands.ts";
 import type { Ticket } from "../lifecycle.ts";
 import { formatReply } from "./format.ts";
+import { attach } from "../files/access.ts";
+import { deliveryFiles } from "../files/mail.ts";
+import type { ObjectStore } from "../files/storage.ts";
 import { audience, type Approval } from "./audience.ts";
 import { reconcile, advice } from "./feedback.ts";
 import { Problem } from "../http.ts";
@@ -21,6 +24,7 @@ export async function enqueue(
   msg: string,
   text: string,
   approved?: Approval,
+  store?: ObjectStore,
 ) {
   const w = user.workspace_id;
   const mailbox = ticket.mailbox;
@@ -28,6 +32,7 @@ export async function enqueue(
     from,
     to,
     history,
+    files,
     approval: { cc },
   } = await audience(
     { c, trace, user },
@@ -35,7 +40,11 @@ export async function enqueue(
     text,
     approved?.cc ?? [],
     approved,
+    undefined,
+    undefined,
+    store,
   );
+  if (files) await attach({ c, user, trace }, files, msg);
   const { rows } = await c.query(
     `SELECT l.internet_id FROM mail_links l
  WHERE l.workspace_id=$1 AND l.mailbox=$2 AND l.ticket_id=$3
@@ -49,6 +58,7 @@ export async function enqueue(
       from,
       to: recipient,
       ...(cc.length ? { visibleTo: to, cc } : {}),
+      ...(files ? { files } : {}),
       subject: "Re: " + ticket.subject,
       ...formatReply(
         text,
@@ -111,25 +121,46 @@ async function claim(db: Pool) {
     return job;
   });
 }
-export async function dispatch(db: Pool, provider: Pick<MailProvider, "send">) {
+export async function dispatch(
+  db: Pool,
+  provider: Pick<MailProvider, "send">,
+  store?: ObjectStore,
+) {
   const job = await claim(db);
   if (!job) return null;
   const blocked = await db.query(
     "SELECT reason FROM mail_suppression WHERE workspace_id=$1 AND recipient=$2",
     [job.workspace_id, job.payload.to],
   );
-  if (blocked.rowCount) {
+  let attachments;
+  if (job.payload.files) {
+    try {
+      attachments = await deliveryFiles(db, job, job.payload.files, store);
+    } catch {
+      return { id: job.id, state: "uncertain" };
+    }
+  }
+  if (blocked.rowCount || attachments === null) {
     await db.query(
       "UPDATE mail_outbox SET state='suppressed',next_attempt=NULL WHERE id=$1 AND state='uncertain' AND attempts=$2",
       [job.id, job.attempts],
     );
-    return { id: job.id, state: "suppressed", action: advice };
+    return {
+      id: job.id,
+      state: "suppressed",
+      action: blocked.rowCount
+        ? advice
+        : "Document unavailable. Review the reply.",
+    };
   }
   let timer: NodeJS.Timeout | undefined;
   let accepted: Accepted;
   try {
     accepted = await Promise.race([
-      provider.send(job.id, job.payload),
+      provider.send(
+        job.id,
+        attachments ? { ...job.payload, attachments } : job.payload,
+      ),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(Error("Timeout")), 5000);
       }),

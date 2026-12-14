@@ -92,7 +92,8 @@ function bind(form, submit) {
   if (
     document.body.dataset.documents &&
     (["intake", "reply", "notes"].includes(form.id) ||
-      form.hasAttribute("data-screenshot"))
+      form.hasAttribute("data-screenshot") ||
+      form.hasAttribute("data-mail-files"))
   ) {
     const label = document.createElement("label");
     label.innerHTML = `Documents (optional)<input type="file" data-files multiple><span class="hint">Up to 3 synthetic files · ${h(document.body.dataset.documents)} · ${Number(document.body.dataset.documentLimit).toLocaleString()} bytes each. ${form.id === "notes" ? "Private to staff." : "Shared with this conversation."}</span>`;

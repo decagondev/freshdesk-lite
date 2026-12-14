@@ -123,7 +123,7 @@ function composer(t) {
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
  <div id="reply-tools"></div>
  ${t.source === "email" ? `<p>From · ${h(t.reply_identity?.sender ?? "Unavailable")}<br>Receiving mailbox · ${h(t.mailbox ?? "Unavailable")}</p>` : ""}
- <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}${t.messaging ? `<p class="hint">Simulated messaging · ${t.messaging.reason ? h(t.messaging.reason) : "Eligible until " + date(t.messaging.until)}. Plain text only.</p>` : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ <form id="replies" ${t.source === "portal" ? "data-screenshot" : t.source === "email" ? "data-mail-files" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}${t.messaging ? `<p class="hint">Simulated messaging · ${t.messaging.reason ? h(t.messaging.reason) : "Eligible until " + date(t.messaging.until)}. Plain text only.</p>` : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  ${
    t.source === "email"
      ? `<label>CC (optional)<input id="copies" type="email" multiple maxlength="2560" autocomplete="off" aria-describedby="copy-help"></label>
@@ -298,7 +298,11 @@ export async function conversation(previous = {}, feedback = "") {
     review = null;
     $("#audience").replaceChildren();
     $("#replies button").textContent =
-      copies.value.trim() || quote.value ? "Review recipients" : "Send reply";
+      copies.value.trim() ||
+      quote.value ||
+      $("#replies [data-files]")?.files.length
+        ? "Review recipients"
+        : "Send reply";
   }
   if (copies) {
     copies.readOnly = Boolean(paused || t.suppressed);
@@ -351,13 +355,17 @@ export async function conversation(previous = {}, feedback = "") {
             : "Reply posted.";
       try {
         try {
-          if (name === "replies" && (copies?.value.trim() || quote?.value)) {
+          if (
+            name === "replies" &&
+            (copies?.value.trim() || quote?.value || (copies && body.documents))
+          ) {
             const selection = {
               body: body.body,
               cc: copies.value.trim()
                 ? copies.value.split(",").map((address) => address.trim())
                 : [],
               quote: quote.value || undefined,
+              documents: body.documents,
             };
             const fingerprint = JSON.stringify(selection);
             if (review?.fingerprint !== fingerprint) {
@@ -370,6 +378,12 @@ export async function conversation(previous = {}, feedback = "") {
               const cc = preview.approval.cc.join(", ") || "None";
               $("#audience").innerHTML =
                 `<p><strong>Review before sending</strong><br>To · ${h(preview.to)}<br>CC · ${h(cc)}</p>${preview.excluded.length ? `<p>Excluded (already addressed, mailbox or blocked) · ${h(preview.excluded.join(", "))}</p>` : ""}`;
+              if (preview.files) {
+                $("#audience").insertAdjacentHTML(
+                  "beforeend",
+                  `<p>Files for To and CC</p><ul>${preview.files.map((f) => `<li>${h(f.name)} · ${f.bytes} bytes</li>`).join("")}</ul>`,
+                );
+              }
               if (preview.quotation) {
                 const { body, recipients } = preview.quotation;
                 $("#audience").insertAdjacentHTML(
@@ -381,6 +395,7 @@ export async function conversation(previous = {}, feedback = "") {
               return;
             }
             body.approval = review.approval;
+            delete body.documents;
           }
           await api(
             path + (editing ? "" : "/" + name),
@@ -420,6 +435,10 @@ export async function conversation(previous = {}, feedback = "") {
     const documents = $("#" + name + " [data-files]");
     if (documents && previous.documents?.[name])
       documents.files = previous.documents[name];
+    if (name === "replies" && copies && documents) {
+      documents.disabled = copies.readOnly;
+      resetReview();
+    }
     const picker = field($("#" + name), "attachment");
     if (picker && previous.files?.[name]) picker.files = previous.files[name];
   }

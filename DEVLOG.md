@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Share portal files with short-lived download access (see #147 for current verification and status).
-- **Next** · #148 adds reviewed attachments to simulated incoming and outgoing mail.
+- **Stage** · Review attachments and recipients together in email (see #148 for current verification and status).
+- **Next** · Review file exchange under #109 and start #149 for reliable delayed actions.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#148](https://github.com/decagondev/freshdesk-lite/issues/148) · Review attachments and recipients together in email
+
+- Incoming MIME documents are screened before linking. Outgoing review binds the recipient list, reply and file digests together. Dispatch rechecks access while loading files. The simulated message limit is 2 MiB including encoding.
+- **Verification** · Compare decoded multipart fixtures and replay duplicate events and lost acknowledgements. Reject changed recipients, removed access, private files, oversize mail and unavailable screening. Replace an attachment in the browser and confirm again. See the linked PR for results.
+- Pause routing and dispatch, disable documents and reconcile uncertain receipts before rollback. The simulator retains synthetic MIME receipts. Real transport and scanning remain unverified.
+- **Next** · Review file exchange under #109 and start #149 for reliable delayed actions.
 
 ## 2026-12-14 · [#147](https://github.com/decagondev/freshdesk-lite/issues/147) · Share portal files with short-lived download access
 
