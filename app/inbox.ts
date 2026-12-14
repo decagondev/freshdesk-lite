@@ -1,3 +1,4 @@
+import { reminderFlag } from "./schedule/waiting.ts";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -73,7 +74,7 @@ export function inbox(app: FastifyInstance, db: Pool) {
       AND ($3::text IS NULL OR status=$3 OR status_id::text=$3) AND ($4::text IS NULL OR priority=$4)
       AND (CASE WHEN $8::text IS NOT NULL THEN number::text=$8 ELSE strpos(lower(subject),lower($9::text))>0 END)
    ), page AS (
-    SELECT ${ticketTags},t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,d.label AS status_label,
+    SELECT ${reminderFlag},${ticketTags},t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,d.label AS status_label,
       (t.group_id IS NULL OR coalesce(g.joined,false)) AS eligible,
       to_char(t.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
       r.name AS requester,a.name AS assignee

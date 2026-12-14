@@ -5,8 +5,10 @@ import { actor } from "../identity.ts";
 import { command } from "../commands.ts";
 import { audit } from "../audit.ts";
 import { missing } from "../http.ts";
+import { waitingRoutes } from "./waiting.ts";
 import { schedule } from "./queue.ts";
 export function scheduleRoutes(app: FastifyInstance, db: Pool) {
+  waitingRoutes(app, db);
   const path = "/v1/admin/schedule";
   app.get(path, async (req) => {
     const { workspace_id: w } = await actor(db, req, ["admin"]);

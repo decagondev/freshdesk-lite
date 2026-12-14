@@ -36,3 +36,51 @@ test("an administrator queues, pauses and resumes a harmless delayed check", asy
     0,
   );
 });
+test("workflow preview and publication flag a waiting ticket to staff only", async (t) => {
+  const s = await journey(t);
+  const { executeWaiting } = await import("../../app/schedule/apply.ts");
+  const page = await s.browser.newPage({
+    viewport: { width: 380, height: 810 },
+  });
+  await s.signIn(page, "admin");
+  await page.getByRole("link", { name: "Workflows" }).click();
+  await page.getByText("Waiting and resolution rules").click();
+  const form = page.locator("#rule-remind");
+  await form.getByLabel("Reminder setting").selectOption("on");
+  await form.getByLabel("Elapsed hours").fill("24");
+  await form.getByText("Preview from now").click();
+  await expect(form).toContainText("24 elapsed hours");
+  await form.getByText("Save rule").click();
+  await expect(page.locator("#schedule-feedback")).toContainText("Rule saved");
+  const owner = await s.login(),
+    agent = await s.login("agent");
+  const w = (await s.call("GET", "/v1/me", owner)).json().workspace_id;
+  const { id } = (
+    await s.call(
+      "POST",
+      "/v1/me/tickets",
+      owner,
+      { subject: "Waiting case", body: "Details" },
+      { "idempotency-key": "create" },
+    )
+  ).json();
+  await s.call(
+    "PATCH",
+    "/v1/agent/tickets/" + id,
+    agent,
+    { status: "pending" },
+    { "if-match": '"1"', "idempotency-key": "wait" },
+  );
+  expect(
+    await runNext(
+      s.db,
+      w,
+      executeWaiting,
+      () => new Date(Date.now() + 90000000),
+    ),
+  ).toBe("done");
+  await page.getByRole("link", { name: "Inbox", exact: true }).click();
+  await expect(page.getByText(/Follow-up due/)).toBeVisible();
+  await page.getByRole("link", { name: /Waiting case/ }).click();
+  await expect(page.getByText(/Review this waiting request/)).toBeVisible();
+});
