@@ -6,6 +6,7 @@ import { tx } from "./database.ts";
 import { Problem } from "./http.ts";
 import type { Actor, DeliverLogin } from "./identity.ts";
 import { createTicket, creation } from "./tickets.ts";
+import { chatDigest, staffed } from "./chat.ts";
 import { audit } from "./audit.ts";
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -66,6 +67,7 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
  <form id="message" hidden><label>Verification code<input name="code" required maxlength="32" autocomplete="one-time-code"></label>
  <label>Subject<input name="subject" required maxlength="160"></label>
  <label>Message<textarea name="body" required rows="4" maxlength="10000"></textarea></label>
+ <label class="row"><input type="checkbox" name="chat">Chat now if an agent is available</label>
  <button>Submit request</button><button type="button" id="reset" class="secondary">Use another email</button></form></section>
  <p class="spaced"><a href="/" target="_blank" rel="noopener">Open support portal</a></p></main></body></html>`);
   });
@@ -83,11 +85,14 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
   });
   app.post("/v1/widget/request", limited, async (req) => {
     const input = proof
-      .extend({ request: creation.omit({ attachment: true }) })
+      .extend({
+        request: creation.omit({ attachment: true }),
+        chat: z.uuid().optional(),
+      })
       .parse(req.body);
     return tx(db, async (c) => {
       const { member, digest } = await verifyVisitor(c, input);
-      const fingerprint = hash(JSON.stringify(input.request));
+      const fingerprint = hash(JSON.stringify([input.request, input.chat]));
       if (member.ticket_id) {
         if (member.fingerprint !== fingerprint)
           throw new Problem(409, "Request already sent. Get a fresh code.");
@@ -97,14 +102,27 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
           "SELECT number FROM tickets WHERE workspace_id=$1 AND id=$2",
           [member.workspace_id, member.ticket_id],
         );
+        if (input.chat) {
+          const found = await c.query(
+            "SELECT 1 FROM chat_sessions WHERE workspace_id=$1 AND ticket_id=$2 AND digest=$3",
+            [member.workspace_id, member.ticket_id, chatDigest(input.chat)],
+          );
+          return { ...ticket, chat: !!found.rowCount };
+        }
         return ticket;
       }
+      const live = input.chat && (await staffed(c, member.workspace_id));
       const ticket = await createTicket(
         { c, user: member, trace: req.id },
         input.request,
         null,
-        "widget",
+        live ? "chat" : "widget",
       );
+      if (live && input.chat)
+        await c.query(
+          "INSERT INTO chat_sessions(workspace_id,ticket_id,digest) VALUES($1,$2,$3)",
+          [member.workspace_id, ticket.id, chatDigest(input.chat)],
+        );
       await c.query(
         "UPDATE widget_codes SET fingerprint=$2,ticket_id=$3 WHERE digest=$1",
         [digest, fingerprint, ticket.id],
@@ -117,7 +135,7 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
         "widget.verified",
         ticket.id,
       );
-      return { number: ticket.number };
+      return { number: ticket.number, ...(input.chat ? { chat: !!live } : {}) };
     });
   });
 }

@@ -56,6 +56,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "desk.css",
     "desk.js",
     "widget.js",
+    "chat.js",
     "embed.js",
     "embed.css",
     "common.js",
