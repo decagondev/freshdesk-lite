@@ -475,10 +475,10 @@ P1 · M · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Re
 
 As a release lead, I want a repeatable decision before exposing suggestions.
 
-- Freeze a held-out set, record versioned model and prompt results and reconcile two independent human reviews.
+- Freeze a held-out set, record versioned simulated model and prompt results and prepare independent scoring with a fail-closed review decision.
 - Publish quality, latency and cost results with rollback evidence and leave the flag off on any hard failure.
 
-**Verify** · Run the AI release protocol in docs/quality.md and compare with canned-only handling.
+**Verify** · Run the local AI release protocol in docs/quality.md and compare with canned-only and extraction baselines.
 
 
 ## W4 · Optional routing and connectors
@@ -1449,3 +1449,14 @@ As an operator, I need real mailbox evidence before approving external mail.
 - Confirm trusted sender evidence and hold unverified mail, then verify suppression, outage recovery, routing rollback and zero duplicate sends on the live pilot.
 
 **Verify** · Send controlled round trips to Gmail and Outlook test inboxes and compare original raw headers.
+
+### [A06](https://github.com/decagondev/freshdesk-lite/issues/183) · Reconcile human reviews before draft activation
+
+P1 · M · Epic [A](https://github.com/decagondev/freshdesk-lite/issues/7) · Requires [A04](https://github.com/decagondev/freshdesk-lite/issues/38)
+
+As an operator, I need independent evidence before exposing a draft model.
+
+- Freeze a held-out set, record versioned model and prompt results and reconcile two independent human reviews.
+- Publish quality, latency and cost results with rollback evidence and leave the flag off on any hard failure.
+
+**Verify** · Run the AI release protocol in docs/quality.md and compare with canned-only handling.
