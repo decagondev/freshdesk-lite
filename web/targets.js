@@ -1,0 +1,130 @@
+import { $, api, bind, h, retryKey } from "./common.js";
+import { companyOptions } from "./companies.js";
+import { priorities, options } from "./inbox.js";
+const path = "admin/targets";
+function amounts(values) {
+  return [
+    ["first", "First reply"],
+    ["next", "Next reply"],
+    ["resolution", "Resolution"],
+  ]
+    .map(
+      ([key, title]) =>
+        `<label>${title} (min)<input type="number" min="1" max="43200" required data-unit="${key}" value="${values[key]}"></label>`,
+    )
+    .join("");
+}
+function values(root) {
+  return Object.fromEntries(
+    Array.from(root.querySelectorAll("input[data-unit]"), (i) => [
+      i.dataset.unit,
+      Number(i.value),
+    ]),
+  );
+}
+function clear() {
+  $("#selection").replaceChildren();
+  $("#target-submit").textContent = "Preview selection";
+}
+const reasons = {
+  company_priority: "Company and priority",
+  company: "Company",
+  priority: "Priority",
+  default: "Workspace default",
+  calendar_off: "Calendar off",
+  disabled: "Targets off",
+};
+export async function targets(feedback = "") {
+  const [{ policy, calendar_revision, available }, companies] =
+    await Promise.all([api(path), api("agent/companies")]);
+  $("#inbox").innerHTML = `<section class="intake">
+ <a href="/?workflow">← Workflows</a><h1>Service targets</h1>
+ <p id="target-feedback" role="status" tabindex="-1">${h(feedback)} ${policy.enabled && available ? "Enabled" : "Off"} · Revision ${policy.revision}</p>
+ <p><a href="/?calendar">Business calendar</a> · ${available ? "Revision " + calendar_revision : "Off · enable before publishing active targets"}</p>
+ <p>All targets use working minutes. The most specific active rule wins. Company and priority come first, then company, then priority, then the workspace default.</p>
+ <form class="panel" id="target-editor">
+ <label class="row"><input type="checkbox" name="enabled" ${policy.enabled ? "checked" : ""}>Enable service targets</label>
+ <h2>Workspace default</h2>
+ <div class="row" id="default-targets">${amounts(policy.defaults)}</div>
+ <h2>Overrides</h2>
+ <div id="overrides"></div>
+ <button id="add-rule" type="button" class="secondary">Add override</button>
+ <h2>Try a request</h2>
+ <label>Sample company<select name="company">${companyOptions(companies, null)}</select></label>
+ <label>Sample priority<select name="priority">${options(priorities, "normal")}</select></label>
+ <div id="selection" aria-live="polite"></div>
+ <button id="target-submit">Preview selection</button>
+ </form></section>`;
+  if (feedback) $("#target-feedback").focus();
+  function add(rule) {
+    const item = document.createElement("section");
+    item.className = "panel spaced";
+    item.innerHTML = `<label class="row"><input type="checkbox" ${rule.enabled ? "checked" : ""}>Use this override</label>
+ <label>Company<select data-company>${companyOptions(companies, rule.company_id).replace(">No company<", ">Any company<")}</select></label>
+ <label>Priority<select data-priority><option value="">Any priority</option>${options(priorities, rule.priority)}</select></label>
+ <div class="row">${amounts(rule.targets)}</div><button class="secondary" type="button">Remove override</button>`;
+    $("#overrides").append(item);
+    item.querySelector("button").onclick = () => {
+      item.remove();
+      clear();
+    };
+  }
+  policy.overrides.forEach(add);
+  $("#add-rule").onclick = () => {
+    clear();
+    add({
+      enabled: true,
+      company_id: null,
+      priority: "urgent",
+      targets: values($("#default-targets")),
+    });
+    $("#overrides").lastElementChild.querySelector("select").focus();
+  };
+  const form = $("#target-editor");
+  form.oninput = clear;
+  const key = retryKey();
+  let reviewed;
+  bind(form, async ({ enabled, company, priority }) => {
+    const overrides = Array.from(
+      document.querySelectorAll("#overrides section"),
+      (row) => ({
+        enabled: row.querySelector("input[type=checkbox]").checked,
+        company_id: row.querySelector("[data-company]").value || null,
+        priority: row.querySelector("[data-priority]").value || null,
+        targets: values(row),
+      }),
+    );
+    const payload = {
+      calendar_revision,
+      policy: {
+        revision: policy.revision,
+        enabled: Boolean(enabled),
+        defaults: values($("#default-targets")),
+        overrides,
+      },
+    };
+    const preview = {
+      ...payload,
+      sample: { company_id: company || null, priority },
+    };
+    const signature = JSON.stringify(preview);
+    const selection = $("#selection");
+    if (!selection.childElementCount || reviewed !== signature) {
+      const result = await api(path + "/preview", "POST", preview);
+      selection.innerHTML = `<h3>${h(reasons[result.reason])}</h3>
+ ${
+   result.targets
+     ? `<p>First reply · ${result.targets.first} min<br>Next reply · ${result.targets.next} min<br>Resolution · ${result.targets.resolution} min</p>
+ <p>Proposed policy v${result.policy_revision} · Calendar v${result.calendar_revision}</p>`
+     : "<p>No new intervals will start.</p>"
+ }`;
+      if (result.reason !== "calendar_off") {
+        reviewed = signature;
+        $("#target-submit").textContent = "Publish targets";
+      }
+      return;
+    }
+    await api(path, "POST", payload, key(payload));
+    await targets("Service targets saved.");
+  });
+}
