@@ -60,11 +60,13 @@ async function next(c: PoolClient, workspace: string | null) {
   const {
     rows: [job],
   } = await c.query(
-    `SELECT n.*,e.ticket_id,e.kind,e.version,w.customer_updates
+    `SELECT n.*,e.ticket_id,e.kind,e.version,w.customer_updates,b.sender
  FROM notification_outbox n JOIN notification_events e ON (e.workspace_id,e.id)=(n.workspace_id,n.event_id)
  JOIN tickets t ON (t.workspace_id,t.id)=(e.workspace_id,e.ticket_id)
+ LEFT JOIN mailboxes b ON (b.workspace_id,b.address)=(t.workspace_id,t.mailbox)
  JOIN members member ON (member.workspace_id,member.id)=(n.workspace_id,n.member_id)
  JOIN workspaces w ON w.id=n.workspace_id WHERE n.state='queued' AND NOT w.mail_paused
+ AND (n.audience='staff' OR t.source<>'email' OR b.active)
  AND ($1::uuid IS NULL OR n.workspace_id=$1) ORDER BY e.created_at,n.id LIMIT 1 FOR SHARE OF w,t,member SKIP LOCKED FOR UPDATE OF n SKIP LOCKED`,
     [workspace],
   );
@@ -82,6 +84,9 @@ async function next(c: PoolClient, workspace: string | null) {
   // Local-only provider writes the receipt and job state in one database transaction.
   if (eligible)
     await localSender(c).send(job.id, {
+      ...(job.audience === "customer" && job.sender
+        ? { from: job.sender }
+        : {}),
       to: job.recipient,
       subject: "Support request #" + target.number,
       text:

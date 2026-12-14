@@ -13,6 +13,7 @@ export type Receipt = {
   evidence?: Evidence;
 };
 export type Outgoing = {
+  from?: string;
   to: string;
   subject: string;
   text: string;

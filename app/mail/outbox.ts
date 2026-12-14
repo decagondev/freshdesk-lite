@@ -7,7 +7,7 @@ import type { Ticket } from "../lifecycle.ts";
 import { canQueue, reconcile, advice } from "./feedback.ts";
 import { Problem } from "../http.ts";
 import {
-  mailbox,
+  mailbox as pilot,
   type MailProvider,
   type Outgoing,
   type Accepted,
@@ -20,6 +20,18 @@ export async function enqueue(
   text: string,
 ) {
   const w = user.workspace_id;
+  const mailbox = ticket.mailbox;
+  const {
+    rows: [box],
+  } = await c.query(
+    "SELECT sender FROM mailboxes WHERE workspace_id=$1 AND address=$2 AND active FOR SHARE",
+    [w, mailbox],
+  );
+  if (!box)
+    throw new Problem(
+      409,
+      "Receiving mailbox unavailable. Ask an administrator to resume it.",
+    );
   const {
     rows: [contact],
   } = await c.query(
@@ -36,6 +48,7 @@ export async function enqueue(
   );
   if (!rows.length) throw new Problem(409, "Mail history needs review");
   const payload: Outgoing = {
+    from: box.sender,
     to: contact.recipient,
     subject: "Re: " + ticket.subject,
     text,
@@ -67,17 +80,20 @@ async function claim(db: Pool) {
       rows: [job],
     } = await c.query<Job>(
       `WITH candidate AS (
-    SELECT o.id FROM mail_outbox o WHERE o.state IN ('queued','uncertain') AND o.next_attempt<=now()
+    SELECT o.id FROM mail_outbox o
+     JOIN mailboxes b ON (b.workspace_id,b.address)=(o.workspace_id,o.mailbox)
+     JOIN tickets t ON (t.workspace_id,t.id,t.mailbox)=(o.workspace_id,o.ticket_id,o.mailbox)
+     WHERE o.state IN ('queued','uncertain') AND o.next_attempt<=now()
      AND (o.first_attempt IS NULL OR o.first_attempt>now()-interval '20 hours')
-     AND o.attempts<5 AND o.mailbox=$1
+     AND o.attempts<5 AND b.active AND b.sender=coalesce(o.payload->>'from',$1)
      AND EXISTS(SELECT 1 FROM workspaces w WHERE w.id=o.workspace_id AND NOT w.mail_paused)
      AND NOT EXISTS(SELECT 1 FROM mail_outbox p WHERE p.workspace_id=o.workspace_id AND p.ticket_id=o.ticket_id
        AND p.state IN ('queued','uncertain') AND (p.created_at,p.id)<(o.created_at,o.id))
-     ORDER BY o.next_attempt,o.id LIMIT 1 FOR UPDATE SKIP LOCKED)
+     ORDER BY o.next_attempt,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED FOR SHARE OF b SKIP LOCKED)
     UPDATE mail_outbox m SET attempts=attempts+1,first_attempt=coalesce(first_attempt,now()),state='uncertain',
      next_attempt=now()+interval '1 minute'*(ARRAY[1,5,20,60])[attempts+1]+interval '1 second'*random()*5
     FROM candidate WHERE m.id=candidate.id RETURNING m.*`,
-      [mailbox],
+      [pilot],
     );
     if (job)
       await audit(
