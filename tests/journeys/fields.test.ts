@@ -47,4 +47,19 @@ test("Publish and rename a choice on the selected form", async (t) => {
   await expect(edit.getByLabel("Choices")).toHaveValue(
     "blue = Ocean\ngreen = Green",
   );
+  await p.getByText("Add field").click();
+  await add.getByLabel("Field label").fill("Shade");
+  await add.getByLabel("Field kind").selectOption("choice");
+  await add.getByLabel("Depends on").selectOption({ label: "Colour" });
+  await expect(add.getByText(/Parent keys/)).toContainText("blue, green");
+  await add.getByLabel("Choices").fill("blue/deep = Deep\n!green/mint = Mint");
+  await Promise.all([
+    p.waitForEvent("load"),
+    add.getByText("Publish field").click(),
+  ]);
+  await group.click();
+  await p.getByText("10 · Shade · staff").click();
+  await expect(edit.getByLabel("Choices")).toHaveValue(
+    "blue/deep = Deep\n!green/mint = Mint",
+  );
 });

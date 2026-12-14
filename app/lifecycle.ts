@@ -131,14 +131,14 @@ export async function setProperties(
   const { tags, answers: values, form_version, ...updates } = patch;
   const after = { ...before, ...updates, ...targetState };
   if (values || patch.type_id !== undefined) {
-    await writeAnswers(
+    const answer_keys = await writeAnswers(
       ctx,
       { id: row.id, version: row.version + 1, type_id: after.type_id },
       form_version,
       values ?? {},
     );
     Object.assign(after, {
-      answer_keys: Object.keys(values ?? {}),
+      answer_keys,
       form_version,
     });
   }

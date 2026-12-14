@@ -13,7 +13,7 @@ const kinds = [
   ["checkbox", "Checkbox"],
   ["choice", "Single choice"],
 ];
-function editor(f) {
+function editor(f, fields) {
   return `<form id="field-${f.id ?? "new-" + f.type_id}">
  <label>Field label<input name="label" maxlength="80" required value="${h(f.label ?? "")}"></label>
  <label>Field position<input type="number" name="position" min="1" max="999" required value="${f.position ?? 10}"></label>
@@ -45,8 +45,15 @@ function editor(f) {
  )}</select></label>
  <div data-kind="text"><label>Maximum length<input name="maxLength" type="number" min="1" max="2000" value="${f.maxLength ?? 200}"></label></div>
  <div data-kind="number"><label>Minimum<input name="min" type="number" step="any" value="${f.min ?? ""}"></label><label>Maximum<input name="max" type="number" step="any" value="${f.max ?? ""}"></label></div>
- <div data-kind="choice"><label>Choices<textarea name="options" rows="4" placeholder="blue = Ocean blue">${h((f.options ?? []).map((o) => o.key + " = " + o.label).join("\n"))}</textarea></label>
- <small>One key = label per line. Start keys with a lower-case letter. Keep the key when renaming a choice.</small></div>
+ <div data-kind="choice"><label>Depends on<select name="parent_id"><option value="">Independent</option>${choices(
+   fields
+     .filter(
+       (p) => p.type_id === f.type_id && p.id !== f.id && p.kind === "choice",
+     )
+     .map((p) => [p.id, p.label]),
+   f.parent_id,
+ )}</select></label><small data-parent></small><label>Choices<textarea name="options" rows="4" placeholder="blue = Ocean blue">${h((f.options ?? []).map((o) => (o.retired ? "!" : "") + (o.parent ? o.parent + "/" : "") + o.key + " = " + o.label).join("\n"))}</textarea></label>
+ <small>One key = label per line. Start each key with a lower-case letter and keep it when renaming. For dependent choices use parent/key = label, such as desktop/search = Search. Prefix the line with ! to retire it.</small></div>
  <div><button>Publish field</button></div></form>`;
 }
 export function fieldEditor(types, fields, version) {
@@ -64,10 +71,10 @@ export function fieldEditor(types, fields, version) {
    .filter((f) => f.type_id === t.id)
    .map(
      (f) =>
-       `<details class="spaced"><summary>${f.position} · ${h(f.label)} · ${f.active ? f.visibility : "Retired"}</summary>${editor(f)}</details>`,
+       `<details class="spaced"><summary>${f.position} · ${h(f.label)} · ${f.active ? f.visibility : "Retired"}</summary>${editor(f, fields)}</details>`,
    )
    .join("")}
- <details><summary>Add field</summary>${editor({ type_id: t.id })}</details></details>`,
+ <details><summary>Add field</summary>${editor({ type_id: t.id }, fields)}</details></details>`,
    )
    .join("")}`,
   );
@@ -78,9 +85,21 @@ export function fieldEditor(types, fields, version) {
     const display = () =>
       form.querySelectorAll("[data-kind]").forEach((div) => {
         div.hidden = div.dataset.kind !== kind.value;
-        for (const input of div.querySelectorAll("input,textarea"))
+        for (const input of div.querySelectorAll("input,textarea,select"))
           input.disabled = div.hidden;
       });
+    const parent = form.elements.namedItem("parent_id");
+    parent.onchange = () => {
+      const selected = fields.find((p) => p.id === parent.value);
+      form.querySelector("[data-parent]").textContent = selected
+        ? "Parent keys · " +
+          selected.options
+            .filter((o) => !o.retired)
+            .map((o) => o.key)
+            .join(", ")
+        : "";
+    };
+    parent.onchange();
     kind.onchange = display;
     display();
     const key = retryKey();
@@ -99,13 +118,23 @@ export function fieldEditor(types, fields, version) {
       if (v.kind === "number")
         for (const k of ["min", "max"])
           field[k] = v[k] === "" ? null : Number(v[k]);
+      if (v.kind === "choice" && v.parent_id) field.parent_id = v.parent_id;
       if (v.kind === "choice")
         field.options = v.options
           .split("\n")
           .filter((s) => s.trim())
           .map((line) => {
             const [id, ...rest] = line.split("=");
-            return { key: id.trim(), label: rest.join("=").trim() };
+            const retired = id.trim().startsWith("!");
+            const keys = id.trim().replace(/^!/, "").split("/");
+            if (keys.length > 2)
+              throw Error("Use one parent key before the slash.");
+            return {
+              key: keys.pop().trim(),
+              parent: keys[0]?.trim(),
+              retired: retired || undefined,
+              label: rest.join("=").trim(),
+            };
           });
       const body = { id: f.id, type_id: f.type_id, version, field };
       await api("admin/fields", "POST", body, key(body));
