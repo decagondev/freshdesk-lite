@@ -33,6 +33,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-023 | 2026-12-14 / #129 | S3 | Tag filter journey timed out on the label lookup | [#129](https://github.com/decagondev/freshdesk-lite/issues/129) | Fixed | Use the combobox role and accessible name | tests/journeys/views.test.ts |
 | BUG-024 | 2026-12-14 / #130 | S3 | Customer notification fixture failed strict type checking | [#130](https://github.com/decagondev/freshdesk-lite/issues/130) | Fixed | Declare the recipient matrix row type | npm run types and tests/service/customer-notifications.test.ts |
 | BUG-025 | 2026-12-14 / #131 | S3 | Alert test tried to transfer the wrong ticket version | [#131](https://github.com/decagondev/freshdesk-lite/issues/131) | Fixed | Use the committed version after reply replay | tests/service/staff-alerts.test.ts |
+| BUG-026 | 2026-12-14 / #132 | S3 | Product rehearsal tried to convert a numeric field into a choice | [#132](https://github.com/decagondev/freshdesk-lite/issues/132) | Fixed | Create each field with its final kind | tests/journeys/configured.test.ts and npm run pilot:w6 |
+
+### BUG-026 · Product rehearsal tried to convert a numeric field into a choice
+
+Publication correctly rejected the first fixture. Configured the product choice and severity number from the start, typed the collected results and selected the product by its accessible role and name as in BUG-023. Both browser paths and the restore drill then passed.
+
 
 ### BUG-025 · Alert test tried to transfer the wrong ticket version
 
@@ -157,7 +163,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-026 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-027 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
