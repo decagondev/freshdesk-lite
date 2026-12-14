@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Keep workspace contacts independent of sign-in (see #115 for current verification and status).
-- **Next** · #116 adds a deliberate administrator review before linking a contact to a requester.
+- **Stage** · Review and reverse verified requester links (see #116 for current verification and status).
+- **Next** · #117 adds company context while preserving the organisation originally assigned to each ticket.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#116](https://github.com/decagondev/freshdesk-lite/issues/116) · Review and reverse verified requester links
+
+- Administrators see contacts sharing a verified sender address and can explicitly link one to a verified requester. Membership revocation clears secondary links and records who acted.
+- **Verification** · Verified two matching records, stale previews, competing retries, cross-workspace denial, revoked and reactivated membership, reversal and unchanged authors and portal access. Exercised link and unlink in a browser. See the linked PR for results.
+- Unlink a mistaken association from Contacts. Manual addresses and messaging handles cannot establish identity. Keep the link history when rolling back.
+- **Next** · #117 adds company context while preserving the organisation originally assigned to each ticket.
 
 ## 2026-12-14 · [#115](https://github.com/decagondev/freshdesk-lite/issues/115) · Keep workspace contacts independent of sign-in
 

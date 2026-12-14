@@ -1,4 +1,5 @@
 import { $, api, h, bind, retryKey } from "./common.js";
+import { contactLinks } from "./contact-links.js";
 const path = "agent/contacts";
 const profile = (id) => "/?contacts=" + id;
 function channels(person) {
@@ -32,6 +33,16 @@ export async function contacts() {
       await api(path, "POST", body, key(body));
       location.reload();
     });
+    if (
+      document.body.dataset.role === "admin" &&
+      (!person.member_id || person.member_id !== person.author_id)
+    ) {
+      $("#contact-context").insertAdjacentHTML(
+        "beforeend",
+        '<section class="panel spaced" id="contact-links"></section>',
+      );
+      await contactLinks(id);
+    }
     return;
   }
   root.innerHTML = `<h1>Contacts</h1><p>Search this workspace by name or address. Matching addresses may belong to different people.</p>
