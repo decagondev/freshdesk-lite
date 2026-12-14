@@ -823,3 +823,27 @@ figcaption p,
     border-radius: 6px;
   }
 }
+.later {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.later-count {
+  font-weight: 600;
+  font-size: 15px;
+}
+.meter.future {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 690px) {
+  .meter.future {
+    grid-template-columns: 1fr;
+  }
+  .meter.future a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .meter.future progress {
+    grid-column: 1/-1;
+  }
+}

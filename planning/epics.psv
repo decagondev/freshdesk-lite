@@ -10,3 +10,14 @@ R|Simple routing|A lead can test and enable a small set of deterministic creatio
 X|Connectors|Operators can notify Slack and escalate to GitHub with explicit scope and delivery history.
 C|Widget, messaging and voice|Pilot additional channels against the same timeline while preserving identity and channel boundaries.
 D|Devlog website|Readers can see what works, what changed, what was verified and what comes next in a separate static site.
+U|Customers and team queues|Agents recognise a customer and assign a team without giving anyone unintended access.
+G|Configurable ticket workflows|An administrator can model a support process with fields, states and types shared by intake and resolution.
+V|Views and notifications|Teams find relevant tickets and get only the updates they need.
+H|Team permissions and bulk work|Leads control visibility and update many tickets with clear per-item results.
+E|Multiple mailboxes and recipients|Agents reply from the right mailbox to a reviewed audience with safe history.
+O|File exchange|Customers and agents can share approved documents with the right audience.
+N|Scheduled work and integration API|Administrators can schedule reminders and connect scoped clients without duplicate side effects.
+S|Optional service deadlines|A lead can explain, audit and disable response and resolution clocks.
+B|Feedback and reporting|Teams can reconcile satisfaction and workload reports with visible ticket history.
+J|Case collaboration and engineering|Agents coordinate related cases and hand off to engineering without leaking private discussion.
+L|Agent knowledge and productivity|Agents can reuse internal guidance and reviewed actions while retaining control of public replies.

@@ -55,6 +55,17 @@ for (const entry of [...epics, ...stories]) {
     (issue.state === "closed") === (card.status === "Done"),
     "state/status mismatch",
   );
+  const wave = entry.wave ?? stories.find((s) => s.id[0] === entry.epic)?.wave;
+  if (/^W[6-8]$/.test(wave)) {
+    check(
+      issue.labels.some((l) => l.name === "post-mvp"),
+      "missing post-MVP label",
+    );
+    check(
+      issue.milestone?.title.startsWith(wave + " "),
+      "wrong post-MVP milestone",
+    );
+  }
   if (!entry.id) continue;
   check(
     issue.parent_issue_url === byNumber.get(ids[id[0]])?.url,

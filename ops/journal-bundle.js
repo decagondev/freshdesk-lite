@@ -66,7 +66,7 @@ export function bundle(root = "site", base = ".local") {
 export const origin = "https://freshdesk-lite.tomtarpeydev.workers.dev";
 export function closingWave(snapshot, number) {
   const wave = snapshot.stories.find((s) => s.number === number)?.wave;
-  if (!/^W[0-5]$/.test(wave ?? "")) return null;
+  if (!/^W[0-8]$/.test(wave ?? "")) return null;
   const same = snapshot.stories.filter((s) => s.wave === wave);
   if (same.some((s) => s.status !== "Done")) return null;
   if (
@@ -108,7 +108,7 @@ export function shouldPublish(previous, label) {
   if (previous.label === label) return false;
   if (
     previous.id !== first &&
-    !/^Static journal W[0-5] [0-9a-f]{40}$/.test(previous.label)
+    !/^Static journal W[0-8] [0-9a-f]{40}$/.test(previous.label)
   )
     throw Error("Unexpected Worker deployment. Review it before replacing.");
   return true;

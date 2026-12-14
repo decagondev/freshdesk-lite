@@ -6,5 +6,8 @@ W2|Email pilot|Rehearse the mail matrix in local staging. Real delivery and cont
 W3|Self-service and assistance|Publish an article, answer with a template and separately qualify the optional draft feature. Keep drafts off if evaluation fails.
 W4|Optional routing and connectors|Enable only requested connectors. Demonstrate independent disable, replay safety and removal per integration.
 W5|Optional channels|Validate each channel separately with a pilot owner, a fallback path and evidence of demand before expansion.
+W6|Post-MVP · Configurable desk|Run two independent workspace configurations through intake, team assignment, resolution and reopening. Confirm isolation, existing defaults and notification counts.
+W7|Post-MVP · Correspondence and integrations|Replay mail, files, delayed work and service calls under restricted access. Recover from an outage without duplicate delivery or stale writes.
+W8|Post-MVP · Optional specialist tools|Verify each optional module independently and together. Reconcile clocks, feedback and reports, prevent visibility changes and disable all modules without losing the ordinary desk.
 D0|Devlog website|Open the static site offline, follow all seven views and original evidence, and regenerate from project records with no client credentials.
 Z0|Live verification|Keep the relevant production gates open until authorised live evidence or independent review is available.

@@ -22,6 +22,18 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-012 | 2026-12-13 / #23 | S3 | Pilot started before two browser downloads completed | [#23](https://github.com/decagondev/freshdesk-lite/issues/23) | Fixed | Preflight all three executables before starting the matrix | npm run pilot and tests/journeys/pilot.test.ts |
 | BUG-013 | 2026-12-14 / #28 | S3 | Delivery history check matched guidance and disclosure | [#28](https://github.com/decagondev/freshdesk-lite/issues/28) | Fixed | Select the exact disclosure label | tests/journeys/email.test.ts |
 | BUG-014 | 2026-12-14 / #29 | S2 | HTML-only mail was held despite valid text content | [#29](https://github.com/decagondev/freshdesk-lite/issues/29) | Fixed | Extract bounded plain text when no plain part exists | tests/service/mail-review.test.ts |
+| BUG-015 | 2026-12-14 / #103 | S3 | Registration paused when a project item appeared late | [#103](https://github.com/decagondev/freshdesk-lite/issues/103) | Fixed | Re-read membership and reconcile by issue number before resuming | npm run board and node planning/verify-post-mvp.js |
+| BUG-016 | 2026-12-14 / #103 | S3 | First W6 export referenced later story rows | [#103](https://github.com/decagondev/freshdesk-lite/issues/103) | Fixed | Append post-MVP rows after their prerequisites | tests/post-mvp.test.js |
+
+### BUG-016 · First W6 export referenced later story rows
+
+The first partial export placed the new rows before the original channel records. The dependency validator rejected it before publication. Reordered the entries after the original prerequisites and covered both release boundaries and the complete exit paths.
+
+
+### BUG-015 · Registration paused when a project item appeared late
+
+A newly created repository issue did not immediately return its project item. A second add reported an existing card. Resumed from verified issue numbers after fetching project membership. The audit checks every mapped issue and the post-MVP check compares actual parent and blocker numbers to the plan. No duplicate tickets were created.
+
 
 ### BUG-014 · HTML-only mail was held despite valid text content
 
@@ -91,7 +103,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-015 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-017 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

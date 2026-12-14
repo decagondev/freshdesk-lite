@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Bound simulated reply suggestions (see #36 for current verification and status).
-- **Next** · #37 adds agent review, explicit insertion and discard.
+- **Stage** · Separate the MVP and post-MVP delivery plan (see #103 for current verification and status).
+- **Next** · #37 adds agent review, insertion and discard for the simulated draft provider.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#103](https://github.com/decagondev/freshdesk-lite/issues/103) · Separate the MVP and post-MVP delivery plan
+
+- Registered 11 post-MVP epics and 66 stories as repository issues and project cards. W6 has 18 configurable desk stories, W7 has 23 correspondence and integration stories and W8 has 25 optional extensions. The original 38 stay separate. The journal now recognises all nine product wave boundaries.
+- **Verification** · Verified 77 Todo cards, 66 native parents and 109 exact dependency links. Added regression tests for the MVP boundary, wave exits, publishing controls, offline navigation and narrow screens. See the linked PR for results.
+- Planning only. All new implementation stories follow W5. Only the static journal publishes at wave boundaries. Revert presentation changes independently and retain the planning records for board reconciliation.
+- **Next** · #37 adds agent review, insertion and discard for the simulated draft provider.
 
 ## 2026-12-14 · [#36](https://github.com/decagondev/freshdesk-lite/issues/36) · Bound simulated reply suggestions
 
