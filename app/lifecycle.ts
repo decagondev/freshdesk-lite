@@ -1,5 +1,6 @@
 import { enqueueSlack } from "./connectors/slack.ts";
 import { checkCompletion } from "./completion.ts";
+import { changeTags, tagChanges } from "./tags.ts";
 import { answers, writeAnswers } from "./answers.ts";
 import { assignment } from "./assignment.ts";
 import { checkCompany } from "./companies.ts";
@@ -17,6 +18,7 @@ export const properties = z
     priority: priority.optional(),
     assignee_id: z.uuid().toLowerCase().nullable().optional(),
     group_id: z.uuid().toLowerCase().nullable().optional(),
+    tags: tagChanges.optional(),
     answers: answers.optional(),
     type_id: z.uuid().nullable().optional(),
     form_version: z.number().int().nonnegative().optional(),
@@ -124,7 +126,7 @@ export async function setProperties(
     throw new Problem(409, "Invalid status transition");
   if (patch.company_id) await checkCompany(c, w, patch.company_id);
   const before = state(row);
-  const { answers: values, form_version, ...updates } = patch;
+  const { tags, answers: values, form_version, ...updates } = patch;
   const after = { ...before, ...updates, ...targetState };
   if (values || patch.type_id !== undefined) {
     await writeAnswers(
@@ -145,6 +147,15 @@ export async function setProperties(
       after.type_id,
       targetState?.status ?? row.status,
     );
+  if (tags) {
+    const diff = await changeTags(ctx, row.id, tags);
+    if (diff.added.length || diff.removed.length)
+      Object.assign(after, { tags: diff });
+    else if (!values && !Object.keys(updates).length) {
+      const { id, number, version } = row;
+      return { id, number, version, ...before };
+    }
+  }
   if (patch.assignee_id !== undefined || patch.group_id !== undefined) {
     const target = await assignment(c, w, before, patch);
     Object.assign(before, { group_name: target.previous });

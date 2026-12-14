@@ -23,6 +23,10 @@ import { priorities, options } from "./inbox.js";
 function changeList(t) {
   const items = (t.changes ?? []).map((c) => {
     const differences = [];
+    if (c.values.tags?.added.length)
+      differences.push("added " + c.values.tags.added.join(", "));
+    if (c.values.tags?.removed.length)
+      differences.push("removed " + c.values.tags.removed.join(", "));
     if ((c.before.type_id ?? null) !== (c.values.type_id ?? null))
       differences.push("request type");
     if (c.values.answer_keys?.length) differences.push("form answers");
@@ -104,6 +108,8 @@ function properties(t) {
  ${t.ticket_type ? `<p>Type · ${h(t.ticket_type.name)}${t.ticket_type.active ? "" : " (retired)"}</p>` : ""}
  ${initialRoute(t.routing)}
  <form id="properties">
+ <label>Tags<input name="tags" value="${h(t.tags.join(", "))}" aria-describedby="tag-help"></label>
+ <small id="tag-help" class="hint">Separate with commas. Up to 12 tags of 40 characters each. Delete a tag to remove it.</small>
  ${classification(t)}
  ${t.companies?.length ? `<label>Ticket company<select name="company_id">${companyOptions(t.companies, t.company_id)}</select></label>` : ""}
  ${t.groups?.length ? `<label>Support group<select name="group_id"><option value="">No group</option>${t.groups.map((g) => `<option value="${g.id}" ${g.id === t.group_id ? "selected" : ""}>${h(g.name)}${g.active ? "" : " (retired)"}</option>`).join("")}</select></label><span class="hint">Changing group clears an owner outside that team.</span>` : ""}
@@ -132,6 +138,22 @@ function switchMode(mode) {
 }
 function patch(t, values) {
   const changes = {};
+  if (Object.hasOwn(values, "tags")) {
+    const labels = values.tags
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const key = (s) =>
+      s.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+    const add = labels.filter(
+      (s) => !t.tags.some((tag) => key(tag) === key(s)),
+    );
+    const remove = t.tags.filter(
+      (tag) => !labels.some((s) => key(tag) === key(s)),
+    );
+    if (add.length || remove.length) changes.tags = { add, remove };
+    delete values.tags;
+  }
   for (const [name, value] of Object.entries(edits(t, values)))
     if (
       name === "form_version" ||
@@ -172,6 +194,15 @@ export async function conversation(previous = {}, feedback = "") {
   escalation(t, path);
   const props = $("#properties");
   for (const [name, value] of Object.entries(previous.properties ?? {})) {
+    if (name === "tags") {
+      field(props, "tags").value = [
+        ...new Set([
+          ...t.tags.filter((tag) => !value.remove.includes(tag)),
+          ...value.add,
+        ]),
+      ].join(", ");
+      continue;
+    }
     const select = field(props, name);
     if (select && [...select.options].some((o) => o.value === (value ?? "")))
       select.value = value ?? "";
