@@ -51,8 +51,8 @@ export async function createTicket(
   } = await c.query(
     `WITH counter AS (
     UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 RETURNING last_ticket)
-   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source)
-    SELECT $1,last_ticket,$2,$3,$4,$5 FROM counter RETURNING id,number,version,status`,
+   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id)
+    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2) FROM counter RETURNING id,number,version,status`,
     [w, user.id, input.subject, follows, source],
   );
   const {

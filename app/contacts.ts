@@ -60,7 +60,7 @@ export function contacts(app: FastifyInstance, db: Pool) {
       .strict()
       .parse(req.query);
     const { rows } = await db.query(
-      `SELECT c.id,c.name,c.version,c.author_id,c.member_id,
+      `SELECT c.id,c.name,c.version,c.author_id,c.member_id,c.company_id,
  (SELECT json_agg(json_build_object('channel',h.channel,'address',h.address,'evidence',h.evidence)
  ORDER BY h.channel,h.address) FROM contact_channels h WHERE (h.workspace_id,h.contact_id)=(c.workspace_id,c.id)) AS channels
  FROM contacts c WHERE c.workspace_id=$1 AND ($2::uuid IS NULL OR c.id=$2)

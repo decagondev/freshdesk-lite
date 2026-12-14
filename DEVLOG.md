@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review and reverse verified requester links (see #116 for current verification and status).
-- **Next** · #117 adds company context while preserving the organisation originally assigned to each ticket.
+- **Stage** · Keep each case associated with its original company (see #117 for current verification and status).
+- **Next** · #118 brings recent contact and company cases into the staff conversation.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#117](https://github.com/decagondev/freshdesk-lite/issues/117) · Keep each case associated with its original company
+
+- Staff can create and rename companies, set a contact’s company and override the company on an individual ticket. New cases inherit the current company and older cases keep their association.
+- **Verification** · Moved a contact between two companies, compared new and old cases, verified stale edits, replay, foreign keys and denied a same-company portal read. Tested creation, rename, assignment and removal in the browser. See the linked PR for results.
+- Select No company to remove a link. Company labels reflect renames. Reverting the application leaves association IDs and case history intact.
+- **Next** · #118 brings recent contact and company cases into the staff conversation.
 
 ## 2026-12-14 · [#116](https://github.com/decagondev/freshdesk-lite/issues/116) · Review and reverse verified requester links
 

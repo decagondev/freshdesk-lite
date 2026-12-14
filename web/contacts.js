@@ -1,4 +1,5 @@
 import { $, api, h, bind, retryKey } from "./common.js";
+import { companyContact } from "./companies.js";
 import { contactLinks } from "./contact-links.js";
 const path = "agent/contacts";
 const profile = (id) => "/?contacts=" + id;
@@ -33,6 +34,7 @@ export async function contacts() {
       await api(path, "POST", body, key(body));
       location.reload();
     });
+    await companyContact(person);
     if (
       document.body.dataset.role === "admin" &&
       (!person.member_id || person.member_id !== person.author_id)
@@ -45,7 +47,7 @@ export async function contacts() {
     }
     return;
   }
-  root.innerHTML = `<h1>Contacts</h1><p>Search this workspace by name or address. Matching addresses may belong to different people.</p>
+  root.innerHTML = `<div class="line"><h1>Contacts</h1><a href="/?companies">Manage companies</a></div><p>Search this workspace by name or address. Matching addresses may belong to different people.</p>
  <div class="thread spaced"><section><form class="row filters"><input type="hidden" name="contacts" value=""><label>Find a contact<input type="search" name="q" value="${h(q)}" maxlength="254"></label><button>Search</button></form>
  ${items.map((person) => `<article class="panel spaced"><a href="${profile(person.id)}"><strong>${h(person.name)}</strong></a>${channels(person)}</article>`).join("") || "<p>No matching contacts.</p>"}
  <div class="row spaced">${after ? `<a href="/?contacts&q=${encodeURIComponent(q)}">First page</a>` : ""}${next ? `<a href="/?contacts&q=${encodeURIComponent(q)}&after=${next}">Next page</a>` : ""}</div></section>
