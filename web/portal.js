@@ -32,6 +32,7 @@ export async function portal() {
   <div class="line"><span class="eyebrow">Request #${t.number}</span>${status(t.status)}</div>
   <h1>${h(t.subject)}</h1>
   ${t.follows_id ? `<p>Follow-up to <a href="${link(t.follows_id)}">your previous request</a></p>` : ""}
+  ${t.form ? `<section class="spaced"><h2>${h(t.form.name)}</h2><dl>${(t.form.answers ?? []).map((a) => `<dt>${h(a.label)}</dt><dd>${h(typeof a.value === "boolean" ? (a.value ? "Yes" : "No") : a.value)}</dd>`).join("")}</dl></section>` : ""}
   ${messages(t.messages, t.activity)}
   <form id="reply">${closed ? "<p>This conversation is closed. Your message will open a linked request.</p>" : t.status === "open" ? "" : "<p>Sending a reply will reopen this request.</p>"}
   <label>${closed ? "Follow-up message" : "Your reply"}<textarea name="body" rows="4" required maxlength="10000"></textarea></label>

@@ -12,6 +12,7 @@ import { editor } from "./editor.js";
 import { mail } from "./mail.js";
 import { inbox } from "./inbox.js";
 import { guidance } from "./guidance.js";
+import { intakeFields } from "./intake.js";
 import { portal } from "./portal.js";
 function loginScreen() {
   const form = $("#login");
@@ -35,10 +36,22 @@ function loginScreen() {
   $("#reset").onclick = () => location.reload();
 }
 function newRequest() {
+  const fields = intakeFields();
   const key = retryKey();
   bind($("#intake"), async (values) => {
-    values.form_version = Number($("#intake").dataset.version);
-    const result = await api("me/tickets", "POST", values, key(values));
+    const body = fields.collect(values);
+    let result;
+    try {
+      result = await api("me/tickets", "POST", body, key(body));
+    } catch (error) {
+      if (error.status !== 409) throw error;
+      await fields.refresh();
+      notice(
+        "The form changed. Review the updated questions before submitting again.",
+      );
+      $("#warning").focus();
+      return;
+    }
     $("#screen").innerHTML =
       `<section class="panel login"><span class="eyebrow">Request #${result.number}</span>
   <h1 tabindex="-1">Request received</h1><p>Your reference is #${result.number}. The team can now review your question.</p>

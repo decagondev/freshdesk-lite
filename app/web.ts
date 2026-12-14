@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { actor, type Actor } from "./identity.ts";
-import { forms, type Form } from "./forms.ts";
+import { publicForm } from "./public-form.ts";
 import { Problem } from "./http.ts";
 
 export function html(text: string) {
@@ -24,21 +24,19 @@ const signIn = `<section class="login panel">
  <button id="continue">Request code →</button><button type="button" class="secondary" id="reset" hidden>Start again</button>
  </form></section>`;
 async function intake(pool: Pool, w: string) {
-  const config = await forms(pool, w);
-  const type = config.types.find(
-    (t) => t.active && t.id === config.default_type_id,
-  );
-  return intakeForm(config.version, type);
-}
-function intakeForm(version: number, type?: Form) {
+  const config = await publicForm(pool, w);
+  const type = config.types.find((t) => t.id === config.default_type_id);
+
   const subject = `<label>Subject<input name="subject" maxlength="160" required placeholder="What do you need help with?"></label>`;
   const message = `<label>Message<textarea name="body" maxlength="10000" required rows="7" placeholder="Describe the issue and what you’ve tried so far."></textarea></label>`;
   return `<section class="intake">
  <div><span class="eyebrow">New request</span><h1>${html(type?.name ?? "How can we help?")}</h1>
  <p>${html(type?.instructions || "Tell the support team what happened and what you were trying to do.")}</p></div>
  <details id="guides" class="panel spaced"><summary>Search the help centre</summary><div id="guidance"></div></details>
- <form id="intake" data-version="${version}" class="panel">
+ <div id="request-type"></div>
+ <form id="intake" data-config="${html(JSON.stringify(config))}" class="panel">
  ${type?.layout === "message-first" ? message + subject : subject + message}
+ <div id="public-fields"></div>
  <p class="hint">Please leave out passwords, payment details and private account information.</p>
  <div><button>Submit request →</button></div>
  </form></section>`;
@@ -74,6 +72,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "forms.js",
     "fields.js",
     "answers.js",
+    "intake.js",
     "case-history.js",
     "contact-links.js",
     "widget.js",

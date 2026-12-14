@@ -663,3 +663,23 @@ summary {
   color: #a33417;
   font-weight: 600;
 }
+#public-fields:not([hidden]) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+#request-type select,
+#public-fields select {
+  width: 100%;
+  min-width: 0;
+}
+#request-type:not([hidden]) {
+  margin-bottom: 16px;
+}
+.intake dt {
+  font-weight: 600;
+}
+.intake dd {
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+}
