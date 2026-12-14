@@ -6,7 +6,7 @@ Use this process for features, prototypes, research, tests, infrastructure, docu
 
 1. Use Windows GitHub CLI. Confirm `gh api user --jq .login` returns `decagondev` and the checkout is `decagondev/freshdesk-lite`. Read the current devlog, open work, parent and dependencies. Respect other work in progress.
 2. Select the applicable open child issue. If missing, create one **before working**, including outcome, boundaries, criteria and test evidence required. Give it the `story` label, priority, size, milestone and a native parent with the `epic` label. Add any applicable bug label, actual blockers and project 15 membership. A separate deliverable discovered during work belongs on the same board under its owning epic.
-3. Assign the owner. For work performed here use `decagondev`. Move the story and its open epic to **In Progress**. Verify the assignment and status on GitHub. Keep the active story count honest. Never mark unrelated features active merely because a prototype exists.
+3. Run `npm.cmd run claim -- N` with the selected issue number. Assign `decagondev` to both the story and its open parent before either moves to **In Progress**. Keep existing co-assignees. Verify the assignment and status on GitHub. Keep Assignees visible in both Delivery and Epics. Retain ownership when closing work. Keep the active story count honest. Never mark unrelated features active merely because a prototype exists.
 4. Start a branch from current main named `<issue number>-<description>`, for example `11-bootstrap-postgres`. Run `npm.cmd run ticket` before implementation. It checks the branch, ownership, open blockers, parent, priority, size, milestone and live board state. Resolve any mismatch at the source.
 
 ## While working

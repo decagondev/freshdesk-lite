@@ -13,6 +13,7 @@
     "eval": "node evals/run.js && node evals/run.js ./evals/local-draft.js",
     "e2e": "npm run site:offline && playwright test && npm run journeys",
     "check": "npm run types && npm test && npm run eval && npm run service && npm run e2e",
+    "claim": "node planning/claim.js",
     "ticket": "node planning/verify-ticket.js",
     "board": "node planning/board.js",
     "stage": "node ops/stage.ts",

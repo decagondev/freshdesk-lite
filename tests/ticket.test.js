@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkStory, storyNumber, repository } from "../planning/ticket.js";
 
-const parent = { number: 1, labels: [{ name: "epic" }], state: "open" };
+const parent = {
+  number: 1,
+  assignees: [{ login: "decagondev" }],
+  labels: [{ name: "epic" }],
+  state: "open",
+};
 const issue = {
   state: "open",
   labels: ["story", "P0", "size-S"].map((name) => ({ name })),
@@ -26,6 +31,7 @@ test("work needs an epic, an owner, no open blockers and the right board status"
   checkStory(issue, parent, "In Progress");
   for (const patch of [
     { assignees: [] },
+    { assignees: [{ login: "another" }] },
     { parent_issue_url: null },
     { milestone: null },
     { issue_dependencies_summary: { blocked_by: 1 } },
@@ -45,4 +51,25 @@ test("work needs an epic, an owner, no open blockers and the right board status"
     "Done",
     true,
   );
+});
+test("the exact owner must remain on both issues through closure, alongside collaborators", () => {
+  const another = { login: "collaborator" };
+  for (const done of [false, true]) {
+    const item = done
+      ? { ...issue, state: "closed", state_reason: "completed" }
+      : issue;
+    const status = done ? "Done" : "In Progress";
+    assert.throws(() =>
+      checkStory({ ...item, assignees: [another] }, parent, status, done),
+    );
+    assert.throws(() =>
+      checkStory(item, { ...parent, assignees: [] }, status, done),
+    );
+    checkStory(
+      { ...item, assignees: [another, ...issue.assignees] },
+      parent,
+      status,
+      done,
+    );
+  }
 });

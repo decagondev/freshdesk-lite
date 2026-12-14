@@ -25,6 +25,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-015 | 2026-12-14 / #103 | S3 | Registration paused when a project item appeared late | [#103](https://github.com/decagondev/freshdesk-lite/issues/103) | Fixed | Re-read membership and reconcile by issue number before resuming | npm run board and node planning/verify-post-mvp.js |
 | BUG-016 | 2026-12-14 / #103 | S3 | First W6 export referenced later story rows | [#103](https://github.com/decagondev/freshdesk-lite/issues/103) | Fixed | Append post-MVP rows after their prerequisites | tests/post-mvp.test.js |
 | BUG-017 | 2026-12-14 / #38 | S2 | Generic actions produced unrelated suggestions | [#38](https://github.com/decagondev/freshdesk-lite/issues/38) | Fixed | Require a subject beyond a generic action and keep activation off | tests/service/evidence.test.ts and tests/service/qualification.test.ts |
+| BUG-018 | 2026-12-14 / #185 | S3 | Assignees hidden on project views and missing on parent issues | [#185](https://github.com/decagondev/freshdesk-lite/issues/185) | Fixed | Show Assignees on both views and claim the parent and child together | tests/claim.test.js and tests/ticket.test.js |
+
+### BUG-018 · Assignees hidden on project views and missing on parent issues
+
+The Delivery board hid all existing story assignments. The Epics view omitted the same field and eight started or completed epics lacked an owner. Restored both saved fields, kept all filters and assigned the project owner to the eight epics. Preflight and closure now require the correct account on both issues. Keep Todo items unclaimed until selected.
+
 
 ### BUG-017 · Generic actions produced unrelated suggestions
 
@@ -109,7 +115,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-018 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-019 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

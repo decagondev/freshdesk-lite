@@ -11,3 +11,4 @@ W7|Post-MVP · Correspondence and integrations|Replay mail, files, delayed work 
 W8|Post-MVP · Optional specialist tools|Verify each optional module independently and together. Reconcile clocks, feedback and reports, prevent visibility changes and disable all modules without losing the ordinary desk.
 D0|Devlog website|Open the static site offline, follow all seven views and original evidence, and regenerate from project records with no client credentials.
 Z0|Live verification|Keep the relevant production gates open until authorised live evidence or independent review is available.
+Y0|Delivery process|Confirm project ownership and status without changing product release counts.
