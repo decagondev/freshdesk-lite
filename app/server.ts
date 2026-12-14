@@ -14,6 +14,7 @@ import { contactLinks } from "./contact-links.ts";
 import { fieldRoutes } from "./fields.ts";
 import { formRoutes } from "./forms.ts";
 import { statuses } from "./statuses.ts";
+import { staffAccess } from "./staff-access.ts";
 import { groups } from "./groups.ts";
 import { companies } from "./companies.ts";
 import { contacts } from "./contacts.ts";
@@ -70,6 +71,7 @@ export function service(
     contacts(routes, pool);
     companies(routes, pool);
     groups(routes, pool);
+    staffAccess(routes, pool);
     statuses(routes, pool);
     formRoutes(routes, pool);
     fieldRoutes(routes, pool);

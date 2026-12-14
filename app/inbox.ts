@@ -56,7 +56,7 @@ export function inbox(app: FastifyInstance, db: Pool) {
     SELECT g.id,g.name,EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2) AS joined
     FROM support_groups g WHERE g.workspace_id=$1 AND g.active
    ), filtered AS NOT MATERIALIZED (
-    SELECT * FROM tickets t WHERE workspace_id=$1
+    SELECT * FROM tickets t WHERE workspace_id=$1 AND ($14::boolean OR staff_can_read(t.workspace_id,$2,t.group_id,t.assignee_id))
       AND ($12::uuid IS NULL OR type_id=$12)
       AND ($13::uuid IS NULL OR EXISTS(SELECT 1 FROM ticket_tags tt WHERE tt.workspace_id=t.workspace_id AND tt.ticket_id=t.id AND tt.tag_id=$13))
       AND ($10::text IS NULL OR ($10='none' AND group_id IS NULL)
@@ -96,6 +96,7 @@ export function inbox(app: FastifyInstance, db: Pool) {
           group && group !== "mine" && group !== "none" ? group : null,
           type ?? null,
           tag ?? null,
+          user.staff_scope === "workspace",
         ],
       );
       const items = result.items ?? [];

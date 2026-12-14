@@ -15,6 +15,7 @@ export type Actor = {
   workspace_id: string;
   id: string;
   role: Role;
+  staff_scope?: "workspace" | "restricted" | "lead";
   name: string;
   workspace: string;
 };
@@ -43,13 +44,30 @@ export async function actor(
     const {
       rows: [user],
     } = await db.query<Actor>(
-      `SELECT ${publicFields} FROM sessions s
+      `SELECT ${publicFields},m.staff_scope FROM sessions s
      JOIN members m ON (s.workspace_id,s.member_id)=(m.workspace_id,m.id)
      JOIN workspaces w ON m.workspace_id=w.id
      WHERE s.digest=$1 AND s.expires_at>now() AND m.active`,
       [digest(value)],
     );
     if (user) {
+      if (user.role === "agent" && user.staff_scope !== "workspace") {
+        // Keep auxiliary surfaces closed to limited roles until they enforce the same policy.
+        const path = req.routeOptions.url ?? "";
+        const permitted = [
+          "/",
+          "/v1/me",
+          "/v1/agent/tickets",
+          "/v1/agent/tickets/:id",
+          "/v1/agent/tickets/:id/replies",
+          "/v1/agent/tickets/:id/notes",
+          "/v1/agent/alerts",
+          "/v1/agent/views",
+        ];
+        if (user.staff_scope === "lead") permitted.push("/v1/agent/groups");
+        if (!permitted.includes(path))
+          throw new Problem(403, "Permission required");
+      }
       if (roles && !roles.includes(user.role))
         throw new Problem(403, "Permission required");
       return user;
