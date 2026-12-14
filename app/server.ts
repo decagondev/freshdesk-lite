@@ -3,6 +3,7 @@ import { mailEvents } from "./mail/events.ts";
 import { mailReview } from "./mail/review.ts";
 import { draftRoutes } from "./drafts.ts";
 import { evidenceRoutes } from "./evidence.ts";
+import { connectors } from "./connectors/admin.ts";
 import { routing } from "./routing.ts";
 import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
@@ -41,6 +42,7 @@ export function service(
     inbox(routes, pool);
     knowledge(routes, pool);
     routing(routes, pool);
+    connectors(routes, pool);
     evidenceRoutes(routes, pool);
     draftRoutes(routes, pool);
     snippets(routes, pool);

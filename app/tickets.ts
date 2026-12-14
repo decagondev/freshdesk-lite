@@ -6,6 +6,7 @@ import {
   setProperties,
 } from "./lifecycle.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
+import { enqueueEvents } from "./connectors/events.ts";
 import { routeNew } from "./apply-routing.ts";
 import { review } from "./review.ts";
 import { enqueue } from "./mail/outbox.ts";
@@ -61,6 +62,7 @@ export async function createTicket(
   );
   if (input.attachment) await saveImage(c, w, initial.id, input.attachment);
   await routeNew(c, w, ticket.id);
+  await enqueueEvents(c, w, ticket.id);
   await audit(c, trace, w, user.id, "ticket.created", ticket.id);
   return ticket;
 }
