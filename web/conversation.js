@@ -124,7 +124,11 @@ export async function conversation(previous = {}, feedback = "") {
   const modes = ["replies", "notes"];
   for (const name of modes)
     field($("#" + name), "body").value = previous[name] ?? "";
-  switchMode(previous.mode ?? "replies");
+  switchMode(t.source === "phone" ? "notes" : (previous.mode ?? "replies"));
+  if (t.source === "phone") {
+    $('[data-mode="replies"]').hidden = true;
+    $("#replies button").disabled = true;
+  }
   for (const b of root.querySelectorAll("[data-mode]"))
     b.onclick = () => switchMode(b.dataset.mode);
   if (t.messaging?.reason) {
@@ -148,7 +152,7 @@ export async function conversation(previous = {}, feedback = "") {
   }
   const draft = $("#replies textarea");
   if (previous.suggestion) draft.dataset.suggestion = previous.suggestion;
-  if (!t.suppressed && !t.messaging?.reason) {
+  if (t.source !== "phone" && !t.suppressed && !t.messaging?.reason) {
     savedReplies($("#reply-tools"), path, draft);
     if (t.assistance || previous.suggestion)
       suggestions($("#reply-tools"), path, draft, t.version);

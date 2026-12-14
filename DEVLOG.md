@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Rehearse opted-in messaging with a bounded reply window (see #46 for current verification and status).
-- **Next** · #47 adds manual call outcomes and callback requests.
+- **Stage** · Log calls and track private manual callbacks (see #47 for current verification and status).
+- **Next** · #48 adds a local simulation for missed call events with staff confirmation.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#47](https://github.com/decagondev/freshdesk-lite/issues/47) · Log calls and track private manual callbacks
+
+- Staff can record an outcome, keep a private summary and complete a callback. Linking requires a verified reference. Unknown callers get independent requests with no public reply path.
+- **Verification** · Checked two callers sharing one number, repeated submissions, callback completion, unconfirmed and unknown references, other workspaces and identical requester history. Browser coverage follows the call from entry through completion. See the linked PR for results.
+- No audio, automated dialling or identity matching. Caller verification is a staff decision. Stop using the call form to revert to manual notes. Live pilots remain open in #193.
+- **Next** · #48 adds a local simulation for missed call events with staff confirmation.
 
 ## 2026-12-14 · [#46](https://github.com/decagondev/freshdesk-lite/issues/46) · Rehearse opted-in messaging with a bounded reply window
 

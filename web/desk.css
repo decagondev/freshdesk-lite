@@ -635,3 +635,12 @@ summary {
 #presence {
   margin-bottom: 1rem;
 }
+#call-entry input[type="checkbox"] {
+  width: auto;
+}
+#call-entry input {
+  max-width: 100%;
+}
+#call-entry label {
+  min-width: 0;
+}
