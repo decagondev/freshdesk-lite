@@ -53,7 +53,7 @@ function properties(t) {
     owners.push({ id: t.assignee_id, name: t.assignee + " (inactive)" });
   return `<aside class="panel properties">
  <h2>Request details</h2>
- <p>${h(t.requester)}<br>${h(t.email)}</p>
+ <p>${t.contact ? `<a href="/?contacts=${t.contact.id}">${h(t.contact.name)}</a>` : h(t.requester)}<br>${h(t.email)}</p>
  <p class="hint">Via ${h(t.source)} · ${date(t.created_at)}</p>
  ${initialRoute(t.routing)}
  <form id="properties">

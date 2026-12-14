@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import { expect } from "@playwright/test";
+import { journey } from "./browser.ts";
+test("staff create and rename a contact without an account and find it by channel", async (t) => {
+  const { browser, signIn } = await journey(t);
+  const p = await browser.newPage();
+  await signIn(p, "agent");
+  const contacts = p.getByRole("link", { name: "Contacts", exact: true });
+  await contacts.click();
+  await p.getByLabel("Display name").fill("Morgan");
+  await p.getByLabel("Email (optional)").fill("morgan@north.example");
+  await p.getByRole("button", { name: "Create contact" }).click();
+  await expect(p.getByText("No linked sign-in")).toBeVisible();
+  await expect(p.getByText(/Unverified/)).toBeVisible();
+  await p.getByLabel("Display name").fill("Morgan <Team>");
+  await p.getByText("Save name").click();
+  await expect(p.getByRole("heading", { name: "Morgan <Team>" })).toBeVisible();
+  await contacts.click();
+  await p.getByLabel("Find a contact").fill("MORGAN@north");
+  await p.getByRole("button", { name: "Search" }).click();
+  await expect(p.locator("article")).toHaveCount(1);
+  await expect(p.locator("article")).toContainText("Morgan <Team>");
+});

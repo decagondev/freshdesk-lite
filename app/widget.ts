@@ -7,6 +7,7 @@ import { Problem } from "./http.ts";
 import type { Actor, DeliverLogin } from "./identity.ts";
 import { createTicket, creation } from "./tickets.ts";
 import { chatDigest, staffed } from "./chat.ts";
+import { verifiedRequester } from "./contacts.ts";
 import { audit } from "./audit.ts";
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -92,6 +93,7 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
       .parse(req.body);
     return tx(db, async (c) => {
       const { member, digest } = await verifyVisitor(c, input);
+      await verifiedRequester(c, member.workspace_id, member.id, "widget");
       const fingerprint = hash(JSON.stringify([input.request, input.chat]));
       if (member.ticket_id) {
         if (member.fingerprint !== fingerprint)
