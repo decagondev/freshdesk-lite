@@ -1,6 +1,7 @@
 import { attachments } from "./attachments.ts";
 import { mailEvents } from "./mail/events.ts";
 import { mailReview } from "./mail/review.ts";
+import { draftRoutes } from "./drafts.ts";
 import { evidenceRoutes } from "./evidence.ts";
 import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
@@ -39,6 +40,7 @@ export function service(
     inbox(routes, pool);
     knowledge(routes, pool);
     evidenceRoutes(routes, pool);
+    draftRoutes(routes, pool);
     snippets(routes, pool);
     mailReview(routes, pool);
     web(routes, pool);

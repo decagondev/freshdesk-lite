@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Retrieve current public guidance for a draft (see #35 for current verification and status).
-- **Next** · #36 adds the optional bounded local provider and output validation.
+- **Stage** · Bound simulated reply suggestions (see #36 for current verification and status).
+- **Next** · #37 adds agent review, explicit insertion and discard.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#36](https://github.com/decagondev/freshdesk-lite/issues/36) · Bound simulated reply suggestions
+
+- Require one eligible published article, verify the citation and exact text, and recheck activity and source freshness. Enforce a two-second timeout and an atomic daily workspace budget that defaults to zero.
+- **Verification** · The simulated provider passed 13 draft examples using the lab corpus. Service tests cover malformed, unrelated, changed and late results, simultaneous requests, withdrawal and no delivery. See the linked PR for results.
+- Extraction only on local staging. Set the daily budget to zero to disable suggestions. Independent evaluation is still required.
+- **Next** · #37 adds agent review, explicit insertion and discard.
 
 ## 2026-12-14 · [#35](https://github.com/decagondev/freshdesk-lite/issues/35) · Retrieve current public guidance for a draft
 
