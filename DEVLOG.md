@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Resume scoped integration reads across concurrent changes (see #152 for current verification and status).
-- **Next** · #153 adds versioned notes and staff review of proposed public replies.
+- **Stage** · Separate private service notes from reviewed public replies (see #153 for current verification and status).
+- **Next** · #154 adds scoped event subscriptions and controlled replay.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#153](https://github.com/decagondev/freshdesk-lite/issues/153) · Separate private service notes from reviewed public replies
+
+- Service notes have a distinct non-login author. A proposal requires staff review of the original requester, sender and exact text. Approval uses the current ticket version and standard message and simulated mail queues.
+- **Verification** · Race retries for notes and approvals. Confirm one simulated send and reject altered text, changed destinations, stale access and unreviewed delivery. Verify mobile review preserves the staff draft and the portal only shows approved text. See the linked PR for results.
+- Portal and simulated mail proposals support only the original requester. Revoke clients and disable review to stop new work. Reconcile previously approved mail separately and retain receipts.
+- **Next** · #154 adds scoped event subscriptions and controlled replay.
 
 ## 2026-12-14 · [#152](https://github.com/decagondev/freshdesk-lite/issues/152) · Resume scoped integration reads across concurrent changes
 

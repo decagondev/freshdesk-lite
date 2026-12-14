@@ -39,3 +39,20 @@ Use `GET` under `/v1/service/{workspace}/` with the `read` permission. A collect
 Writers record references in the original transaction. A poll assigns positions to up to 1,000 committed changes under a per-workspace lock. A later commit with a smaller change ID still receives a later cursor. Neither the timestamp nor the change ID is a checkpoint. A refresh reads current state, so this is a sync feed and cannot reconstruct historical text. The local feed retains its history. Decide retention and reset rules before live use.
 
 [Service tests](../tests/service/integration-reads.test.ts) exercise concurrent commits, removal and bounded pages. A [portal journey](../tests/journeys/integration.test.ts) reads changes over local HTTP. To roll back, stop readers, revoke the affected identities and disable the read routes. Preserve the additive feed and triggers so a replacement reader can rebuild.
+## Private notes and reviewed replies
+
+A client can write without a browser session. Use `POST` under `/v1/service/{workspace}/` with JSON `{"body":"Synthetic update"}`, an `If-Match` header containing the quoted current ticket version (for example `"3"`), and a unique `Idempotency-Key` of up to 128 letters, digits or `_.:-` characters. Supply 1–10,000 characters after trimming. A write-only client needs the ticket ID and version from its workflow.
+
+| Endpoint | Permission | Effect |
+| --- | --- | --- |
+| `tickets/{id}/notes` | note | 201. Adds a private message and advances the version. The receipt includes the message ID. A non-login author identifies the integration. |
+| `tickets/{id}/proposals` | reply | 202. Records a proposal ID and a pending receipt. The ticket, public conversation and delivery queue stay unchanged. |
+| `GET tickets/{id}/proposals/{proposal}` | reply | The submitting client can look up pending, approved, declined or stale state and the resulting message ID. Approval confirms posting or queuing. Check the delivery history separately. |
+
+There is no direct public send operation for a client. Only portal and simulated email proposals to the original requester are supported. Copies, quotations and attachments require the native staff workflow. Closed tickets are read-only.
+
+Open the ticket in the agent inbox. Under **Integration proposals**, expand a proposal to read the entire message and inspect the destination and sender. Use **Approve public reply** or **Decline proposal**. The first ten current proposals appear in arrival order. Refresh to see new ones. Review expires after 24 hours, rotation or a ticket change. Approval rechecks the staff and client grants, ticket, version, exact text, channel, original requester, address and mailbox identity. Posting goes through the usual message and mail commands. Only the approving staff member authors the public reply. Declining clears the draft. Decided records retain references and the audience for audit. Stale drafts are hidden but retained locally pending a retention policy.
+
+On a lost response, retry with the same key, version, path and text. The original result is returned, including the original pending receipt even after review. Check its current state with GET. A changed command on the same key conflicts (409). A missing version requires a precondition (428). On 412 read the updated ticket and start again with a new key. A denied or moved ticket cannot return a receipt.
+
+[Service checks](../tests/service/integration-writes.test.ts) cover conflicting retries, revoked permissions, stale destinations and one simulated delivery. A [mobile review](../tests/journeys/proposals.test.ts) checks portal visibility and unsent staff text. To roll back, stop submissions, revoke clients and disable review. Inspect the outbox for previously approved work before resuming dispatch. Revocation does not recall an approved message.

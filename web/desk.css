@@ -696,6 +696,7 @@ summary {
 #audience {
   overflow-wrap: anywhere;
 }
+#proposals blockquote,
 #audience blockquote {
   border-left: 3px solid currentColor;
   margin: 0.5rem 0;

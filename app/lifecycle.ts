@@ -77,6 +77,9 @@ export async function locked(ctx: Command, id: string, version?: number) {
     [user.workspace_id, id, user.id, user.role === "requester"],
   );
   if (!row) missing();
+  return checkVersion(row, version);
+}
+export function checkVersion(row: Ticket, version?: number) {
   if (version !== undefined && row.version !== version)
     throw new Problem(
       412,

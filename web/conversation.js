@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { proposals } from "./proposals.js";
 import { classification, answerHistory, edits, restore } from "./answers.js";
 import { showMissing } from "./answers.js";
 import { caseHistory } from "./case-history.js";
@@ -203,7 +204,7 @@ export async function conversation(previous = {}, feedback = "") {
  <div class="thread"><section class="panel history"><div class="line"><span class="eyebrow">Ticket #${t.number}</span>${status(t.status)}</div>
  <h1>${h(t.subject)}</h1>${t.follow_up ? "<p><strong>Follow-up due</strong> · Review this waiting request.</p>" : ""}${t.source === "chat" ? `<p id="live" role="status"></p>` : ""}
  ${t.follows_id ? `<p><a href="/?ticket=${t.follows_id}">View original request</a></p>` : ""}
- ${messages(t.messages)}<div id="escalation"></div>
+ ${messages(t.messages)}<div id="escalation"></div><div id="proposals"></div>
  <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
  ${closed ? "<p>Closed · This history is read-only.</p>" : ""}${composer(t)}</section>${properties(t)}</div>`;
   if (t.source === "chat") availability($("#live"), t);
@@ -313,6 +314,43 @@ export async function conversation(previous = {}, feedback = "") {
     resetReview();
   }
   let busy = false;
+  function preserve() {
+    const edits = {
+      suggestion: draft.dataset.suggestion,
+      mode: $("#notes").hidden ? "replies" : "notes",
+      copies: copies?.value,
+      quote: quote?.value,
+      properties: patch(t, Object.fromEntries(new FormData(props))),
+      documents: Object.fromEntries(
+        modes.map((m) => [m, $("#" + m + " [data-files]")?.files]),
+      ),
+      files: Object.fromEntries(
+        modes.map((m) => [m, field($("#" + m), "attachment")?.files]),
+      ),
+    };
+    for (const m of modes) edits[m] = field($("#" + m), "body").value;
+    return edits;
+  }
+  proposals(t, path, async (perform) => {
+    if (busy) return;
+    const pending = preserve();
+    busy = true;
+    root.inert = true;
+    try {
+      const result = await perform();
+      await conversation(
+        pending,
+        result.state === "declined"
+          ? "Proposal declined."
+          : t.source === "email"
+            ? "Approved reply queued for simulated delivery."
+            : "Approved reply posted.",
+      );
+    } finally {
+      root.inert = false;
+      busy = false;
+    }
+  });
   for (const name of ["properties", ...modes]) {
     const key = retryKey();
     bind($("#" + name), async (values) => {
@@ -325,25 +363,13 @@ export async function conversation(previous = {}, feedback = "") {
       }
       if (name === "replies" && draft.dataset.suggestion)
         body.suggestion = draft.dataset.suggestion;
-      const pending = {
-        suggestion: draft.dataset.suggestion,
-        mode: $("#notes").hidden ? "replies" : "notes",
-        copies: copies?.value,
-        quote: quote?.value,
-        properties: patch(t, Object.fromEntries(new FormData(props))),
-        documents: Object.fromEntries(
-          modes.map((m) => [m, $("#" + m + " [data-files]")?.files]),
-        ),
-        files: Object.fromEntries(
-          modes.map((m) => [m, field($("#" + m), "attachment")?.files]),
-        ),
-      };
+      const pending = preserve();
       // The submitting form is disabled by bind, so read its submitted values directly.
       if (editing) {
         pending.properties = body;
         showMissing(props, {});
       }
-      for (const m of modes) pending[m] = field($("#" + m), "body").value;
+
       busy = true;
       root.inert = true;
       let message = editing
