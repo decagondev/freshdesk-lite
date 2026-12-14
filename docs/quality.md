@@ -11,6 +11,7 @@ Use Docker Compose, Node 24 and the pinned Playwright package. On Windows use np
 | `npm run pilot` | [W1 rehearsal](portal-pilot.md) after `npx playwright install chromium firefox webkit`. Covers three engines, 10,000 rows, ten concurrent readers and a rollback drill |
 | `npm run pilot:w6` | [Configured desk rehearsal](configurable-desk.md) with two forms, simulated recipients, isolated restore and 10,000 tickets |
 | `npm run pilot:w7` | [Correspondence recovery](correspondence-recovery.md) with interrupted delivery, private object restore, role checks and ten readers |
+| `node --env-file=.local/staging.env --test tests/service/calendar.test.ts` | [Calendar examples](deadlines.md) for clock changes, local shifts and holidays |
 | `npm run recovery` | [Staging release and recovery drill](recovery.md) with isolated databases and two pinned builds |
 | `npm run smoke` | Real loopback HTTP server, shell, create, note, reply and visibility |
 | `npm run regression` | State, roles, invalid writes, stale versions, draft privacy, withdrawal and backlog checks |
