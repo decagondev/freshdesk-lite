@@ -3,11 +3,13 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { actor } from "./identity.ts";
 import { ticketId, allowed, type Status } from "./lifecycle.ts";
+import { caseHistory } from "./case-history.ts";
 import { eligibility } from "./messaging.ts";
 import { missing } from "./http.ts";
 
 // Filter before projecting. Private activity must not alter any customer-facing fields.
 export function timelines(app: FastifyInstance, db: Pool) {
+  caseHistory(app, db);
   app.get("/v1/me/tickets", async (req) => {
     const user = await actor(db, req, ["requester"]);
     const { before } = z

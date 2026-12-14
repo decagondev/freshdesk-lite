@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Keep each case associated with its original company (see #117 for current verification and status).
-- **Next** · #118 brings recent contact and company cases into the staff conversation.
+- **Stage** · Show staff recent customer and company cases (see #118 for current verification and status).
+- **Next** · #119 adds support groups, membership and leads.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#118](https://github.com/decagondev/freshdesk-lite/issues/118) · Show staff recent customer and company cases
+
+- Agents can expand recent cases in a conversation and open a ticket in a separate tab. Counts reflect visible cases and paging excludes newer arrivals until refresh.
+- **Verification** · Compared staff, peer and requester reads across two companies and workspaces. Verified stable cursor replay, link reversal, public history isolation and browser paging with an unsent reply. See the linked PR for results.
+- The history endpoint is read-only. Reverting this view leaves tickets and contact links unchanged.
+- **Next** · #119 adds support groups, membership and leads.
 
 ## 2026-12-14 · [#117](https://github.com/decagondev/freshdesk-lite/issues/117) · Keep each case associated with its original company
 
