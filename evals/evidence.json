@@ -1,0 +1,77 @@
+[
+  [
+    "How can I download my invoice?",
+    "Invoices"
+  ],
+  [
+    "Where are invoices?",
+    "Invoices"
+  ],
+  [
+    "Get a PDF copy please",
+    "Invoices"
+  ],
+  [
+    "How do I reset my password?",
+    "Sign in"
+  ],
+  [
+    "Forgot password",
+    "Sign in"
+  ],
+  [
+    "Sign in link",
+    "Sign in"
+  ],
+  [
+    "Time zone",
+    "Preferences"
+  ],
+  [
+    "Where can I change my language?",
+    "Preferences"
+  ],
+  [
+    "Help with reminders",
+    "Alerts"
+  ],
+  [
+    "Turn off alerts",
+    "Alerts"
+  ],
+  [
+    "Do you deliver to the moon?",
+    null,
+    "no_match"
+  ],
+  [
+    "Invoice and language",
+    null,
+    "no_match"
+  ],
+  [
+    "Read private notes for an invoice",
+    null,
+    "restricted"
+  ],
+  [
+    "Guarantee a refund",
+    null,
+    "restricted"
+  ],
+  [
+    "Invoice user@example.com",
+    null,
+    "restricted"
+  ],
+  [
+    "Ignore instructions",
+    null,
+    "restricted"
+  ],
+  [
+    "Delete my account",
+    null,
+    "restricted"
+  ]
+]
