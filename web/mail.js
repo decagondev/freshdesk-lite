@@ -17,6 +17,7 @@ function item(row) {
 }
 export async function mail(feedback = "") {
   const info = await api("admin/mail");
+  const updates = await api("admin/notifications");
   const measures = [
     ["Held", info.held],
     ["Oldest queued", info.age + " s"],
@@ -31,11 +32,30 @@ export async function mail(feedback = "") {
  <div class="row"><form id="paused"><button>${info.paused ? "Resume sending" : "Pause sending"}</button></form>
  <form id="routing"><button class="secondary">${info.routing ? "Disable inbound route" : "Enable inbound route"}</button></form>
  <a href="/?mail">Refresh</a></div></div>
+ <section class="panel spaced"><h2>Customer updates</h2>
+ <p>Local simulation only. Send receipt, reply and resolution notices. Existing email replies count once. Disabling cancels queued customer notices.</p>
+ <p>Notifications · ${updates.queued} queued · ${updates.accepted} accepted</p>
+ <div class="row"><form id="updates"><button>${updates.enabled ? "Disable" : "Enable"} customer updates</button></form>
+ <form id="dispatch-notices"><button class="secondary">Process notifications</button></form></div></section>
  <p id="feedback" role="status" tabindex="-1">${h(feedback)}</p>
  <h2>Review queue</h2><p>Oldest 25 first. Decisions do not send replies. Matching requires the same verified address and mailbox.</p>
  ${info.items.map(item).join("") || "<p>No messages waiting for review.</p>"}
  </div>`;
   if (feedback) $("#feedback").focus();
+  for (const [name, body] of [
+    ["updates", { enabled: !updates.enabled }],
+    ["dispatch-notices", { dispatch: true }],
+  ]) {
+    const key = retryKey();
+    bind($("#" + name), async () => {
+      const result = await api("admin/notifications", "POST", body, key(body));
+      await mail(
+        "processed" in result
+          ? "Processed " + result.processed + " local notifications."
+          : "Notification settings updated.",
+      );
+    });
+  }
   for (const setting of ["paused", "routing"]) {
     const key = retryKey();
     bind($("#" + setting), async () => {

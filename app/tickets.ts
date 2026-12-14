@@ -7,6 +7,7 @@ import {
 } from "./lifecycle.ts";
 import { answers, writeAnswers } from "./answers.ts";
 import { checkType } from "./public-form.ts";
+import { notifyCustomer } from "./notifications.ts";
 import { rosterLock } from "./assignment.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
@@ -92,6 +93,12 @@ export async function createTicket(
   );
   if (input.attachment) await saveImage(c, w, initial.id, input.attachment);
   await routeNew(c, w, ticket.id);
+  await notifyCustomer(
+    { c, user, trace },
+    ticket.id,
+    ticket.version,
+    "received",
+  );
   await enqueueEvents(c, w, ticket.id);
   await enqueueSlack(c, w, ticket.id);
   await audit(c, trace, w, user.id, "ticket.created", ticket.id);
@@ -161,6 +168,8 @@ export async function postMessage(
     !customer && !note && ticket.source === "email"
       ? await enqueue(ctx, ticket, msg.id, text)
       : null;
+  if (!customer && !note)
+    await notifyCustomer(ctx, id, changed.version, "reply");
   return {
     ...(outbox ? { outbox } : {}),
     id,
