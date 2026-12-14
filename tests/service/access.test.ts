@@ -88,6 +88,14 @@ test("Scoped access matrix covers led, joined and ungrouped tickets for self, pe
       visible,
     );
     assert.equal(page.counts.all, visible.length);
+    const exported = await call("GET", "/v1/agent/export", agent);
+    assert.deepEqual(
+      exported
+        .json()
+        .map((r: { number: number }) => r.number)
+        .sort(),
+      visible,
+    );
     for (const ticket of tickets) {
       const detail = await call("GET", url + "/" + ticket.id, agent);
       assert.equal(

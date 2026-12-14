@@ -1,3 +1,4 @@
+import type { Pool } from "pg";
 import type { ObjectStore } from "../../app/files/storage.ts";
 import { randomBytes } from "node:crypto";
 import type { Diagnostic } from "../../app/diagnostics.ts";
@@ -9,7 +10,11 @@ import { migrate } from "../../app/database.ts";
 import { seed } from "../../ops/seed.ts";
 import type { LoginMail } from "../../app/identity.ts";
 
-export async function staged(t: TestContext, store?: ObjectStore) {
+export async function staged(
+  t: TestContext,
+  store?: ObjectStore,
+  restored?: Pool,
+) {
   const files = new Map<string, Buffer>();
   store ??= {
     async publish(k, bytes) {
@@ -24,9 +29,11 @@ export async function staged(t: TestContext, store?: ObjectStore) {
       files.delete(k.workspace_id + "/" + k.id);
     },
   };
-  const db = await empty(t);
-  await migrate(db);
-  await seed(db);
+  const db = restored ?? (await empty(t));
+  if (!restored) {
+    await migrate(db);
+    await seed(db);
+  }
   const mailbox: LoginMail[] = [];
   const records: Diagnostic[] = [];
   const localMailKey = randomBytes(32);

@@ -61,8 +61,13 @@ export function inbox(app: FastifyInstance, db: Pool) {
           `WITH teams AS (
     SELECT g.id,g.name,EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2) AS joined
     FROM support_groups g WHERE g.workspace_id=$1 AND g.active
+   ), assignments AS MATERIALIZED (
+    SELECT DISTINCT group_id,assignee_id FROM tickets WHERE workspace_id=$1 AND NOT $14::boolean
    ), filtered AS NOT MATERIALIZED (
-    SELECT * FROM tickets t WHERE workspace_id=$1 AND ($14::boolean OR staff_can_read(t.workspace_id,$2,t.group_id,t.assignee_id))
+    -- The access function depends on the actor and assignment only. Arrays preserve nulls in both positions.
+    SELECT * FROM tickets t WHERE workspace_id=$1 AND ($14::boolean OR ARRAY[t.group_id,t.assignee_id] IN (
+      SELECT ARRAY[a.group_id,a.assignee_id] FROM assignments a
+      WHERE staff_can_read($1,$2,a.group_id,a.assignee_id)))
       AND ($12::uuid IS NULL OR type_id=$12)
       AND ($15::uuid IS NULL OR EXISTS(SELECT 1 FROM ticket_answers a
         WHERE a.workspace_id=t.workspace_id AND a.field_id=$15 AND a.ticket_id=t.id

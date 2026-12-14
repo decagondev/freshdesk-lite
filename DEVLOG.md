@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Deliver signed change references to scoped local subscribers (see #154 for current verification and status).
-- **Next** · #155 rehearses cross-channel recovery, access boundaries and latency for the W7 exit.
+- **Stage** · Verify W7 correspondence recovery and restricted inbox latency (see #155 for current verification and status).
+- **Next** · #156 begins W8 with working calendars after the W7 journal release and epic review.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#155](https://github.com/decagondev/freshdesk-lite/issues/155) · Verify W7 correspondence recovery and restricted inbox latency
+
+- Rehearse interrupted portal, alias, document, service and delayed work together. BUG-039 reduced repeated inbox checks by evaluating access per distinct assignment after the original queue p95 reached 2,510 ms.
+- **Verification** · Restored 79 table fingerprints and four verified objects in 2,413 ms. Reconciled two mail recipients, nine signed receipts, one reminder and a withheld staff alert. Ten readers over 10,000 tickets measured inbox and conversation p95 of 147 and 89 ms before restore, 103 and 67 ms after. Repeated the W6 desk rehearsal. See the linked PR for results.
+- Stop dispatch on any mismatch and reconcile independent receipts before resuming. The local workload shares many assignments. Check higher diversity and live providers separately.
+- **Next** · #156 begins W8 with working calendars after the W7 journal release and epic review.
 
 ## 2026-12-14 · [#154](https://github.com/decagondev/freshdesk-lite/issues/154) · Deliver signed change references to scoped local subscribers
 
