@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Search published guidance without losing a support request (see #32 for current verification and status).
-- **Next** · #33 adds personal and shared reply libraries.
+- **Stage** · Manage personal and team replies (see #33 for current verification and status).
+- **Next** · #34 previews and inserts an approved reply into the public draft.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#33](https://github.com/decagondev/freshdesk-lite/issues/33) · Manage personal and team replies
+
+- Saved replies now have a name, folder, body and fixed visibility. Any staff member can manage their personal library. Administrators manage shared wording. Only three named placeholders are accepted. Edits and archive actions check versions and record an audit event without the text.
+- **Verification** · Two staff browsers created, edited and archived replies. Unknown placeholders were rejected. Verified another administrator could not read or archive private text, agents could not edit team replies, and other workspaces and customer accounts had no access. See the linked PR for results.
+- Archiving hides a reply while retaining its record. Revert the new routes and navigation to remove library access without dropping stored content.
+- **Next** · #34 previews and inserts an approved reply into the public draft.
 
 ## 2026-12-14 · [#32](https://github.com/decagondev/freshdesk-lite/issues/32) · Search published guidance without losing a support request
 

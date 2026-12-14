@@ -46,7 +46,7 @@ function layout(user: Actor | undefined, content: string, screenshots = false) {
      : '<span class="team">Local staging</span>'
  }</header>
  ${user?.role === "requester" ? '<nav aria-label="Requests"><a href="/">New request</a><a href="/?requests">My requests</a></nav>' : ""}
- ${user && user.role !== "requester" ? `<nav aria-label="Team"><a href="/">Inbox</a><a href="/?editor">Articles</a>${user.role === "admin" ? '<a href="/?mail">Mail operations</a>' : ""}</nav>` : ""}
+ ${user && user.role !== "requester" ? `<nav aria-label="Team"><a href="/">Inbox</a><a href="/?editor">Articles</a><a href="/?library">Saved replies</a>${user.role === "admin" ? '<a href="/?mail">Mail operations</a>' : ""}</nav>` : ""}
  <main id="main"><p role="alert" id="warning" tabindex="-1"></p>
  <div id="screen">${content}</div></main></body></html>`;
 }
@@ -60,6 +60,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "guidance.js",
     "inbox.js",
     "editor.js",
+    "library.js",
     "mail.js",
     "conversation.js",
     "mark.svg",
