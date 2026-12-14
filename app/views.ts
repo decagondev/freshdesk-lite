@@ -5,6 +5,7 @@ import type { Actor } from "./identity.ts";
 import { command } from "./commands.ts";
 import { audit } from "./audit.ts";
 import { missing, Problem } from "./http.ts";
+import { validValue, type Field } from "./fields.ts";
 import { priority, status } from "./lifecycle.ts";
 
 const id = z.uuid().toLowerCase();
@@ -21,6 +22,8 @@ export const filters = z.strictObject({
   status: z.union([status, id]).optional(),
   type: id.optional(),
   tag: id.optional(),
+  field: id.optional(),
+  answer: z.string().min(1).max(80).optional(),
 });
 type Filters = z.infer<typeof filters>;
 type Option = { id: string; name: string; joined?: boolean };
@@ -31,6 +34,7 @@ type View = {
   requires_membership: boolean;
 };
 type Catalog = {
+  answerFields: (Field & { form: string })[];
   groups: Option[];
   types: Option[];
   tags: Option[];
@@ -42,6 +46,11 @@ async function directory(c: PoolClient, user: Actor) {
     rows: [result],
   } = await c.query<Catalog>(
     `SELECT
+ ARRAY(SELECT f.definition||jsonb_build_object('id',f.id,'type_id',k.id,'form',k.name)
+ FROM ticket_fields f JOIN ticket_types k ON k.workspace_id=f.workspace_id AND k.id=f.type_id
+ WHERE f.workspace_id=$1 AND k.active AND f.definition @> '{"active":true,"filterable":true}'
+ AND f.definition->>'visibility' IN ('staff','public') AND f.definition->>'kind'<>'text'
+ ORDER BY k.position,lower(k.name),(f.definition->>'position')::int,f.id) AS "answerFields",
  ARRAY(SELECT json_build_object('id',g.id,'name',g.name,'joined',EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2))
  FROM support_groups g WHERE workspace_id=$1 AND active ORDER BY lower(name)) groups,
  ARRAY(SELECT json_build_object('id',id,'name',name) FROM ticket_types WHERE workspace_id=$1 AND active ORDER BY position,lower(name)) types,
@@ -50,7 +59,27 @@ async function directory(c: PoolClient, user: Actor) {
  ARRAY(SELECT json_build_object('id',id,'name',name,'filters',filters,'requires_membership',requires_membership) FROM inbox_views WHERE workspace_id=$1 AND member_id=$2 ORDER BY lower(name)) views`,
     [user.workspace_id, user.id, user.staff_scope === "workspace"],
   );
+  for (const f of result.answerFields)
+    if (f.kind === "choice") f.options = f.options.filter((o) => !o.retired);
   return result;
+}
+function typed(catalog: Catalog, filter: Filters) {
+  const f = catalog.answerFields.find((x) => x.id === filter.field);
+  const raw = filter.answer;
+  if (!f || !raw || (filter.type && filter.type !== f.type_id)) return null;
+  const value =
+    f.kind === "checkbox"
+      ? raw === "true"
+        ? true
+        : raw === "false"
+          ? false
+          : null
+      : f.kind === "number"
+        ? /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(raw)
+          ? Number(raw)
+          : null
+        : raw;
+  return validValue(f, value) ? { type: f.type_id, value } : null;
 }
 function issue(catalog: Catalog, filter: Filters, guard = false) {
   if (filter.group && id.safeParse(filter.group).success) {
@@ -69,6 +98,8 @@ function issue(catalog: Catalog, filter: Filters, guard = false) {
     return "Type retired or unavailable.";
   if (filter.tag && !catalog.tags.some((t) => t.id === filter.tag))
     return "Tag unavailable.";
+  if ((filter.field || filter.answer) && !typed(catalog, filter))
+    return "Answer filter unavailable. Select an active field and matching value.";
   return null;
 }
 export async function resolveView(
@@ -88,11 +119,21 @@ export async function resolveView(
       : params,
   );
   const warning = issue(catalog, query, view?.requires_membership);
+  const answer = typed(catalog, query);
+  const { field: omitted, answer: removed, ...safe } = query;
   return {
     query,
+    answer,
     warning,
     choices,
-    selected: view ? { name: view.name, id: view.id, filters: query } : null,
+    selected: view
+      ? {
+          name: view.name,
+          id: view.id,
+          filters:
+            query.field && !answer ? { ...safe, field: "unavailable" } : query,
+        }
+      : null,
     views: views.map((v) => ({
       id: v.id,
       name: v.name,

@@ -28,7 +28,15 @@ const queues = { all: "All", unassigned: "Unassigned", mine: "Mine" };
 export async function inbox() {
   const root = $("#inbox");
   const params = new URLSearchParams(location.search);
-  for (const name of ["status", "priority", "group", "type", "tag"])
+  for (const name of [
+    "status",
+    "priority",
+    "group",
+    "type",
+    "tag",
+    "field",
+    "answer",
+  ])
     if (!params.get(name)) params.delete(name);
   const result = await api("agent/tickets?" + params);
   const applied = result.selected
@@ -75,7 +83,7 @@ export async function inbox() {
  <div class="line">${params.has("before") ? `<a href="${page(queue)}">Newest</a>` : ""}
  ${result.next ? `<a href="${page(queue, result.next)}">Older tickets →</a>` : ""}</div>
  </section></div>`;
-  bindViews(result);
+  bindViews(result, applied);
   availability($("#presence"));
   for (const button of root.querySelectorAll("[data-claim]")) {
     const t = result.tickets.find((t) => t.id === button.dataset.claim);

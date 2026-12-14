@@ -47,3 +47,8 @@ Keep keys unique within a field. Rename labels without changing keys. Public cho
 Changing a parent clears incompatible answers under it and records each removal at the same ticket version. An explicitly mismatched pair fails the entire save. Review refreshed choices when a form changes while it is open.
 
 To stop offering an option, prefix the line with `!`, for example `!editor/print = Printing`. Retire children first. Keep at least one available choice or retire the whole field. Existing keys remain attached to their original branch and recorded answers remain in history. To restore a branch, reactivate the parent first and remove the prefix from each choice in turn. Keep the form revisions and answer history on rollback.
+## Filtering the queue
+
+In Workflows, enable **Allow inbox filtering** on a choice, date, number or checkbox field. Free text stays out of the filter list. In the inbox choose the field and one matching value. Apply or save a personal view. The request type must agree with the field. An earlier form’s answers stay in history when a ticket changes type.
+
+The page, badges and download apply current visibility. Zero and No are explicit answers. Unknown fields, missing values, retired choices and withdrawn approval produce an empty result and a warning. Choose another field or reset the filters to continue. To roll back, remove approval and publish. Keep the saved views and historical answers.
