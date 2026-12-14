@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Hand off a widget conversation to one ticket (see #45 for current verification and status).
-- **Next** · #46 rehearses one opted-in messaging channel with a simulated provider.
+- **Stage** · Rehearse opted-in messaging with a bounded reply window (see #46 for current verification and status).
+- **Next** · #47 adds manual call outcomes and callback requests.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#46](https://github.com/decagondev/freshdesk-lite/issues/46) · Rehearse opted-in messaging with a bounded reply window
+
+- A simulated channel keeps sender identities independent of email, deduplicates provider events and routes staff replies to the original conversation. The composer shows eligibility and delivery state.
+- **Verification** · Checked one millisecond before, at and after expiry, blocked dispatch at the boundary, duplicate and conflicting events, separate identities, template rejection, opt-out, STOP and private notes in the browser. See the linked PR for results.
+- The channel starts disabled. Turning it off blocks queued work. The local simulator assumes verified inputs and ordered receipt. Live channel verification stays open in #193.
+- **Next** · #47 adds manual call outcomes and callback requests.
 
 ## 2026-12-14 · [#45](https://github.com/decagondev/freshdesk-lite/issues/45) · Hand off a widget conversation to one ticket
 

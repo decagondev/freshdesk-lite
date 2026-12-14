@@ -28,6 +28,7 @@
     "journal": "node ops/preview.js",
     "recovery": "node ops/recovery.ts",
     "drafts": "node --env-file=.local/staging.env ops/drafts.ts",
+    "messaging": "node --env-file=.local/staging.env ops/messaging.ts",
     "connectors": "node --env-file=.local/staging.env ops/connectors.ts",
     "mail:feedback": "node --env-file=.local/staging.env ops/mail-feedback.ts",
     "screenshots": "node --env-file=.local/staging.env ops/screenshots.ts",

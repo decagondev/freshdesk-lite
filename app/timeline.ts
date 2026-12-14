@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { actor } from "./identity.ts";
 import { ticketId, allowed, type Status } from "./lifecycle.ts";
+import { eligibility } from "./messaging.ts";
 import { missing } from "./http.ts";
 
 // Filter before projecting. Private activity must not alter any customer-facing fields.
@@ -73,8 +74,9 @@ export function timelines(app: FastifyInstance, db: Pool) {
     LEFT JOIN members n ON (n.workspace_id,n.id)=(c.workspace_id,(c.after_values->>'assignee_id')::uuid)
     WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
-     'attachment',m.attachment_status,'visibility',m.visibility,'author_id',m.author_id,'delivery',o.state,'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
+     'attachment',m.attachment_status,'visibility',m.visibility,'author_id',m.author_id,'messaging',mo.state,'delivery',o.state,'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
+    LEFT JOIN messaging_outbox mo ON (mo.workspace_id,mo.message_id)=(m.workspace_id,m.id)
     LEFT JOIN mail_outbox o ON (o.workspace_id,o.message_id)=(m.workspace_id,m.id)
     WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id) AS messages
    FROM tickets t JOIN members r ON (r.workspace_id,r.id)=(t.workspace_id,t.requester_id)
@@ -83,6 +85,12 @@ export function timelines(app: FastifyInstance, db: Pool) {
       [user.workspace_id, ticketId(req.params)],
     );
     if (!ticket) missing();
+    if (ticket.source === "messaging")
+      ticket.messaging = await eligibility(
+        db,
+        user.workspace_id,
+        ticket.requester_id,
+      );
     return { ...ticket, transitions: allowed[ticket.status as Status] };
   });
 }

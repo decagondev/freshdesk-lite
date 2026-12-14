@@ -10,6 +10,7 @@ import { enqueueSlack } from "./connectors/slack.ts";
 import { enqueueEvents } from "./connectors/events.ts";
 import { routeNew } from "./apply-routing.ts";
 import { review } from "./review.ts";
+import { queueMessage } from "./messaging.ts";
 import { enqueue } from "./mail/outbox.ts";
 import { timelines } from "./timeline.ts";
 import { Problem } from "./http.ts";
@@ -124,6 +125,8 @@ export async function postMessage(
       );
     await saveImage(c, w, msg.id, attachment);
   }
+  if (!customer && !note && ticket.source === "messaging")
+    await queueMessage(ctx, id, ticket.requester_id, msg.id);
   const outbox =
     !customer && !note && ticket.source === "email"
       ? await enqueue(ctx, ticket, msg.id, text)
