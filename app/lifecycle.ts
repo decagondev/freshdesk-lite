@@ -1,4 +1,5 @@
 import { enqueueSlack } from "./connectors/slack.ts";
+import { checkCompletion } from "./completion.ts";
 import { answers, writeAnswers } from "./answers.ts";
 import { assignment } from "./assignment.ts";
 import { checkCompany } from "./companies.ts";
@@ -137,6 +138,13 @@ export async function setProperties(
       form_version,
     });
   }
+  if (targetState || values || patch.type_id !== undefined)
+    await checkCompletion(
+      ctx,
+      row.id,
+      after.type_id,
+      targetState?.status ?? row.status,
+    );
   if (patch.assignee_id !== undefined || patch.group_id !== undefined) {
     const target = await assignment(c, w, before, patch);
     Object.assign(before, { group_name: target.previous });

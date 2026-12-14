@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Validate ticket answers and preserve concurrent edits (see #125 for current verification and status).
-- **Next** · #126 enforces required answers on lifecycle transitions.
+- **Stage** · Require answers before completing a workflow step (see #126 for current verification and status).
+- **Next** · #127 adds customer form selection and public answer display.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#126](https://github.com/decagondev/freshdesk-lite/issues/126) · Require answers before completing a workflow step
+
+- Administrators can require answers by type when entering Pending, Resolved or Closed. The same lifecycle check applies to custom labels. Missing answers receive an explanation beside the field and the first one gets focus.
+- **Verification** · Verified a failed resolution left the ticket, priority, answers and audit events untouched. A corrected retry saved zero and false once. Checked closure, retired fields, workspace isolation and customer reopening. See the linked PR for results.
+- Open stays available on customer replies. Hidden or retired fields and retired types suspend their requirements. Clear the requirement settings to revert without changing answers.
+- **Next** · #127 adds customer form selection and public answer display.
 
 ## 2026-12-14 · [#125](https://github.com/decagondev/freshdesk-lite/issues/125) · Validate ticket answers and preserve concurrent edits
 

@@ -11,6 +11,7 @@ import {
   status,
 } from "./common.js";
 import { classification, answerHistory, edits, restore } from "./answers.js";
+import { showMissing } from "./answers.js";
 import { caseHistory } from "./case-history.js";
 import { companyOptions } from "./companies.js";
 import { availability } from "./chat.js";
@@ -251,7 +252,10 @@ export async function conversation(previous = {}, feedback = "") {
         ),
       };
       // The submitting form is disabled by bind, so read its submitted values directly.
-      if (editing) pending.properties = body;
+      if (editing) {
+        pending.properties = body;
+        showMissing(props, {});
+      }
       for (const m of modes) pending[m] = field($("#" + m), "body").value;
       busy = true;
       root.inert = true;
@@ -274,6 +278,8 @@ export async function conversation(previous = {}, feedback = "") {
           delete pending[name];
           delete pending.files[name];
         } catch (error) {
+          if (editing && error.data?.fieldErrors)
+            showMissing(props, error.data.fieldErrors);
           if (error.status !== 412) throw error;
           message =
             "This ticket changed. Review the refreshed conversation and your unsent edits before submitting again.";

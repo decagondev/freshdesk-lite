@@ -36,6 +36,9 @@ function editor(f) {
        )}</select></label>`
      : ""
  }
+ <fieldset class="requirements"><legend>Require an answer before entering</legend>
+ ${["pending", "resolved", "closed"].map((s) => `<label><input type="checkbox" name="require_${s}" ${f.requiredFor?.includes(s) ? "checked" : ""}>${s[0].toUpperCase() + s.slice(1)}</label>`).join("")}
+ <small>Requirements pause for hidden or retired fields. Customer replies can always reopen a request.</small></fieldset>
  <label>Field kind<select name="kind">${choices(
    kinds.filter(([kind]) => !f.id || kind === f.kind),
    f.kind,
@@ -88,6 +91,9 @@ export function fieldEditor(types, fields, version) {
         active: v.active !== "no",
         visibility: v.visibility,
         kind: v.kind,
+        requiredFor: ["pending", "resolved", "closed"].filter(
+          (state) => v["require_" + state],
+        ),
       };
       if (v.kind === "text") field.maxLength = Number(v.maxLength);
       if (v.kind === "number")
