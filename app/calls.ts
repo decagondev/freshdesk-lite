@@ -97,8 +97,9 @@ export function calls(app: FastifyInstance, db: Pool) {
   app.get(path, async (req) => {
     const user = await actor(db, req, ["agent", "admin"]);
     const { rows } = await db.query(
-      `SELECT e.id,e.ticket_id,t.number,e.outcome,e.confirmed,e.phone,e.callback_at,e.completed_at,e.logged_at
+      `SELECT e.id,e.ticket_id,t.number,e.outcome,e.confirmed,e.phone,e.callback_at,e.completed_at,e.logged_at,v.provider_call,v.state AS provider_state
  FROM call_entries e JOIN tickets t ON (e.workspace_id,e.ticket_id)=(t.workspace_id,t.id)
+ LEFT JOIN voice_calls v ON (v.workspace_id,v.entry_id)=(e.workspace_id,e.id)
  WHERE e.workspace_id=$1 ORDER BY (e.callback_at IS NOT NULL AND e.completed_at IS NULL) DESC,
  CASE WHEN e.completed_at IS NULL THEN e.callback_at END ASC,e.logged_at DESC LIMIT 100`,
       [user.workspace_id],

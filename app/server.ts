@@ -9,6 +9,7 @@ import { routing } from "./routing.ts";
 import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
 import { inbox } from "./inbox.ts";
+import { voice } from "./voice.ts";
 import { calls } from "./calls.ts";
 import { chat } from "./chat.ts";
 import { widget } from "./widget.ts";
@@ -56,6 +57,7 @@ export function service(
     widget(routes, pool, deliver);
     chat(routes, pool);
     calls(routes, pool);
+    voice(routes, pool);
   });
   app.get("/live", async () => ({ alive: true }));
   app.get("/ready", async (_req, res) => {

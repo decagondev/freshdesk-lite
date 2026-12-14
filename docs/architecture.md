@@ -188,3 +188,21 @@ The simulated policy permits plain text only with current consent and before 24 
 Open **Calls** as staff. Select an outcome, enter a private summary and optionally schedule a manual callback in local time. Supply a ticket reference only after verifying the caller and confirming that reference with them. This is staff attestation. A number alone is never sufficient. Call metadata stays in the staff queue. The summary is a private note on the ticket. The callback list orders pending items first and displays up to 100 entries.
 
 Without a reference each submission starts a separate unlinked phone request with a new non-login contact, even when two calls use the same number. The phone request accepts only staff notes. No recording, automatic dialling, contact lookup or automatic merge takes place. Completing a callback records the staff member and time. Use only synthetic details until retention and pilot checks in #193 are resolved.
+### Simulated call events
+
+In staging, enable the local adapter and provide an opaque synthetic call ID. The CLI accepts only state, ID and an optional ISO timestamp for a provider event. The adapter discards additional fields, including audio, transcript and caller details, before storage. It never places calls.
+
+```powershell
+npm.cmd run voice -- on north
+npm.cmd run voice -- event north demo1 ringing
+npm.cmd run voice -- event north demo1 missed
+```
+
+Open **Calls**, select the missed event, supply a time and private summary and choose **Confirm callback**. Without a verified reference this creates a separate unlinked request. Repeated confirmations cannot add another callback. A completed event takes precedence over missed, and missed over ringing. An earlier state cannot reopen review. A completion before confirmation removes a pending suggestion. A completion after confirmation flags the discrepancy on Calls and leaves the staff task for a human to review.
+
+```powershell
+npm.cmd run voice -- event north demo1 completed
+npm.cmd run voice -- off north
+```
+
+Off stops new ingestion without deleting existing work. The six [labelled sequences](../evals/voice.json) define the simulator contract. Provider-specific semantics and rollback evidence remain open in #193.
