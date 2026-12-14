@@ -79,6 +79,7 @@ export async function actor(
           "/v1/agent/calls/complete",
           "/v1/agent/tickets/:id/replies",
           "/v1/agent/tickets/:id/audience",
+          "/v1/agent/tickets/:id/proposals",
           "/v1/agent/tickets/:id/notes",
           "/v1/agent/alerts",
           "/v1/agent/views",
@@ -205,7 +206,7 @@ export function identity(
     const user = await actor(db, req, ["admin"]);
     return (
       await db.query(
-        "SELECT id,name,email,role,active FROM members WHERE workspace_id=$1 AND channel IS NULL ORDER BY name,id",
+        "SELECT id,name,email,role,active FROM members WHERE workspace_id=$1 AND channel IS NULL AND service_id IS NULL ORDER BY name,id",
         [user.workspace_id],
       )
     ).rows;
@@ -227,7 +228,7 @@ export function identity(
         `INSERT INTO members(workspace_id,email,name,role)
     VALUES ($1,$2,$3,$4)
     ON CONFLICT (workspace_id,email) DO UPDATE SET active=true,name=EXCLUDED.name
-    WHERE members.channel IS NULL AND NOT members.active AND members.role=EXCLUDED.role RETURNING id,name,role`,
+    WHERE members.channel IS NULL AND members.service_id IS NULL AND NOT members.active AND members.role=EXCLUDED.role RETURNING id,name,role`,
         [user.workspace_id, input.email, input.name, input.role],
       );
       if (!member) throw new Problem(409, "Membership already exists");

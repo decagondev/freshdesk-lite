@@ -23,12 +23,12 @@ import { enqueue } from "./mail/outbox.ts";
 import { timelines } from "./timeline.ts";
 import { Problem } from "./http.ts";
 import type { FastifyInstance } from "fastify";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { command, type Command } from "./commands.ts";
 import { audit } from "./audit.ts";
 
-const body = z
+export const body = z
   .string()
   .trim()
   .min(1)
@@ -111,6 +111,43 @@ export async function createTicket(
   await audit(c, trace, w, user.id, "ticket.created", ticket.id);
   return receipt;
 }
+// Both staff and service notes use this after locking, checking scope and matching the ticket version.
+export async function appendMessage(
+  c: PoolClient,
+  trace: string,
+  w: string,
+  id: string,
+  author: string,
+  text: string,
+  note: boolean,
+  reopened?: { version: number; status: string },
+) {
+  const changed =
+    reopened ??
+    (
+      await c.query(
+        `UPDATE tickets SET updated_at=clock_timestamp(),version=version+1
+   WHERE workspace_id=$1 AND id=$2 RETURNING version,status`,
+        [w, id],
+      )
+    ).rows[0];
+  const {
+    rows: [msg],
+  } = await c.query(
+    `INSERT INTO messages(workspace_id,ticket_id,seq,author_id,visibility,body)
+   VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+    [w, id, changed.version, author, note ? "private" : "public", text],
+  );
+  await audit(
+    c,
+    trace,
+    w,
+    author,
+    note ? "message.note" : "message.reply",
+    msg.id,
+  );
+  return { changed, msg };
+}
 export async function postMessage(
   ctx: Command,
   id: string,
@@ -141,30 +178,19 @@ export async function postMessage(
     );
     return { id: linked.id, number: linked.number, status: linked.status };
   }
-  const changed =
+  const reopened =
     customer && ticket.status !== "open"
       ? await setProperties(ctx, ticket, { status: "open" })
-      : (
-          await c.query(
-            `UPDATE tickets SET updated_at=clock_timestamp(),version=version+1
-   WHERE workspace_id=$1 AND id=$2 RETURNING version,status`,
-            [w, id],
-          )
-        ).rows[0];
-  const {
-    rows: [msg],
-  } = await c.query(
-    `INSERT INTO messages(workspace_id,ticket_id,seq,author_id,visibility,body)
-   VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-    [w, id, changed.version, user.id, note ? "private" : "public", text],
-  );
-  await audit(
+      : undefined;
+  const { changed, msg } = await appendMessage(
     c,
     trace,
     w,
+    id,
     user.id,
-    note ? "message.note" : "message.reply",
-    msg.id,
+    text,
+    note,
+    reopened,
   );
   if (attachment) {
     if (!note && !customer && ticket.source !== "portal")

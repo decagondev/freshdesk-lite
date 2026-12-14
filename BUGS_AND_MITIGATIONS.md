@@ -48,6 +48,8 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 
 ### BUG-037 · Closed-ticket follow-ups return a different receipt from ordinary replies
 
+**Recurrence · #153** · During development TypeScript caught the same receipt assumption in proposal review. Restrict approval to open conversations and require the resulting message ID before committing the review. Verify through the integration write tests and type check.
+
 Type checking caught an assumption that every reply returns a message identifier. A follow-up creates a new ticket and returns its ticket reference. Use the initial message in that case, checking workspace and authorship. Verify the upload appears on the new request.
 
 
