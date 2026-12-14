@@ -15,6 +15,7 @@ Ship a verified customer portal and an agent inbox with assignment, public repli
 | 38 MVP stories, [66 post-MVP stories](docs/post-mvp.md), baseline and process work | [Backlog](docs/backlog.md) |
 | Module boundaries, permissions, state transitions and data contracts | [Architecture](docs/architecture.md) |
 | Threading decisions, deliverability and mailbox recovery | [Email pilot](docs/email.md) |
+| Private file staging, integrity checks and expiry | [Documents](docs/documents.md) |
 | Test commands, golden sets, model evaluation and release gates | [Quality](docs/quality.md) |
 | Issue, branch, verification and PR workflow | [Ticket-first instructions](AGENTS.md) |
 | Latest changes and next step | [Living devlog](DEVLOG.md) |
