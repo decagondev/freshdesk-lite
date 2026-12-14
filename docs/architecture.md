@@ -206,3 +206,10 @@ npm.cmd run voice -- off north
 ```
 
 Off stops new ingestion without deleting existing work. The six [labelled sequences](../evals/voice.json) define the simulator contract. Provider-specific semantics and rollback evidence remain open in #193.
+## Workspace contacts
+
+Staff use **Contacts** to search by display name or address, open a profile from a ticket, create a record without a sign-in and edit its display name. A manually entered email starts unverified. The directory has no invitation or send side effects. Names can change without changing a message author.
+
+Migration 027 projects one contact per original requester in the same workspace. A trigger projects new authors, including non-login channel identities. The same `backfill_contacts()` function can run again without duplicating a contact, resetting a name or restoring a removed association. The original author key is stable. A separate nullable membership association carries no access rights. No match is inferred from shared addresses. Staff-only contact metadata is excluded from portal responses.
+
+An existing portal identity is its own member association. Channel evidence is recorded only after a successful portal or widget verification or from the existing verified mail and messaging intake paths. Unknown calls have no verified address. The old desk can run with these additional tables still in place. Keep them on rollback so that names and channel evidence survive.

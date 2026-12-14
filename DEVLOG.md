@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review missed calls before creating a callback (see #48 for current verification and status).
-- **Next** · #115 starts the separate W6 contact model. Keep live mail, AI review, connector sandbox and channel pilot checks open in #87, #183, #189 and #193.
+- **Stage** · Keep workspace contacts independent of sign-in (see #115 for current verification and status).
+- **Next** · #116 adds a deliberate administrator review before linking a contact to a requester.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#115](https://github.com/decagondev/freshdesk-lite/issues/115) · Keep workspace contacts independent of sign-in
+
+- Staff can create, find and rename contacts without inviting anyone. Each original requester keeps a distinct author identity. Only verified intake paths supply channel evidence.
+- **Verification** · Rebuilt synthetic contacts twice with the same address across two workspaces and two channels. Checked stable authors, no new login, concurrent create retries, stale edits, portal isolation and a browser directory journey. See the linked PR for results.
+- Manual addresses stay unverified. Roll back the application while retaining the additional contact tables and original authors.
+- **Next** · #116 adds a deliberate administrator review before linking a contact to a requester.
 
 ## 2026-12-14 · [#48](https://github.com/decagondev/freshdesk-lite/issues/48) · Review missed calls before creating a callback
 

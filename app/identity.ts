@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
+import { verifiedRequester } from "./contacts.ts";
 import { audit } from "./audit.ts";
 import { tx } from "./database.ts";
 import { Problem, missing } from "./http.ts";
@@ -108,6 +109,8 @@ export function identity(
         [workspace, email, digest(code)],
       );
       if (!member) throw new Problem(401, "Invalid or expired code");
+      if (member.role === "requester")
+        await verifiedRequester(c, member.workspace_id, member.id, "portal");
       await c.query(
         "INSERT INTO sessions(workspace_id,member_id,digest) VALUES ($1,$2,$3)",
         [member.workspace_id, member.id, digest(session)],
