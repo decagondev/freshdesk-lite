@@ -32,6 +32,7 @@
     "messaging": "node --env-file=.local/staging.env ops/messaging.ts",
     "connectors": "node --env-file=.local/staging.env ops/connectors.ts",
     "mail:feedback": "node --env-file=.local/staging.env ops/mail-feedback.ts",
+    "scheduled": "node --env-file=.local/staging.env ops/scheduled.ts",
     "objects": "node --env-file=.local/staging.env ops/objects.ts",
     "screenshots": "node --env-file=.local/staging.env ops/screenshots.ts",
     "mail:send": "node --env-file=.local/staging.env ops/mail-send.ts",

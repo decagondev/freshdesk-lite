@@ -17,6 +17,7 @@ import { inbox } from "./inbox.ts";
 import { contactLinks } from "./contact-links.ts";
 import { fieldRoutes } from "./fields.ts";
 import { formRoutes } from "./forms.ts";
+import { scheduleRoutes } from "./schedule/routes.ts";
 import { statuses } from "./statuses.ts";
 import { staffAccess } from "./staff-access.ts";
 import { groups } from "./groups.ts";
@@ -81,6 +82,7 @@ export function service(
     groups(routes, pool);
     staffAccess(routes, pool);
     statuses(routes, pool);
+    scheduleRoutes(routes, pool);
     formRoutes(routes, pool);
     fieldRoutes(routes, pool);
     contactLinks(routes, pool);
