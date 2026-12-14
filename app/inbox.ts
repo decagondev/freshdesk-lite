@@ -3,52 +3,66 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { ticketTags } from "./tags.ts";
 import { actor } from "./identity.ts";
-import { priority, status } from "./lifecycle.ts";
+import { tx } from "./database.ts";
+import { filters, resolveView, viewRoutes } from "./views.ts";
 
-const filters = z
-  .object({
-    queue: z.enum(["mine", "unassigned", "all"]).default("all"),
-    group: z
-      .union([z.uuid().toLowerCase(), z.enum(["mine", "none"])])
-      .optional(),
-    q: z
-      .string()
-      .trim()
-      .max(160)
-      .regex(/^[^\x00\r\n]*$/)
-      .default(""),
-    priority: priority.optional(),
-    status: status.optional(),
-    before: z
-      .string()
-      .max(80)
-      .transform((s) => s.split("_"))
-      .pipe(z.tuple([z.iso.datetime({ precision: 6 }), z.uuid()]))
-      .optional(),
-  })
-  .strict();
+const cursor = z
+  .string()
+  .max(80)
+  .transform((s) => s.split("_"))
+  .pipe(z.tuple([z.iso.datetime({ precision: 6 }), z.uuid()]))
+  .optional();
+const request = z.union([
+  filters.extend({ before: cursor }),
+  z.strictObject({
+    view: z.uuid(),
+    queue: filters.shape.queue.unwrap().optional(),
+    before: cursor,
+  }),
+]);
 
 export function inbox(app: FastifyInstance, db: Pool) {
-  app.get("/v1/agent/tickets", async (req) => {
-    const user = await actor(db, req, ["agent", "admin"]);
-    const { queue, priority, status, before, q, group } = filters.parse(
-      req.query,
-    );
-    const lookup = /^#?([0-9]+)$/.exec(q);
-    const exact = lookup ? lookup[1].replace(/^0+(?=\d)/, "") : null;
-    // Same snapshot for the badges and page. Keep the database timestamp precision in the cursor.
-    const {
-      rows: [result],
-    } = await db.query(
-      `WITH teams AS (
+  viewRoutes(app, db);
+  app.get("/v1/agent/tickets", async (req) =>
+    tx(db, async (c) => {
+      await c.query(
+        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY",
+      );
+      const user = await actor(c, req, ["agent", "admin"]);
+      const { before, ...params } = request.parse(req.query);
+      const { query, warning, choices, views, selected } = await resolveView(
+        c,
+        user,
+        params,
+      );
+      const { queue, priority, status, q, group, type, tag } = query;
+      if (warning)
+        return {
+          ...choices,
+          views,
+          selected,
+          warning,
+          counts: { all: 0, mine: 0, unassigned: 0 },
+          tickets: [],
+          next: null,
+        };
+      const lookup = /^#?([0-9]+)$/.exec(q);
+      const exact = lookup ? lookup[1].replace(/^0+(?=\d)/, "") : null;
+      // Same snapshot for the badges and page. Keep the database timestamp precision in the cursor.
+      const {
+        rows: [result],
+      } = await c.query(
+        `WITH teams AS (
     SELECT g.id,g.name,EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2) AS joined
     FROM support_groups g WHERE g.workspace_id=$1 AND g.active
    ), filtered AS NOT MATERIALIZED (
-    SELECT * FROM tickets WHERE workspace_id=$1
+    SELECT * FROM tickets t WHERE workspace_id=$1
+      AND ($12::uuid IS NULL OR type_id=$12)
+      AND ($13::uuid IS NULL OR EXISTS(SELECT 1 FROM ticket_tags tt WHERE tt.workspace_id=t.workspace_id AND tt.ticket_id=t.id AND tt.tag_id=$13))
       AND ($10::text IS NULL OR ($10='none' AND group_id IS NULL)
         OR ($10='mine' AND group_id IN (SELECT id FROM teams WHERE joined))
         OR (group_id=$11::uuid AND group_id IN (SELECT id FROM teams)))
-      AND ($3::text IS NULL OR status=$3) AND ($4::text IS NULL OR priority=$4)
+      AND ($3::text IS NULL OR status=$3 OR status_id::text=$3) AND ($4::text IS NULL OR priority=$4)
       AND (CASE WHEN $8::text IS NOT NULL THEN number::text=$8 ELSE strpos(lower(subject),lower($9::text))>0 END)
    ), page AS (
     SELECT ${ticketTags},t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,d.label AS status_label,
@@ -63,32 +77,38 @@ export function inbox(app: FastifyInstance, db: Pool) {
     WHERE ($5='all' OR ($5='mine' AND t.assignee_id=$2) OR ($5='unassigned' AND t.assignee_id IS NULL))
      AND ($6::timestamptz IS NULL OR (t.updated_at,t.id)<($6,$7::uuid))
     ORDER BY t.updated_at DESC,t.id DESC LIMIT 26
-   ) SELECT (SELECT json_agg(g ORDER BY lower(g.name),g.id) FROM teams g) AS groups,
+   ) SELECT
    json_build_object('all',count(*),'mine',count(*) FILTER(WHERE assignee_id=$2),
     'unassigned',count(*) FILTER(WHERE assignee_id IS NULL)) AS counts,
     (SELECT json_agg(p ORDER BY p.updated_at DESC,p.id DESC) FROM page p) AS items
     FROM filtered`,
-      [
-        user.workspace_id,
-        user.id,
-        status ?? null,
-        priority ?? null,
-        queue,
-        before?.[0] ?? null,
-        before?.[1] ?? null,
-        exact,
-        q,
-        group ?? null,
-        group && group !== "mine" && group !== "none" ? group : null,
-      ],
-    );
-    const items = result.items ?? [];
-    const last = items[24];
-    return {
-      groups: result.groups ?? [],
-      counts: result.counts,
-      tickets: items.slice(0, 25),
-      next: items.length > 25 ? last.updated_at + "_" + last.id : null,
-    };
-  });
+        [
+          user.workspace_id,
+          user.id,
+          status ?? null,
+          priority ?? null,
+          queue,
+          before?.[0] ?? null,
+          before?.[1] ?? null,
+          exact,
+          q,
+          group ?? null,
+          group && group !== "mine" && group !== "none" ? group : null,
+          type ?? null,
+          tag ?? null,
+        ],
+      );
+      const items = result.items ?? [];
+      const last = items[24];
+      return {
+        ...choices,
+        views,
+        selected,
+        warning,
+        counts: result.counts,
+        tickets: items.slice(0, 25),
+        next: items.length > 25 ? last.updated_at + "_" + last.id : null,
+      };
+    }),
+  );
 }

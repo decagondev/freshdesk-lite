@@ -10,6 +10,7 @@ export function options(list, current) {
     )
     .join("");
 }
+import { filterOptions, extraFilters, views, bindViews } from "./views.js";
 import { availability } from "./chat.js";
 function teamFilter(groups, current) {
   if (!groups.length && !current) return "";
@@ -27,10 +28,13 @@ const queues = { all: "All", unassigned: "Unassigned", mine: "Mine" };
 export async function inbox() {
   const root = $("#inbox");
   const params = new URLSearchParams(location.search);
-  for (const name of ["status", "priority", "group"])
+  for (const name of ["status", "priority", "group", "type", "tag"])
     if (!params.get(name)) params.delete(name);
-  const queue = params.get("queue") || "all";
   const result = await api("agent/tickets?" + params);
+  const applied = result.selected
+    ? new URLSearchParams(result.selected.filters)
+    : params;
+  const queue = applied.get("queue") || "all";
   function page(q, before) {
     const next = new URLSearchParams(params);
     next.set("queue", q);
@@ -47,12 +51,13 @@ export async function inbox() {
        `<a href="${page(q)}" ${queue === q ? 'aria-current="page"' : ""}>${label} <span>${result.counts[q]}</span></a>`,
    )
    .join("")}</aside>
- <section class="panel queue"><form class="row filters" method="get">
+ <section class="panel queue">${views(result)}<form class="row filters" method="get">
  <input type="hidden" name="queue" value="${queue}">
- <label class="search">Find a ticket<input type="search" name="q" maxlength="160" placeholder="#123 or subject" value="${h(params.get("q") || "")}"></label>
- ${teamFilter(result.groups, params.get("group")?.toLowerCase())}
- <label>Status<select name="status"><option value="">Any status</option>${options(states, params.get("status"))}</select></label>
- <label>Priority<select name="priority"><option value="">Any priority</option>${options(priorities, params.get("priority"))}</select></label>
+ <label class="search">Find a ticket<input type="search" name="q" maxlength="160" placeholder="#123 or subject" value="${h(applied.get("q") || "")}"></label>
+ ${teamFilter(result.groups, applied.get("group")?.toLowerCase())}
+ ${extraFilters(result, applied)}
+ <label class="group-filter">Status<select name="status"><option value="">Any status</option>${filterOptions([...states.map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })), ...result.statuses], applied.get("status"))}</select></label>
+ <label>Priority<select name="priority"><option value="">Any priority</option>${options(priorities, applied.get("priority"))}</select></label>
  <button>Apply</button><a href="/">Reset</a></form>
  <p role="status" id="feedback" tabindex="-1"></p>
  ${
@@ -69,6 +74,7 @@ export async function inbox() {
  <div class="line">${params.has("before") ? `<a href="${page(queue)}">Newest</a>` : ""}
  ${result.next ? `<a href="${page(queue, result.next)}">Older tickets →</a>` : ""}</div>
  </section></div>`;
+  bindViews(result);
   availability($("#presence"));
   for (const button of root.querySelectorAll("[data-claim]")) {
     const t = result.tickets.find((t) => t.id === button.dataset.claim);

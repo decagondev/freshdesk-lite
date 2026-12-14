@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Apply and remove workspace tags (see #128 for current verification and status).
-- **Next** · #129 combines these tags with other filters in saved personal views.
+- **Stage** · Save and restore personal inbox views (see #129 for current verification and status).
+- **Next** · #130 adds simulated customer notifications for public changes.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#129](https://github.com/decagondev/freshdesk-lite/issues/129) · Save and restore personal inbox views
+
+- Agents can combine queue, group, type, status, tag, priority and search in a named personal view. Bookmarks recheck references and the original team membership before returning counts or results.
+- **Verification** · Verified tied timestamps, cursor replay, ownership, foreign workspace isolation and a membership removal between pages. Restored a phone-width bookmark after a type retired and confirmed an explicit warning and zero results. See the linked PR for results.
+- Delete a view to remove its bookmark. Reverting the view routes keeps the saved filter data and does not change tickets. Workspace-wide reading remains the default until the restricted roles in W7.
+- **Next** · #130 adds simulated customer notifications for public changes.
 
 ## 2026-12-14 · [#128](https://github.com/decagondev/freshdesk-lite/issues/128) · Apply and remove workspace tags
 

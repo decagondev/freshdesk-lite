@@ -83,6 +83,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "portal.js",
     "guidance.js",
     "inbox.js",
+    "views.js",
     "editor.js",
     "library.js",
     "insert.js",

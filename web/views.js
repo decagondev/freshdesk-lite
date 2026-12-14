@@ -1,0 +1,46 @@
+import { $, h, bind, retryKey, api } from "./common.js";
+export function filterOptions(options, current) {
+  const list = [...options];
+  if (current && !list.some((x) => x.id === current))
+    list.push({ id: current, name: "Retired or unavailable" });
+  return list
+    .map(
+      ({ id, name }) =>
+        `<option value="${h(id)}" ${id === current ? "selected" : ""}>${h(name)}</option>`,
+    )
+    .join("");
+}
+export function extraFilters(result, params) {
+  return ["type", "tag"]
+    .map((key) => {
+      const items = result[key + "s"],
+        current = params.get(key);
+      if (!items.length && !current) return "";
+      return `<label class="group-filter">${key === "type" ? "Request type" : "Tag"}<select name="${key}"><option value="">Any ${key}</option>${filterOptions(items, current)}</select></label>`;
+    })
+    .join("");
+}
+export function views({ selected, warning, views }) {
+  return `${warning ? `<p class="hint spaced" role="alert">${h(warning)} No results shown. Review the filters before applying changes.</p>` : ""}
+ ${selected ? `<div class="line"><h2>${h(selected.name)}</h2><form id="delete-view"><button class="secondary">Delete view</button></form></div>` : ""}
+ <details class="spaced"><summary>Personal views (${views.length})</summary>
+ <ul>${views.map((v) => `<li><a href="/?view=${v.id}">${h(v.name)}</a>${v.warning ? " · " + h(v.warning) : ""}</li>`).join("")}</ul>
+ <form id="save-view" class="row"><label>View name<input name="name" required maxlength="80"></label>
+ <button>Save current filters</button></form></details>`;
+}
+export function bindViews(result) {
+  const key = retryKey();
+  bind($("#save-view"), async ({ name }) => {
+    const filters = Object.fromEntries(
+      [...new FormData($(".filters"))].filter(([, value]) => value !== ""),
+    );
+    const body = { action: "save", name, filters };
+    const view = await api("agent/views", "POST", body, key(body));
+    location.assign("/?view=" + view.id);
+  });
+  bind($("#delete-view"), async () => {
+    const body = { action: "delete", id: result.selected.id };
+    await api("agent/views", "POST", body, key(body));
+    location.assign("/");
+  });
+}
