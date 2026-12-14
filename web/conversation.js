@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { suggestions } from "./suggestions.js";
 import { savedReplies } from "./insert.js";
 import { priorities, options } from "./inbox.js";
 
@@ -125,8 +126,13 @@ export async function conversation(previous = {}, feedback = "") {
     for (const el of root.querySelectorAll("textarea")) el.readOnly = true;
     return;
   }
-  if (!t.suppressed)
-    savedReplies($("#reply-tools"), path, $("#replies textarea"));
+  const draft = $("#replies textarea");
+  if (previous.suggestion) draft.dataset.suggestion = previous.suggestion;
+  if (!t.suppressed) {
+    savedReplies($("#reply-tools"), path, draft);
+    if (t.assistance || previous.suggestion)
+      suggestions($("#reply-tools"), path, draft, t.version);
+  }
   let busy = false;
   for (const name of ["properties", ...modes]) {
     const key = retryKey();
@@ -138,7 +144,10 @@ export async function conversation(previous = {}, feedback = "") {
         notice("Choose a change before saving.");
         return;
       }
+      if (name === "replies" && draft.dataset.suggestion)
+        body.suggestion = draft.dataset.suggestion;
       const pending = {
+        suggestion: draft.dataset.suggestion,
         mode: $("#notes").hidden ? "replies" : "notes",
         properties: patch(t, Object.fromEntries(new FormData(props))),
         files: Object.fromEntries(
@@ -165,6 +174,7 @@ export async function conversation(previous = {}, feedback = "") {
             body,
             { "If-Match": '"' + t.version + '"', ...key(body) },
           );
+          if (name === "replies") delete pending.suggestion;
           delete pending[name];
           delete pending.files[name];
         } catch (error) {

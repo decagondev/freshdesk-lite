@@ -6,6 +6,7 @@ import {
   setProperties,
 } from "./lifecycle.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
+import { review } from "./review.ts";
 import { enqueue } from "./mail/outbox.ts";
 import { timelines } from "./timeline.ts";
 import { Problem } from "./http.ts";
@@ -141,7 +142,14 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
     app.post("/v1/" + path, { bodyLimit: 1600000 }, async (req, res) => {
       const id = ticketId(req.params);
       const input = z
-        .object({ body, attachment: upload.optional() })
+        .object({
+          body,
+          attachment: upload.optional(),
+          suggestion:
+            path === "agent/tickets/:id/replies"
+              ? z.uuid().optional()
+              : z.never().optional(),
+        })
         .strict()
         .parse(req.body);
       const customer = path.startsWith("me/");
@@ -154,15 +162,17 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
         customer ? ["requester"] : ["admin", "agent"],
         path + ":" + id,
         { ...input, version },
-        (ctx) =>
-          postMessage(
+        async (ctx) => {
+          if (input.suggestion) await review(ctx, id, input.suggestion, "sent");
+          return postMessage(
             ctx,
             id,
             input.body,
             path.endsWith("notes"),
             version,
             input.attachment,
-          ),
+          );
+        },
       );
       return res.code(201).send(result);
     });

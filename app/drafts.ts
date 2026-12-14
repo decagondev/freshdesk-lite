@@ -1,6 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
+import { reviewRoutes } from "./review.ts";
+import { audit } from "./audit.ts";
+import { tx } from "./database.ts";
 import { actor } from "./identity.ts";
 import { ticketId } from "./lifecycle.ts";
 import { retrieve, abstain, unsafe, type Evidence } from "./evidence.ts";
@@ -108,11 +111,38 @@ export async function generate(
 }
 
 export function draftRoutes(app: FastifyInstance, db: Pool) {
+  reviewRoutes(app, db);
   app.post("/v1/agent/tickets/:id/suggestions", async (req) => {
     const u = await actor(db, req, ["agent", "admin"]);
     z.object({}).strict().parse(req.body);
-    const result = await generate(db, u.workspace_id, ticketId(req.params));
-    await actor(db, req, ["agent", "admin"]);
-    return result;
+    const ticket = ticketId(req.params);
+    const result = await generate(db, u.workspace_id, ticket);
+    return tx(db, async (c) => {
+      await actor(c, req, ["agent", "admin"]);
+      if (result.action === "abstain") return result;
+      const {
+        rows: [record],
+      } = await c.query(
+        `INSERT INTO suggestion_reviews(workspace_id,actor_id,ticket_id,ticket_version,article_id,revision)
+    VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
+        [
+          u.workspace_id,
+          u.id,
+          ticket,
+          result.ticketVersion,
+          result.sources[0],
+          result.revision,
+        ],
+      );
+      await audit(
+        c,
+        req.id,
+        u.workspace_id,
+        u.id,
+        "suggestion.generated",
+        record.id,
+      );
+      return { ...result, id: record.id };
+    });
   });
 }
