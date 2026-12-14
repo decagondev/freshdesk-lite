@@ -57,10 +57,18 @@ export async function linkDocuments(
   );
   if (!m) throw new Problem(422, "Use a portal message or a private note.");
   const rows = await available(ctx, ids, store);
+  await attach(ctx, rows, m.id);
+}
+export async function attach(
+  { c, user, trace }: Command,
+  rows: { id: string }[],
+  message: string,
+) {
+  const w = user.workspace_id;
   for (const row of rows) {
     const result = await c.query(
       "UPDATE private_objects SET message_id=$3 WHERE workspace_id=$1 AND id=$2 AND message_id IS NULL AND expires_at>clock_timestamp()",
-      [w, row.id, m.id],
+      [w, row.id, message],
     );
     if (!result.rowCount)
       throw new Problem(422, "Upload expired. Select the file again.");

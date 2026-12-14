@@ -1,0 +1,8 @@
+{
+  "maxEnvelope": 2097152,
+  "parts": [
+    {"name":"receipt.txt","body":"Order received"},
+    {"name":"notes.txt","body":"Second page"}
+  ],
+  "withheld": "SIMULATED-REJECT"
+}

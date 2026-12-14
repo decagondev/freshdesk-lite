@@ -72,3 +72,31 @@ test("requester submits multiple files and downloads a reply while a private att
   expect(await downloaded.failure()).toBeNull();
   await expect(customer.locator("#history")).not.toContainText("internal.txt");
 });
+test("an email attachment alone triggers review, and replacing it needs confirmation again", async (t) => {
+  const s = await journey(t);
+  await files(s).configure(await s.login("admin"));
+  const { emailTicket } = await import("../service/email.ts");
+  await emailTicket(s.db);
+  const page = await s.browser.newPage();
+  await s.signIn(page, "agent");
+  await page.getByRole("link", { name: /Invoice/ }).click();
+  await page.locator("#replies textarea").fill("Statement");
+  const pick = (name: string) =>
+    page
+      .locator("#replies [data-files]")
+      .setInputFiles({
+        name,
+        mimeType: "text/plain",
+        buffer: Buffer.from(name),
+      });
+  await pick("first.txt");
+  await page.getByText("Review recipients").click();
+  await expect(page.locator("#audience")).toContainText("first.txt");
+  await pick("second.txt");
+  await expect(page.locator("#audience")).toBeEmpty();
+  await page.getByText("Review recipients").click();
+  await expect(page.locator("#audience")).toContainText("second.txt");
+  await page.getByText("Confirm and send").click();
+  await expect(page.getByText("Download second.txt")).toBeVisible();
+  await expect(page.locator(".message")).toHaveCount(2);
+});

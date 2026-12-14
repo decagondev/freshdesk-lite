@@ -1,3 +1,4 @@
+import { checkParts, type FileRef } from "../files/mail.ts";
 import { admit, possibleAutomation } from "./intake.ts";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
@@ -13,6 +14,7 @@ type Content = {
   address: string | null;
   participants?: Participant[];
   attachment?: Scanned;
+  files?: FileRef[];
   subject: string;
   text: string;
   headers: { name: string; value: string }[];
@@ -61,6 +63,9 @@ function parse(content: Content, mailbox: string) {
         parents,
         ...(content.participants?.length
           ? [content.participants.map((p) => [p.kind, p.address])]
+          : []),
+        ...(content.files
+          ? [content.files.map((f) => [f.name, f.mime, f.bytes, f.digest])]
           : []),
         ...(content.attachment
           ? [content.attachment.status, content.attachment.clean]
@@ -162,6 +167,8 @@ export async function routeMail(
     [w, mailbox],
   );
   if (!box) return { state: "held", reason: "mailbox_unavailable" };
+  if (content.files && !(await checkParts(c, row, content.files)))
+    return { state: "held", reason: "file_unavailable" };
   if (!(await admit(c, row, now)))
     return { state: "held", reason: "sender_burst" };
   const ctx = { c, user: await contact(c, row), trace };
@@ -189,6 +196,14 @@ export async function routeMail(
     [w, mailbox, internetId, result.id, fingerprint],
   );
   await recordParticipants(c, w, linked.message_id, content.participants ?? []);
+  if (content.files) {
+    await c.query(
+      "UPDATE private_objects SET message_id=$3 WHERE workspace_id=$1 AND inbound_id=$2 AND id=ANY($4::uuid[])",
+      [w, row.id, linked.message_id, content.files.map((f) => f.id)],
+    );
+    for (const file of content.files)
+      await audit(c, trace, w, null, "files.received", file.id);
+  }
   if (content.attachment)
     await saveImage(c, w, linked.message_id, content.attachment);
   return { state: "processed", reason, ticketId: result.id };

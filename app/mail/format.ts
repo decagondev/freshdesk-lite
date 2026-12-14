@@ -87,3 +87,30 @@ export function alternatives(ref: string, text: string, html: string) {
     "",
   ];
 }
+export function mixed(
+  ref: string,
+  body: string[],
+  attachments: { mime: string; name: string; base64: string }[],
+) {
+  const boundary = "files-" + ref;
+  return [
+    "MIME-Version: 1.0",
+    'Content-Type: multipart/mixed; boundary="' + boundary + '"',
+    "",
+    "--" + boundary,
+    ...body.slice(1),
+    ...attachments.flatMap((file) => [
+      "--" + boundary,
+      "Content-Type: " + file.mime,
+      "Content-Disposition: attachment; filename*=UTF-8''" +
+        encodeURIComponent(file.name)
+          .replaceAll("(", "%28")
+          .replaceAll(")", "%29"),
+      "Content-Transfer-Encoding: base64",
+      "",
+      ...(file.base64.match(/.{1,76}/g) ?? []),
+    ]),
+    "--" + boundary + "--",
+    "",
+  ];
+}

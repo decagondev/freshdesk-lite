@@ -1,3 +1,4 @@
+import type { FileRef } from "../files/mail.ts";
 import PostalMime, { addressParser, type Email } from "postal-mime";
 import { z } from "zod";
 
@@ -21,6 +22,8 @@ export type Outgoing = {
   subject: string;
   text: string;
   html?: string;
+  files?: FileRef[];
+  attachments?: (FileRef & { base64: string })[];
   automatic?: boolean;
   parents: string[];
 };
