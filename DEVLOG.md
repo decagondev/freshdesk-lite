@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Publish ordered request types and a default intake form (see #123 for current verification and status).
-- **Next** · #124 introduces typed field definitions, visibility and ordering.
+- **Stage** · Define typed fields on request forms (see #124 for current verification and status).
+- **Next** · #125 uses these definitions for ticket answers and their history.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#124](https://github.com/decagondev/freshdesk-lite/issues/124) · Define typed fields on request forms
+
+- Administrators can order text, number, date, checkbox and single-choice fields. Each field has a stable ID and a visibility setting. Publication checks existing values before changing limits, choice keys or public access.
+- **Verification** · Added 19 labelled value cases covering false, zero, ranges, leap years and choice keys. Tested browser editing, duplicate keys, replay, isolation, retirement and earlier answers after a choice rename. See the linked PR for results.
+- Retire a field to stop new entry and retain existing values. Keep published revisions and stored answers on rollback. A different data kind requires a new field.
+- **Next** · #125 uses these definitions for ticket answers and their history.
 
 ## 2026-12-14 · [#123](https://github.com/decagondev/freshdesk-lite/issues/123) · Publish ordered request types and a default intake form
 

@@ -1,3 +1,4 @@
+import type { Field } from "./fields.ts";
 import { z } from "zod";
 import type { Pool, PoolClient } from "pg";
 import type { FastifyInstance } from "fastify";
@@ -27,6 +28,7 @@ export type Forms = {
   version: number;
   default_type_id: string | null;
   types: Form[];
+  fields: Field[];
 };
 const schema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("create"), version, form }),
@@ -47,7 +49,9 @@ export async function forms(db: Pool | PoolClient, w: string) {
   return (
     await db.query<Forms>(
       `SELECT form_version AS version,default_type_id,
- COALESCE((SELECT json_agg(to_jsonb(t)-'workspace_id' ORDER BY t.position,lower(t.name),t.id) FROM ticket_types t WHERE t.workspace_id=w.id),'[]') AS types
+ COALESCE((SELECT json_agg(to_jsonb(t)-'workspace_id' ORDER BY t.position,lower(t.name),t.id) FROM ticket_types t WHERE t.workspace_id=w.id),'[]') AS types,
+ COALESCE((SELECT json_agg(f.definition||jsonb_build_object('id',f.id,'type_id',f.type_id) ORDER BY (f.definition->>'position')::int,lower(f.definition->>'label'),f.id)
+ FROM ticket_fields f WHERE f.workspace_id=w.id),'[]') AS fields
  FROM workspaces w WHERE id=$1`,
       [w],
     )

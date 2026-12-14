@@ -1,4 +1,5 @@
 import { $, api, bind, h, retryKey } from "./common.js";
+import { fieldEditor } from "./fields.js";
 const path = "admin/forms";
 function typeEditor(t) {
   return `<form id="type-${t?.id ?? "new"}">
@@ -10,7 +11,7 @@ function typeEditor(t) {
  <div><button>Publish type</button></div></form>`;
 }
 export async function formEditor() {
-  const { types, default_type_id, version } = await api(path);
+  const { types, default_type_id, version, fields } = await api(path);
   $("#forms").innerHTML = `<h2>Request types</h2>
  <p class="hint spaced">The default applies to new tickets. Retiring a type keeps existing tickets linked. Lower positions appear first.</p>
  <form id="default-type" class="row spaced"><label>Default form<select name="id"><option value="">Simple form</option>${types
@@ -23,6 +24,7 @@ export async function formEditor() {
  <button>Set default</button></form>
  <details class="panel spaced"><summary>New request type</summary>${typeEditor()}</details>
  ${types.map((t) => `<details class="panel spaced"><summary>${t.position} · ${h(t.name)}${t.active ? "" : " · Retired"}</summary>${typeEditor(t)}</details>`).join("")}`;
+  fieldEditor(types, fields, version);
   function save(form, make) {
     const key = retryKey();
     bind(form, async (values) => {
