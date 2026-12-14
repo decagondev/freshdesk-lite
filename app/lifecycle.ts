@@ -6,11 +6,12 @@ import { Problem, missing } from "./http.ts";
 import { audit } from "./audit.ts";
 import type { Command } from "./commands.ts";
 
-export const status = z.enum(["open", "pending", "resolved", "closed"]);
+import { status, resolveStatus } from "./statuses.ts";
+export { status };
 export const priority = z.enum(["low", "normal", "high", "urgent"]);
 export const properties = z
   .object({
-    status: status.optional(),
+    status: z.union([status, z.uuid()]).optional(),
     priority: priority.optional(),
     assignee_id: z.uuid().toLowerCase().nullable().optional(),
     group_id: z.uuid().toLowerCase().nullable().optional(),
@@ -22,6 +23,9 @@ export const properties = z
 export type Status = z.infer<typeof status>;
 type Properties = {
   status: Status;
+  status_id: string | null;
+  status_label: string | null;
+  status_version: number | null;
   priority: z.infer<typeof priority>;
   assignee_id: string | null;
   group_id: string | null;
@@ -71,12 +75,24 @@ export async function locked(ctx: Command, id: string, version?: number) {
 }
 function state({
   status,
+  status_id,
+  status_label,
+  status_version,
   priority,
   assignee_id,
   group_id,
   company_id,
 }: Properties) {
-  return { status, priority, assignee_id, group_id, company_id };
+  return {
+    status,
+    status_id,
+    status_label,
+    status_version,
+    priority,
+    assignee_id,
+    group_id,
+    company_id,
+  };
 }
 
 export async function setProperties(
@@ -88,11 +104,19 @@ export async function setProperties(
   const w = user.workspace_id;
   if (row.status === "closed")
     throw new Problem(409, "Closed history is read-only");
-  if (patch.status !== undefined && !allowed[row.status].includes(patch.status))
+  const targetState =
+    patch.status === undefined ? null : await resolveStatus(c, w, patch.status);
+  // Switching waiting reasons is not a lifecycle transition.
+  if (
+    targetState &&
+    (targetState.status === row.status
+      ? targetState.status_id === row.status_id
+      : !allowed[row.status].includes(targetState.status))
+  )
     throw new Problem(409, "Invalid status transition");
   if (patch.company_id) await checkCompany(c, w, patch.company_id);
   const before = state(row);
-  const after = { ...before, ...patch };
+  const after = { ...before, ...patch, ...targetState };
   if (patch.assignee_id !== undefined || patch.group_id !== undefined) {
     const target = await assignment(c, w, before, patch);
     Object.assign(before, { group_name: target.previous });
@@ -105,9 +129,9 @@ export async function setProperties(
   const {
     rows: [ticket],
   } = await c.query(
-    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,group_id=$7,
+    `UPDATE tickets SET status=$3,priority=$4,assignee_id=$5,company_id=$6,group_id=$7,status_id=$8,status_label=$9,status_version=$10,
  version=version+1,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2
- RETURNING id,number,status,assignee_id,priority,version,company_id,group_id`,
+ RETURNING id,number,status,assignee_id,priority,version,company_id,group_id,status_id,status_label,status_version`,
     [
       w,
       row.id,
@@ -116,6 +140,9 @@ export async function setProperties(
       after.assignee_id,
       after.company_id,
       after.group_id,
+      after.status_id,
+      after.status_label,
+      after.status_version,
     ],
   );
   await c.query(

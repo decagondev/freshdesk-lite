@@ -50,11 +50,12 @@ export function inbox(app: FastifyInstance, db: Pool) {
       AND ($3::text IS NULL OR status=$3) AND ($4::text IS NULL OR priority=$4)
       AND (CASE WHEN $8::text IS NOT NULL THEN number::text=$8 ELSE strpos(lower(subject),lower($9::text))>0 END)
    ), page AS (
-    SELECT t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,
+    SELECT t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,d.label AS status_label,
       (t.group_id IS NULL OR coalesce(g.joined,false)) AS eligible,
       to_char(t.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
       r.name AS requester,a.name AS assignee
     FROM filtered t
+    LEFT JOIN desk_statuses d ON (d.workspace_id,d.id)=(t.workspace_id,t.status_id)
     LEFT JOIN teams g ON g.id=t.group_id
     JOIN members r ON (t.workspace_id,t.requester_id)=(r.workspace_id,r.id)
     LEFT JOIN members a ON (t.workspace_id,t.assignee_id)=(a.workspace_id,a.id)
