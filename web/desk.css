@@ -542,3 +542,9 @@ summary {
 #feedback[role="status"] {
   margin-top: 16px;
 }
+.spaced {
+  margin-top: 20px;
+}
+.thread > * {
+  min-width: 0;
+}
