@@ -20,6 +20,11 @@ const common = {
   position: z.number().int().min(1).max(999),
   visibility: z.enum(["public", "staff", "hidden"]),
   active: z.boolean(),
+  requiredFor: z
+    .array(z.enum(["pending", "resolved", "closed"]))
+    .max(3)
+    .refine((list) => new Set(list).size === list.length)
+    .optional(),
 };
 const field = z
   .discriminatedUnion("kind", [

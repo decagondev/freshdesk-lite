@@ -6,6 +6,7 @@ import rateLimit from "@fastify/rate-limit";
 export class Problem extends Error {
   statusCode: number;
   version?: number;
+  fieldErrors?: Record<string, string>;
   constructor(status: number, message: string, version?: number) {
     super(message);
     this.statusCode = status;
@@ -45,6 +46,9 @@ export function setupHttp(app: FastifyInstance) {
     const code = Number((error as { statusCode?: number }).statusCode);
     const status = code >= 400 && code <= 599 ? code : 500;
     res.code(status).send({
+      ...(error instanceof Problem && error.fieldErrors
+        ? { fieldErrors: error.fieldErrors }
+        : {}),
       ...(error instanceof Problem && error.version
         ? { version: error.version }
         : {}),

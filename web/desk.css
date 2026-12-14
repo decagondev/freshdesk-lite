@@ -650,3 +650,16 @@ summary {
 #call-entry label {
   min-width: 0;
 }
+.requirements label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.requirements input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.missing-answer {
+  color: #a33417;
+  font-weight: 600;
+}
