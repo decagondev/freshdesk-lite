@@ -148,3 +148,15 @@ A timed-out, rejected or expired attempt always waits for review. The administra
 An administrator enables the simulated GitHub installation in **Connectors**. The only available repository is `sandbox/engineering`. Staff open **Escalate to GitHub** on a ticket, write a technical summary, check the exact preview and confirm. A preview is valid for 15 minutes, one staff member and one ticket version. No automatic copying of subject, messages or notes. Use synthetic content only. Review is manual and does not guarantee redaction. Preview text and command receipts are stored locally.
 
 Run `npm run connectors` and reload the ticket for a staff-only link. This opens the simulated issue as JSON. The worker rechecks staff and installation access before dispatch. A denial requires a new preview. A timeout or interrupted send stays on hold until staff check the simulated repository. An existing issue restores the link. Confirmed absence permits a new review. The local repository enforces one issue per ticket. Disabling blocks new work and leaves linked issues available. No Windows GH credentials or live repositories are used by the application. Keep real installation, permission and reconciliation checks open in #189.
+## Embedded help and asynchronous intake
+
+Open [the local example](http://127.0.0.1:4190/support/demo). It includes a permanent portal link beside the launcher, so a script failure still leaves a route to support. For a separate staging host serve the following inside the body at `http://127.0.0.1:4193`. Only that origin and the desk's own origin can frame the widget. Parent origin and frame policy must agree. The host receives no request, code or article content through messages.
+
+```html
+<a href="http://127.0.0.1:4190/" target="_blank" rel="noopener">Open support portal</a>
+<script src="http://127.0.0.1:4190/assets/embed.js" data-workspace="north"></script>
+```
+
+Search uses published articles. When staff are offline, an active requester can leave a message using a ten-minute verification code in the local mailbox. This requires a connection to the desk. The widget omits cookies, has no request history and never starts a portal session. Repeating the same submission with the same unexpired code returns the same reference. A different submission needs another code. Close or Escape discards the frame. Follow-up uses a separate portal sign-in.
+
+For rollback remove the embed script, retain the portal link and leave existing tickets intact. Production origins, contact policy and cross-browser pilot evidence are pending [#193](https://github.com/decagondev/freshdesk-lite/issues/193).

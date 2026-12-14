@@ -25,7 +25,7 @@ const body = z
   .min(1)
   .max(10000)
   .refine((text) => !text.includes("\0"));
-const creation = z
+export const creation = z
   .object({
     subject: z
       .string()

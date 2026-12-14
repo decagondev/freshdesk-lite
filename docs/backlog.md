@@ -1472,6 +1472,17 @@ As an operator, I need evidence that provider delivery can be controlled and rev
 
 **Verify** · Capture redacted provider identifiers and reconcile duplicates against the originating event.
 
+### [C06](https://github.com/decagondev/freshdesk-lite/issues/193) · Verify channel pilots and rollbacks
+
+P2 · M · Epic [C](https://github.com/decagondev/freshdesk-lite/issues/10) · Requires [C01](https://github.com/decagondev/freshdesk-lite/issues/44), [C02](https://github.com/decagondev/freshdesk-lite/issues/45), [C03](https://github.com/decagondev/freshdesk-lite/issues/46), [C04](https://github.com/decagondev/freshdesk-lite/issues/47), [C05](https://github.com/decagondev/freshdesk-lite/issues/48)
+
+As an operator, I need a limited approved pilot per channel before enabling real traffic.
+
+- Confirm approved embedding, chat recovery and messaging eligibility with scoped pilot accounts.
+- Reconcile call outcomes and demonstrate disable and rollback per channel while preserving queued work.
+
+**Verify** · Attach redacted channel results and review retention, consent and operational ownership.
+
 
 ## Y0 · Delivery process
 
