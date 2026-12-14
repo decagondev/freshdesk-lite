@@ -27,6 +27,8 @@ const delivery = () =>
   data.stories.filter((s) => s.wave.startsWith("W") && s.id !== "F06");
 function home() {
   const scope = delivery();
+  const mvp = scope.filter((s) => /^W[0-5]$/.test(s.wave));
+  const later = scope.filter((s) => /^W[6-8]$/.test(s.wave));
   const active = data.stories.find((s) => s.status === "In Progress");
   const upcoming =
     active ??
@@ -46,16 +48,30 @@ function home() {
  <p class="lede">Freshdesk Lite brings customer requests, private notes and replies into one shared inbox. Follow the work from the first prototype to a working service.</p>
  <div class="row"><a class="action" href="${logLink}">Read the devlog <span>→</span></a><a href="${planLink}">Explore the plan</a></div></div>
  <img src="post.svg" alt="" width="510" style="height:auto"></section>
- <section class="progress"><div class="row between"><h2>Product delivery</h2><span class="count">${complete(scope)} of ${scope.length} stories complete</span></div>
+ <section class="progress"><div class="row between"><h2>MVP delivery</h2><span class="count">${complete(mvp)} of ${mvp.length} stories complete</span></div>
  <div class="meter">${data.waves
-   .filter((w) => w.wave.startsWith("W"))
+   .filter((w) => /^W[0-5]$/.test(w.wave))
    .map((w, i) => {
      const items = scope.filter((s) => s.wave === w.wave);
      const count = complete(items);
      return `<a class="${upcoming?.wave === w.wave ? "current" : ""}" href="${pages.plan ? "#/plan/" + w.wave : repo + "/milestone/" + (i + 1)}"><progress aria-label="${esc(w.name)}" value="${count}" max="${items.length}"></progress><b>${["Foundation", "Portal", "Email", "Self-service", "Connectors", "Channels"][i] ?? esc(w.name)}</b><span>${w.wave} · ${count}/${items.length}</span></a>`;
    })
    .join("")}</div>
- <p class="fine">Counts exclude website and process work. The <a href="${repo}/milestone/7">prototype and research</a> have their own record of ${complete(baseline)} completed items.</p></section>
+ ${
+   later.length
+     ? `<div class="later"><div class="row between"><h2>Post-MVP</h2><span class="later-count">${complete(later)} of ${later.length} stories complete</span></div>
+ <div class="meter future">${data.waves
+   .filter((w) => /^W[6-8]$/.test(w.wave))
+   .map((w) => {
+     const items = work(w.wave),
+       count = complete(items);
+     const title = esc(w.name.replace(/^Post-MVP · /, ""));
+     return `<a class="${upcoming?.wave === w.wave ? "current" : ""}" href="#/plan/${w.wave}"><progress aria-label="${title}" value="${count}" max="${items.length}"></progress><b>${title}</b><span>${w.wave} · ${count}/${items.length}</span></a>`;
+   })
+   .join("")}</div></div>`
+     : ""
+ }
+ <p class="fine">Waves run in order. Counts exclude website and process work. The <a href="${repo}/milestone/7">prototype and research</a> have their own record of ${complete(baseline)} completed items.</p></section>
  <div class="pair">
  <section><small>Delivered in staging</small>${latest ? `<h2>${esc(latest.feature)}</h2><p>${esc(latest.accept1)}.</p><a href="${issue(latest.number)}">View #${latest.number} and evidence ↗</a>` : "<p>No staging stories completed yet.</p>"}</section>
  <section><small>${active ? "In progress" : "Next in the plan"}</small>${upcoming ? `<h2>${esc(upcoming.feature)}</h2><p>${esc(upcoming.accept1)}.</p><a href="${issue(upcoming.number)}">See issue #${upcoming.number} ↗</a>` : "<p>Review remaining gates on the board.</p>"}</section>
@@ -136,7 +152,7 @@ function plan(pick) {
     heading(
       "Delivery plan",
       "From request to resolution",
-      "Each wave has an outcome. Open a story for the customer need, acceptance criteria, dependencies and the test that proves it.",
+      "W0–W5 cover the MVP. W6–W8 follow it. A wave sets delivery order and an epic groups related work. For example, U01 is the first story in the customers and teams epic. Open a story to see its tests, dependencies and GitHub issue.",
     ) +
     (wave
       ? form.replace(

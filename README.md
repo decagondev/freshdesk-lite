@@ -6,13 +6,13 @@ A small helpdesk planned around one shared inbox. This private repository contai
 
 ## What to build first
 
-Ship a verified customer portal and an agent inbox with assignment, public replies, private notes and resolution. Add one support mailbox after proving visibility and recovery. Follow with published guidance, reusable replies and optional agent-reviewed drafts. Gate rules, external connectors, web chat, messaging and voice on demand. SLA tracking and escalation timers are out of scope.
+Ship a verified customer portal and an agent inbox with assignment, public replies, private notes and resolution. Add one support mailbox after proving visibility and recovery. Follow with published guidance, reusable replies and optional agent-reviewed drafts. Gate rules, external connectors, web chat, messaging and voice on demand. SLA tracking and escalation timers are outside the MVP. The [post-MVP roadmap](docs/post-mvp.md) isolates optional service clocks in W8.
 
 | Need | Read |
 | --- | --- |
 | Freshdesk behaviour, sources and product trade-offs | [Research](docs/research.md) |
 | Six waves, vertical slices and definition of done | [Roadmap](docs/roadmap.md) |
-| 11 epics, 38 production stories, baseline work and delivery process | [Backlog](docs/backlog.md) |
+| 38 MVP stories, [66 post-MVP stories](docs/post-mvp.md), baseline and process work | [Backlog](docs/backlog.md) |
 | Module boundaries, permissions, state transitions and data contracts | [Architecture](docs/architecture.md) |
 | Threading decisions, deliverability and mailbox recovery | [Email pilot](docs/email.md) |
 | Test commands, golden sets, model evaluation and release gates | [Quality](docs/quality.md) |

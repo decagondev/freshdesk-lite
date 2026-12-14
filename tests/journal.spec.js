@@ -13,13 +13,16 @@ test("static journal works from disk with accurate scope at desktop and phone wi
   await page.goto(home);
   await expect(page.locator("h1")).toContainText("Building a helpdesk");
   const count = stories.filter(
-    (s) => s.wave.startsWith("W") && s.id !== "F06",
+    (s) => /^W[0-5]$/.test(s.wave) && s.id !== "F06",
   ).length;
   await expect(page.locator(".count")).toContainText(
     "of " + count + " stories",
   );
   await expect(page.locator("main:focus")).toHaveCount(0);
-  await expect(page.locator("progress")).toHaveCount(6);
+  expect(count).toBe(38);
+  await expect(page.locator(".meter:not(.future) progress")).toHaveCount(6);
+  await expect(page.locator(".later-count")).toContainText("of 66 stories");
+  await expect(page.locator(".future progress")).toHaveCount(3);
   await expect(page.locator(".repo")).toHaveAttribute(
     "href",
     "https://github.com/decagondev/freshdesk-lite",
@@ -84,7 +87,7 @@ test("quality and risk views reflect tracked fixtures and the register", async (
     drafts.length + " reply cases",
   );
   await expect(page.locator("main")).toContainText("inbox placement");
-  await expect(page.locator(".list details")).toHaveCount(6);
+  await expect(page.locator(".list details")).toHaveCount(9);
   await page.goto(home + "#/bugs/BUG-003");
   await expect(page.locator(".linked")).toContainText("429");
   await expect(page.locator('[data-kind="Defect"]')).toHaveCount(count);
@@ -137,4 +140,36 @@ test("seven offline views, persistent theme and keyboard picture viewer", async 
   await page.keyboard.press("Escape");
   await expect(first).toBeFocused();
   expect(faults).toEqual([]);
+});
+test("each post-MVP wave opens independently with the correct issues and parents", async ({
+  page,
+}) => {
+  for (const width of [375, 1360]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const [wave, expected] of [
+      ["W6", 18],
+      ["W7", 23],
+      ["W8", 25],
+    ]) {
+      await page.goto(home);
+      await page.locator('.future a[href="#/plan/' + wave + '"]').click();
+      await expect(
+        page.getByRole("combobox", { name: "Wave", exact: true }),
+      ).toHaveValue(wave);
+      await expect(page.locator(".story:visible")).toHaveCount(expected);
+      const first = page.locator(".story:visible").first();
+      await first.locator("summary").click();
+      await expect(first.getByText(/^Issue #/)).toHaveAttribute(
+        "href",
+        /issues\/\d+$/,
+      );
+      await expect(first.getByText(/^Epic #/)).toHaveAttribute(
+        "href",
+        /issues\/\d+$/,
+      );
+      expect(
+        await page.evaluate(() => document.body.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
 });

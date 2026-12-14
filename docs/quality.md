@@ -39,6 +39,9 @@ All targets below are planning hypotheses. Record environment, revision, counts,
 | W3 | Compare direct article reads and search after revision withdrawal. Run at least 30 labelled search queries and target relevant top-three results on 90% of answerable cases. Verify missing placeholders, snippet permissions and no implicit sends. Qualify AI separately below. |
 | W4 | Match preview to committed rule actions. Contract-test webhook, Slack and GitHub adapters with fakes, then an explicitly approved sandbox. Test pause, removal, timeout reconciliation and replay. |
 | W5 | Test reconnect ordering, offline fallback, expired sessions, messaging window boundaries, opt-out and repeated call events. Run a limited pilot per channel with a rollback drill. |
+| W6 | Post-MVP. Exercise two independent field configurations, team ownership, portal visibility and recipient counts. Restore default settings and rerun the original queue benchmark. |
+| W7 | Post-MVP. Replay multiple mailboxes and reviewed CC lists, blocked files, delayed jobs, batch conflicts and service calls. Revoke access mid-flight and reconcile dispatch after restore. |
+| W8 | Post-MVP. Verify clocks against labelled timelines, reconcile scoped report totals, test merge visibility and connector loops, then run the MVP with all optional switches off. |
 
 Before release, run migration and smoke tests in a clean environment, then all regression suites and a controlled staging journey. After release check readiness, create and resolve a synthetic request in a designated test workspace, inspect error and queue signals and record the result. On failure disable the affected feature, pause sends if needed, revert to the previous compatible build and reconcile uncertain work before resuming.
 

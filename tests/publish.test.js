@@ -101,3 +101,25 @@ test("only the ten approved files leave the local site and remote checks compare
   assert.throws(() => bundle(source, root), /Review/);
   assert.equal(files.length, 10);
 });
+test("post-MVP publication recognises each completed wave without widening non-product triggers", () => {
+  for (const wave of ["W6", "W7", "W8", "W9", "Z0", "D0", "W60"]) {
+    const snap = {
+      source: "GitHub issues and board",
+      entries: [{ issue: 88 }],
+      stories: [
+        { wave, number: 88, status: "Done" },
+        { wave, number: 89, status: "Open" },
+      ],
+    };
+    assert.equal(closingWave(snap, 88), null);
+    snap.stories[1].status = "Done";
+    const valid = ["W6", "W7", "W8"].includes(wave);
+    assert.equal(closingWave(snap, 88), valid ? wave : null);
+    const previous = {
+      id: "test",
+      label: "Static journal " + wave + " " + "f".repeat(40),
+    };
+    if (valid) assert.equal(shouldPublish(previous, "next"), true);
+    else assert.throws(() => shouldPublish(previous, "next"));
+  }
+});
