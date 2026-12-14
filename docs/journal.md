@@ -1,6 +1,17 @@
 # Development journal
 
-The standalone site is a private, readable export of the Freshdesk Lite repository. Keep its contents on a trusted local machine. It does not require a server, CDN, sign-in, live API connection or browser-side GitHub credentials.
+The [public build journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) is a static snapshot published to Cloudflare Workers. The local preview tracks each ticket. The published site changes at product wave boundaries. The GitHub repository and project are private, so evidence links require access.
+
+## Publish a wave from Windows
+
+Use the usual Windows GH and Wrangler sign-ins on this checkout. The pinned Wrangler dependency is installed by npm ci. This workflow uses an existing Worker named freshdesk-lite. It does not create a Pages project, configure DNS or publish the helpdesk application.
+
+1. Follow the [ticket-first workflow](../AGENTS.md). After merging, pull main and verify the last issue is Done. Run `npm.cmd run ticket -- --done N`, substituting the issue number. This command regenerates the GitHub export on every closeout. Only the last verified story in W0–W5 can trigger publication. A separate open Z0 verification gate stays visible. Check the current handover, plan, defects, quality tables and gallery for publication suitability during review. Keep personal information, secret material, local paths, actual support conversations and confidential details out of these sources.
+2. The publisher checks the current GitHub handover, clean main tip, merge, board audit and active Worker. It copies the ten named files into a fresh directory under .local. The export rejects obvious contact or credential patterns as a backstop. GitHub issue bodies, runtime configuration and the database are excluded. The ten files are HTML, two scripts, one stylesheet, two SVGs and four synthetic screenshots.
+3. Wrangler uploads a version, checks the active version again, then promotes the new assets to 100% of the existing Worker's traffic. Route settings stay in the dashboard. All ten remote files must match the staged bytes. A mismatch triggers a return to the prior version if this deployment is still active. The local .local/journal-Wn.json report records the IDs, bundle fingerprint and result. GitHub Actions runs offline tests without Cloudflare credentials.
+4. Retry the same closeout after resolving an interruption. The same wave and commit label skips a second promotion. Inspect unexpected deployments or a split before proceeding. For a manual rollback use `npx.cmd --no-install wrangler versions deploy "VERSION_ID@100%" --name freshdesk-lite` with the previous ID from the report, check the deployment status and reopen the site. Check for an interrupted publisher before removing a stale .local/journal-publish.lock.
+
+The first test deployment on 14 December 2026 used version `03d8bb57-dec3-4e07-86e6-66cc452d084f`. Its predecessor was `358b9b83-c03c-4aa0-8e3d-50a1856d1087`. All ten files matched and all seven pages rendered at 380 pixels. See [Cloudflare’s version deployment guide](https://developers.cloudflare.com/workers/versions-and-deployments/).
 
 ## Continuous local updates
 
@@ -29,7 +40,7 @@ Product totals cover W0–W5 excluding workflow bookkeeping F06. B0 covers the o
 The visual design, illustration and subject are specific to Freshdesk Lite.
 ## Local preview and gallery
 
-Run `npm.cmd run journal` and open [the loopback preview](http://127.0.0.1:4191). No content is published. The static files work equally well from disk. Use the hash links to bookmark a wave, a story, a dated entry or a defect.
+Run `npm.cmd run journal` and open [the loopback preview](http://127.0.0.1:4191). Starting the preview does not publish it. The static files work equally well from disk. Use the hash links to bookmark a wave, a story, a dated entry or a defect.
 
 To refresh the four prototype screenshots install Chromium via Playwright and run `npm.cmd run gallery`. This starts a separate temporary server on a random loopback port, enters synthetic data in a new browser context and checks that the staff note does not appear in the public timeline. It never touches the active lab session or staged database. Review the images in site/screens before committing any updates.
 

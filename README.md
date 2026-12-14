@@ -22,7 +22,7 @@ Ship a verified customer portal and an agent inbox with assignment, public repli
 
 ## Static development journal
 
-The local preview checks for changes while you read. Downloaded copies are static. Run `npm.cmd run site` to refresh from the private repository through your local GitHub CLI. Open [site/index.html](site/index.html) directly or start `npm.cmd run journal` and visit [the local journal](http://127.0.0.1:4191). The site runs from disk with plain HTML, CSS and JavaScript. Keep the generated bundle private. See [how the journal works](docs/journal.md).
+The [public build journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) updates at wave close through the Windows Wrangler session. The local preview checks for changes while you read. Downloaded copies are static. Run `npm.cmd run site` to refresh from the private repository through your local GitHub CLI. Open [site/index.html](site/index.html) directly or start `npm.cmd run journal` and visit [the local journal](http://127.0.0.1:4191). The site runs from disk with plain HTML, CSS and JavaScript. Only the reviewed journal files are published. Repository evidence requires GitHub access. See [how the journal works](docs/journal.md).
 
 ## Run the staged application
 
