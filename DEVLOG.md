@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Keep draft assistance disabled after evaluation (see #38 for current verification and status).
-- **Next** · #39 previews ordered creation rules. Independent draft qualification remains open under #183.
+- **Stage** · Show and enforce issue ownership on the project (see #185 for current verification and status).
+- **Next** · #39 starts ordered routing previews after the W3 journal release.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#185](https://github.com/decagondev/freshdesk-lite/issues/185) · Show and enforce issue ownership on the project
+
+- Restored the Assignees field on Delivery and Epics, preserving filters and other fields. Backfilled eight started or completed epics. Claim now assigns and verifies both records before progress changes, preserving collaborators.
+- **Verification** · Checked 56 started or completed records against the configured owner and confirmed the 92 remaining Todo items were untouched. Verified the saved views and tested retries, blocked tickets, missing owners and co-assignment. See the linked PR for results.
+- The staging database timed out during readiness checks, so local regression uses a separate loopback PostgreSQL 17 instance. The normal CI database is unchanged. View settings can be restored independently of issue history.
+- **Next** · #39 starts ordered routing previews after the W3 journal release.
 
 ## 2026-12-14 · [#38](https://github.com/decagondev/freshdesk-lite/issues/38) · Keep draft assistance disabled after evaluation
 

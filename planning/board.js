@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { stories, epics } from "./load.js";
 import ids from "./issues.json" with { type: "json" };
-import { repository } from "./ticket.js";
+import { isClaimed, owner, repository } from "./ticket.js";
 
 const gh = (...args) =>
   JSON.parse(
@@ -66,6 +66,8 @@ for (const entry of [...epics, ...stories]) {
       "wrong post-MVP milestone",
     );
   }
+  if (card.status !== "Todo")
+    check(isClaimed(issue), "missing assignment to " + owner);
   if (!entry.id) continue;
   check(
     issue.parent_issue_url === byNumber.get(ids[id[0]])?.url,
@@ -77,8 +79,7 @@ for (const entry of [...epics, ...stories]) {
       issue.labels.some((l) => l.name === label),
       "missing " + label,
     );
-  if (card.status !== "Todo")
-    check(issue.assignees.length > 0, "unassigned work");
+
   counts[card.status] = (counts[card.status] ?? 0) + 1;
 }
 for (const issue of issues) {

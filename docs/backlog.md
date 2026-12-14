@@ -1460,3 +1460,19 @@ As an operator, I need independent evidence before exposing a draft model.
 - Publish quality, latency and cost results with rollback evidence and leave the flag off on any hard failure.
 
 **Verify** · Run the AI release protocol in docs/quality.md and compare with canned-only handling.
+
+
+## Y0 · Delivery process
+
+Confirm project ownership and status without changing product release counts.
+
+### [F11](https://github.com/decagondev/freshdesk-lite/issues/185) · Show and verify GitHub ownership on claimed work
+
+P1 · S · Epic [F](https://github.com/decagondev/freshdesk-lite/issues/1) · Requires [F06](https://github.com/decagondev/freshdesk-lite/issues/49)
+
+As a project owner, I need my account visible when a ticket is claimed.
+
+- Enable Assignees on the Delivery and Epics views and backfill the owner on all started and completed issues while preserving other assignees.
+- Assign decagondev before moving a story or parent to In Progress and reject missing ownership in preflight and closure audits.
+
+**Verify** · Verify both saved view configurations, inspect every started and completed issue and test missing, wrong and additional owners.

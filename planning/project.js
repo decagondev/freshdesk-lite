@@ -26,7 +26,8 @@ export function projectCards(run = execFileSync) {
           "https://github.com/" + repository + "/issues/",
         ),
     )
-    .map(({ content, fields }) => ({
+    .map(({ content, fields, node_id }) => ({
+      itemId: node_id,
       number: content.number,
       url: content.html_url,
       status: fields.find((f) => f.id === 460163665)?.value?.name?.raw,

@@ -17,7 +17,23 @@ export function storyNumber(branch, body) {
   return number;
 }
 
+export const owner = "decagondev";
+export const isClaimed = (issue) =>
+  issue.assignees?.some((user) => user.login === owner) === true;
+
 export function checkStory(issue, parent, projectStatus, done = false) {
+  checkMetadata(issue, parent, done);
+  for (const item of [issue, parent])
+    assert.ok(isClaimed(item), "Assign " + owner + " to story and epic");
+  if (projectStatus !== undefined)
+    assert.equal(
+      projectStatus,
+      done ? "Done" : "In Progress",
+      "Check project 15 status",
+    );
+}
+
+export function checkMetadata(issue, parent, done = false) {
   const has = (item, label) => item.labels.some((l) => l.name === label);
   assert.ok(has(issue, "story") && !issue.pull_request, "Use a story issue");
   assert.equal(
@@ -26,10 +42,7 @@ export function checkStory(issue, parent, projectStatus, done = false) {
     "Set the native parent issue",
   );
   assert.ok(has(parent, "epic"), "Parent must be an epic");
-  assert.ok(
-    issue.milestone && issue.assignees.length,
-    "Set milestone and assignee",
-  );
+  assert.ok(issue.milestone, "Set milestone");
   assert.ok(
     issue.labels.some((l) => /^P[012]$/.test(l.name)),
     "Set a priority",
@@ -48,10 +61,4 @@ export function checkStory(issue, parent, projectStatus, done = false) {
       "Resolve blockers first",
     );
   }
-  if (projectStatus !== undefined)
-    assert.equal(
-      projectStatus,
-      done ? "Done" : "In Progress",
-      "Check project 15 status",
-    );
 }
