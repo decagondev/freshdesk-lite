@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Apply reviewed batches with per-ticket recovery (see #138 for current verification and status).
-- **Next** · #139 introduces mailbox identities after the team permissions review.
+- **Stage** · Register simulated mailbox identities and aliases (see #139 for current verification and status).
+- **Next** · #140 carries the original mailbox into composition and simulated dispatch.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#139](https://github.com/decagondev/freshdesk-lite/issues/139) · Register simulated mailbox identities and aliases
+
+- Administrators can reserve a receiving address, aliases and permitted sender, select a default team and pause new arrivals. Tickets keep their mailbox independently of ownership. The existing pilot address is retained.
+- **Verification** · Registered two workspaces, rejected overlapping aliases and an unrelated sender, replayed intake, retired default teams between receipt and processing, and followed a conversation through a second address. Verified browser setup and pause. BUG-031 records recovery from an interrupted board claim. BUG-032 covers registering the second test mailbox. BUG-033 fixes an early click on the pause control while settings load. See the linked PR for results.
+- Pause the mailbox before reverting intake. Keep address ownership, envelope evidence and history. Outbound routing for new identities remains separate. No live mail configuration changed.
+- **Next** · #140 carries the original mailbox into composition and simulated dispatch.
 
 ## 2026-12-14 · [#138](https://github.com/decagondev/freshdesk-lite/issues/138) · Apply reviewed batches with per-ticket recovery
 

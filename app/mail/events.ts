@@ -6,7 +6,6 @@ import { tx } from "../database.ts";
 import { audit } from "../audit.ts";
 import { Problem } from "../http.ts";
 import { recordFeedback } from "./feedback.ts";
-import { mailbox } from "./provider.ts";
 
 const key = z.string().regex(/^[A-Za-z0-9._:-]{1,160}$/);
 const event = z
@@ -55,16 +54,27 @@ export function mailEvents(app: FastifyInstance, db: Pool, secret: Buffer) {
     scoped.post("/v1/local/inbound", async (req, res) => {
       const { account, eventId, providerId, recipient } = event.parse(req.body);
       await tx(db, async (c) => {
+        const envelope = recipient.toLowerCase();
+        const {
+          rows: [route],
+        } = await c.query(
+          `SELECT r.workspace_id,r.mailbox,b.active FROM mailbox_routes r
+ JOIN mailboxes b ON (r.workspace_id,r.mailbox)=(b.workspace_id,b.address)
+ WHERE r.recipient=$1 FOR SHARE OF b`,
+          [envelope],
+        );
         const {
           rows: [receipt],
         } = await c.query(
           `INSERT INTO mail_events(account,event_id,provider_id,workspace_id)
-    VALUES($1,$2,$3,(SELECT id FROM workspaces WHERE slug='north' AND $4::boolean))
+    VALUES($1,$2,$3,$4)
     ON CONFLICT DO NOTHING RETURNING workspace_id`,
-          [account, eventId, providerId, recipient.toLowerCase() === mailbox],
+          [account, eventId, providerId, route?.workspace_id ?? null],
         );
         if (!receipt?.workspace_id) return;
         const w = receipt.workspace_id;
+        if (!route.active)
+          throw new Problem(503, "Mailbox paused. Retry later.");
         if (
           !(
             await c.query(
@@ -77,9 +87,9 @@ export function mailEvents(app: FastifyInstance, db: Pool, secret: Buffer) {
         const {
           rows: [job],
         } = await c.query(
-          `INSERT INTO inbound_mail(workspace_id,account,provider_id,mailbox)
-      VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id`,
-          [w, account, providerId, mailbox],
+          `INSERT INTO inbound_mail(workspace_id,account,provider_id,mailbox,envelope_recipient)
+      VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id`,
+          [w, account, providerId, route.mailbox, envelope],
         );
         if (job) await audit(c, req.id, w, null, "mail.queued", job.id);
       });

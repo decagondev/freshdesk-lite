@@ -38,6 +38,24 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-028 | 2026-12-14 / #135 | S3 | Completion fixture excluded cleared answers | [#135](https://github.com/decagondev/freshdesk-lite/issues/135) | Fixed | Allow null in the test input | npm run types and tests/service/dependencies.test.ts |
 | BUG-029 | 2026-12-14 / #136 | S3 | Machine restart interrupted local services during review | [#136](https://github.com/decagondev/freshdesk-lite/issues/136) | Fixed | Confirm the remote build and recover local databases before resuming | Local readiness, HTTP checks and tests/service/answer-filters.test.ts |
 | BUG-030 | 2026-12-14 / #137 | S3 | Bulk preview journey timed out looking for the action selector | [#137](https://github.com/decagondev/freshdesk-lite/issues/137) | Fixed | Locate the combobox by its accessible name | tests/journeys/batch.test.ts |
+| BUG-031 | 2026-12-14 / #139 | S3 | A dropped GitHub connection delayed the mailbox claim | [#139](https://github.com/decagondev/freshdesk-lite/issues/139) | Fixed | Read back both cards and retry the claim | Claim and ticket checks on #139 |
+| BUG-032 | 2026-12-14 / #139 | S3 | Threading fixture used an unregistered second mailbox | [#139](https://github.com/decagondev/freshdesk-lite/issues/139) | Fixed | Register the second identity in the fixture | tests/service/threading.test.ts |
+| BUG-033 | 2026-12-14 / #139 | S2 | Mail controls appeared before they could handle a click | [#139](https://github.com/decagondev/freshdesk-lite/issues/139) | Fixed | Load settings together before rendering and binding the controls | tests/journeys/mail-review.test.ts |
+
+### BUG-033 · Mail controls appeared before they could handle a click
+
+An immediate click on Pause sending could submit a form before its handler was installed while the mailbox list was loading. The browser returned to the inbox without pausing. The regression delays the directory response, checks the button is absent, then pauses and verifies the changed state. No real provider was connected.
+
+
+### BUG-032 · Threading fixture used an unregistered second mailbox
+
+An older regression inserted a provider job directly for a second mailbox. The new registry correctly held the unknown destination. The fixture now registers the synthetic identity using the administrator route. All seventeen expected decisions remain unchanged.
+
+
+### BUG-031 · A dropped GitHub connection delayed the mailbox claim
+
+The project read failed before ownership changed. Confirmed both items were still in Todo, retried the claim and verified both assignees and statuses before creating the branch. Related to BUG-022. During the same story the board audit also received a temporary 503. Checked the live assignment and repeated the audit before running local checks.
+
 
 ### BUG-030 · Bulk preview journey timed out looking for the action selector
 
@@ -187,7 +205,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-031 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-034 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

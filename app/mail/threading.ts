@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { tx } from "../database.ts";
 import { saveImage, type Scanned } from "../attachments.ts";
+import { rosterLock } from "../assignment.ts";
 import { audit } from "../audit.ts";
 import { createTicket, postMessage } from "../tickets.ts";
 import type { Actor } from "../identity.ts";
@@ -92,9 +93,19 @@ export async function routeMail(
     content,
     mailbox,
   );
-  if (automated) return { state: "ignored", reason: "automated" };
+  if (
+    automated ||
+    (
+      await c.query(
+        "SELECT 1 FROM mailbox_routes WHERE recipient=$1 AND workspace_id=$2",
+        [content.address, w],
+      )
+    ).rowCount
+  )
+    return { state: "ignored", reason: "automated" };
   if (!content.address || invalid)
     return { state: "held", reason: "ambiguous_headers" };
+  await rosterLock(c, w, false);
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
     w + mailbox + internetId,
   ]);
@@ -132,6 +143,13 @@ export async function routeMail(
           (!review && hint && hint !== String(match.number))
   )
     return { state: "held", reason: "uncertain_thread" };
+  const {
+    rows: [box],
+  } = await c.query(
+    "SELECT address FROM mailboxes WHERE workspace_id=$1 AND address=$2",
+    [w, mailbox],
+  );
+  if (!box) return { state: "held", reason: "mailbox_unavailable" };
   const ctx = { c, user: await contact(c, row), trace };
   const result = match
     ? await postMessage(ctx, match.id, content.text, false)
@@ -140,6 +158,7 @@ export async function routeMail(
         { subject: content.subject, body: content.text },
         null,
         "email",
+        mailbox,
       );
   const reason = !match
     ? "new"

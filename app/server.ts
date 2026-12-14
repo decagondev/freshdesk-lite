@@ -1,4 +1,5 @@
 import { attachments } from "./attachments.ts";
+import { mailboxes } from "./mail/mailboxes.ts";
 import { mailEvents } from "./mail/events.ts";
 import { notifications } from "./notifications.ts";
 import { mailReview } from "./mail/review.ts";
@@ -64,6 +65,7 @@ export function service(
     draftRoutes(routes, pool);
     snippets(routes, pool);
     mailReview(routes, pool);
+    mailboxes(routes, pool);
     notifications(routes, pool);
     web(routes, pool);
     widget(routes, pool, deliver);

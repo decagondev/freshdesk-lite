@@ -49,6 +49,7 @@ export type Ticket = Properties & {
   requester_id: string;
   subject: string;
   source: string;
+  mailbox: string | null;
 };
 export const allowed: Record<Status, Status[]> = {
   open: ["pending", "resolved"],

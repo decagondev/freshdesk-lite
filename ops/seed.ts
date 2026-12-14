@@ -11,6 +11,14 @@ export function seed(pool: Pool) {
         "INSERT INTO workspaces(slug,name) VALUES ($1,$2) ON CONFLICT DO NOTHING",
         [slug, name],
       );
+      if (slug === "north") {
+        await c.query(
+          `INSERT INTO mailboxes(workspace_id,address,sender) SELECT id,'help@pilot.north.example','help@pilot.north.example' FROM workspaces WHERE slug='north' ON CONFLICT DO NOTHING`,
+        );
+        await c.query(
+          "INSERT INTO mailbox_routes SELECT address,workspace_id,address FROM mailboxes WHERE address='help@pilot.north.example' ON CONFLICT DO NOTHING",
+        );
+      }
       for (const [role, who] of [
         ["admin", "Robin"],
         ["agent", "Alex"],
