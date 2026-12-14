@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Transfer tickets between teams and individual owners (see #120 for current verification and status).
-- **Next** · #121 adds shared queues and a two-browser claim check.
+- **Stage** · Claim work from a shared team queue (see #121 for current verification and status).
+- **Next** · Review the seven stories under #104, then start #122 for configurable statuses.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#121](https://github.com/decagondev/freshdesk-lite/issues/121) · Claim work from a shared team queue
+
+- Agents can filter the inbox to one team, their own groups or tickets without a group. The same filters apply to All, Mine and Unassigned counts. Claiming keeps the original queue and its search filters.
+- **Verification** · Two browser sessions contested one ticket and saw one winner. After transfer both views agreed on the empty source and one unassigned destination. Replayed paging with tied timestamps, checked mobile width and verified membership changes and workspace isolation. See the linked PR for results.
+- Team membership limits claiming. Workspace-wide reading remains the default until the visibility policy in W7. Reverting the inbox filter leaves team assignments and property history intact.
+- **Next** · Review the seven stories under #104, then start #122 for configurable statuses.
 
 ## 2026-12-14 · [#120](https://github.com/decagondev/freshdesk-lite/issues/120) · Transfer tickets between teams and individual owners
 

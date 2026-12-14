@@ -7,6 +7,9 @@ import { priority, status } from "./lifecycle.ts";
 const filters = z
   .object({
     queue: z.enum(["mine", "unassigned", "all"]).default("all"),
+    group: z
+      .union([z.uuid().toLowerCase(), z.enum(["mine", "none"])])
+      .optional(),
     q: z
       .string()
       .trim()
@@ -27,28 +30,39 @@ const filters = z
 export function inbox(app: FastifyInstance, db: Pool) {
   app.get("/v1/agent/tickets", async (req) => {
     const user = await actor(db, req, ["agent", "admin"]);
-    const { queue, priority, status, before, q } = filters.parse(req.query);
+    const { queue, priority, status, before, q, group } = filters.parse(
+      req.query,
+    );
     const lookup = /^#?([0-9]+)$/.exec(q);
     const exact = lookup ? lookup[1].replace(/^0+(?=\d)/, "") : null;
     // Same snapshot for the badges and page. Keep the database timestamp precision in the cursor.
     const {
       rows: [result],
     } = await db.query(
-      `WITH filtered AS NOT MATERIALIZED (
+      `WITH teams AS (
+    SELECT g.id,g.name,EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id AND gm.member_id=$2) AS joined
+    FROM support_groups g WHERE g.workspace_id=$1 AND g.active
+   ), filtered AS NOT MATERIALIZED (
     SELECT * FROM tickets WHERE workspace_id=$1
+      AND ($10::text IS NULL OR ($10='none' AND group_id IS NULL)
+        OR ($10='mine' AND group_id IN (SELECT id FROM teams WHERE joined))
+        OR (group_id=$11::uuid AND group_id IN (SELECT id FROM teams)))
       AND ($3::text IS NULL OR status=$3) AND ($4::text IS NULL OR priority=$4)
       AND (CASE WHEN $8::text IS NOT NULL THEN number::text=$8 ELSE strpos(lower(subject),lower($9::text))>0 END)
    ), page AS (
-    SELECT t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,
+    SELECT t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,
+      (t.group_id IS NULL OR coalesce(g.joined,false)) AS eligible,
       to_char(t.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
       r.name AS requester,a.name AS assignee
     FROM filtered t
+    LEFT JOIN teams g ON g.id=t.group_id
     JOIN members r ON (t.workspace_id,t.requester_id)=(r.workspace_id,r.id)
     LEFT JOIN members a ON (t.workspace_id,t.assignee_id)=(a.workspace_id,a.id)
     WHERE ($5='all' OR ($5='mine' AND t.assignee_id=$2) OR ($5='unassigned' AND t.assignee_id IS NULL))
      AND ($6::timestamptz IS NULL OR (t.updated_at,t.id)<($6,$7::uuid))
     ORDER BY t.updated_at DESC,t.id DESC LIMIT 26
-   ) SELECT json_build_object('all',count(*),'mine',count(*) FILTER(WHERE assignee_id=$2),
+   ) SELECT (SELECT json_agg(g ORDER BY lower(g.name),g.id) FROM teams g) AS groups,
+   json_build_object('all',count(*),'mine',count(*) FILTER(WHERE assignee_id=$2),
     'unassigned',count(*) FILTER(WHERE assignee_id IS NULL)) AS counts,
     (SELECT json_agg(p ORDER BY p.updated_at DESC,p.id DESC) FROM page p) AS items
     FROM filtered`,
@@ -62,11 +76,14 @@ export function inbox(app: FastifyInstance, db: Pool) {
         before?.[1] ?? null,
         exact,
         q,
+        group ?? null,
+        group && group !== "mine" && group !== "none" ? group : null,
       ],
     );
     const items = result.items ?? [];
     const last = items[24];
     return {
+      groups: result.groups ?? [],
       counts: result.counts,
       tickets: items.slice(0, 25),
       next: items.length > 25 ? last.updated_at + "_" + last.id : null,

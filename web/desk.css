@@ -358,6 +358,12 @@ nav a:hover {
 .filters input {
   padding: 10px;
 }
+.filters .group-filter {
+  width: min(100%, 180px);
+}
+.filters .group-filter select {
+  width: 100%;
+}
 .filters label {
   font-size: 14px;
 }
