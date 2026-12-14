@@ -3,13 +3,14 @@ import type { Pool } from "pg";
 import { tx } from "../database.ts";
 import { audit } from "../audit.ts";
 import {
-  approved,
+  destinations,
   localProvider,
   type Job,
   type Outcome,
   type Provider,
 } from "./events.ts";
 
+import {slack} from "./slack.ts";
 async function deliver(
   send: Provider,
   job: Job,
@@ -47,7 +48,7 @@ export async function dispatch(
  WHERE d.state='active' AND j.state IN ('queued','leased') AND j.due<=now()
  ORDER BY j.due,j.event_id LIMIT 1 FOR UPDATE OF j SKIP LOCKED`);
     if (!j) return null;
-    if (j.attempts >= 3) {
+    if (j.attempts >= 3 || (j.state==="leased"&&j.destination===slack)) {
       await c.query(
         "UPDATE connector_jobs SET state='review',outcome='expired',lease=NULL WHERE workspace_id=$1 AND event_id=$2",
         [j.workspace_id, j.event_id],
@@ -80,13 +81,13 @@ export async function dispatch(
     args,
   );
   if (!rowCount) return "stopped";
-  const outcome = approved.safeParse(job.destination).success
+  const outcome = destinations.safeParse(job.destination).success
     ? await deliver(send, job, timeout)
     : "rejected";
   const state =
     outcome === "accepted" || outcome === "duplicate"
       ? "delivered"
-      : outcome === "rejected" || job.attempts >= 3
+      : outcome === "rejected" || job.attempts >= 3 || job.destination===slack
         ? "review"
         : "queued";
   return tx(db, async (c) => {

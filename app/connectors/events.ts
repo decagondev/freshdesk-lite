@@ -1,12 +1,15 @@
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
+import { slack, simulateSlack } from "./slack.ts";
 import { z } from "zod";
 import type { Pool, PoolClient } from "pg";
 
 export const approved = z.enum(["local-events", "local-archive"]);
-export type Destination = z.infer<typeof approved>;
+export const destinations = z.enum([...approved.options, slack]);
+export type Destination = z.infer<typeof destinations>;
 export type Job = {
   workspace_id: string;
   destination: Destination;
+  channel: string | null;
   event_id: string;
   ticket_id: string;
   reference: number;
@@ -73,6 +76,7 @@ export async function consume(
 export function localProvider(db: Pool): Provider {
   const seed = randomBytes(32);
   return async (job) => {
+    if (job.destination === slack) return simulateSlack(db, job);
     const secret = mac(seed, job.workspace_id + "/" + job.destination);
     return consume(
       db,

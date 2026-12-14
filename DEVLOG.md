@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Queue signed ticket references for local connectors (see #41 for current verification and status).
-- **Next** · #42 adds opt-in urgent Slack notifications using a simulated receiver.
+- **Stage** · Notify one simulated Slack channel when work becomes urgent (see #42 for current verification and status).
+- **Next** · #43 adds a reviewed GitHub escalation with one staff-only link.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#42](https://github.com/decagondev/freshdesk-lite/issues/42) · Notify one simulated Slack channel when work becomes urgent
+
+- Admins can opt into one local channel. New urgent tickets and manual priority increases trigger a single alert with a reference, priority and staff link. Timeouts and expired leases require review before retry.
+- **Verification** · Tested off by default, normal work, private notes, routed and manually raised urgency, rejected destinations, lost acknowledgements, receipt checks, expired leases and switching off in the browser. See the linked PR for results.
+- Changing or removing the channel cancels pending jobs. Already dispatched messages can still arrive. No live messages were sent and #189 stays open.
+- **Next** · #43 adds a reviewed GitHub escalation with one staff-only link.
 
 ## 2026-12-14 · [#41](https://github.com/decagondev/freshdesk-lite/issues/41) · Queue signed ticket references for local connectors
 
