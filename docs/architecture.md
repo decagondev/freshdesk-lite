@@ -228,3 +228,6 @@ Use **Ticket company** to correct one open case. This follows the same version c
 Expand **Customer history** or **Company history** in a conversation. The current ticket is excluded. The customer list uses the original requester and any deliberately linked identities. Company history follows the case's saved company. The service selects staff-visible tickets in the workspace before computing totals or returning links. It never returns message text or adds related cases to the portal.
 
 Results use descending ticket numbers and a five-item page. The cursor keeps the first page's newest number as an upper bound. New arrivals appear on a fresh read. Removing an association changes eligibility immediately on subsequent reads. Case links open separately to preserve an unsent reply. The history view is read-only and can be rolled back with the application.
+### Scoped change events
+
+[Change subscriptions](integration.md#signed-change-subscriptions) use the same approved local destinations and the versioned read feed. The scanner enqueues references in one transaction and the simulated consumer writes receipts independently. Dispatch holds shared locks on the reader and subscription through local acceptance. This lock boundary is specific to the in-process simulator. Live network adapters need separate leases and persistent signing keys before activation.

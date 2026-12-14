@@ -167,6 +167,11 @@ export function clientRoutes(app: FastifyInstance, db: Pool) {
             409,
             "Client unavailable or changed. Refresh the list.",
           );
+        if (input.action === "revoke")
+          await c.query(
+            "UPDATE change_subscriptions SET state='removed',version=version+1 WHERE workspace_id=$1 AND client_id=$2 AND state<>'removed'",
+            [w, item.id],
+          );
         await audit(c, trace, w, user.id, "service." + input.action, item.id);
         return { id: item.id, version: item.version };
       },

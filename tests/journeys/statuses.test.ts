@@ -15,7 +15,7 @@ test("A retired status remains in case history and can return to the default sta
   await signIn(p, "admin");
   const workflow = p.getByRole("link", { name: "Workflows" });
   await workflow.click();
-  await p.getByText("New status").click();
+  await p.getByText("New status", { exact: true }).click();
   await p.getByLabel("Status label").fill("Awaiting parts");
   await p.getByText("Publish status").click();
   await expect(p.getByText("Awaiting parts · pending · v1")).toBeVisible();

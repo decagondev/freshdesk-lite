@@ -56,3 +56,28 @@ Open the ticket in the agent inbox. Under **Integration proposals**, expand a pr
 On a lost response, retry with the same key, version, path and text. The original result is returned, including the original pending receipt even after review. Check its current state with GET. A changed command on the same key conflicts (409). A missing version requires a precondition (428). On 412 read the updated ticket and start again with a new key. A denied or moved ticket cannot return a receipt.
 
 [Service checks](../tests/service/integration-writes.test.ts) cover conflicting retries, revoked permissions, stale destinations and one simulated delivery. A [mobile review](../tests/journeys/proposals.test.ts) checks portal visibility and unsent staff text. To roll back, stop submissions, revoke clients and disable review. Inspect the outbox for previously approved work before resuming dispatch. Revocation does not recall an approved message.
+## Signed change subscriptions
+
+Open **Connectors → Change subscriptions** as an administrator. Select an active service reader, a record type and either local receiver. A team reader can subscribe to its ticket and group references plus shared fields and articles. Directory changes require workspace scope. The subscription is separate from the original ticket-created connector. A new subscription starts at the beginning of accessible feed history. Run `npm.cmd run connectors` and refresh delivery history. Each run processes at most 50 iterations. Repeat while pages or due attempts remain.
+
+Use `GET /v1/admin/subscriptions` for readers, subscriptions and the latest 100 attempts with review items first. `POST` to the same endpoint with an idempotency key and one of these JSON actions.
+
+| Action | Other properties | Behaviour |
+| --- | --- | --- |
+| subscribe | client_id, destination, kind | Start one feed per reader, destination and record type. |
+| pause, resume | id, version | Hold or continue scanning and dispatch. Events during the pause remain in the feed. |
+| rotate | id, version | Increment the signing key version for future attempts, including replays. Client access credentials rotate separately. |
+| remove | id, version | Retire the subscription and cancel waiting deliveries. Revoking the reader also removes subscriptions. |
+| reconcile | id, version, event_id | Look for a local acknowledgement. Mark delivered if found, otherwise requeue. |
+| replay | id, version, event_id | Requeue a delivered or review item under the original event ID. |
+
+### Receiver contract
+
+The local simulator uses an envelope with `body` (exact UTF-8 JSON string), `signature` (lowercase hexadecimal HMAC-SHA256 of the body) and `key_version`. The sender and receiver share ephemeral local signing material scoped by workspace, subscription, destination and key version. A worker restart rekeys the simulator. No signing material is written to history. Live endpoints and persistent key distribution remain under [#189](https://github.com/decagondev/freshdesk-lite/issues/189).
+
+- Verify the configured route, current key version and signature against the original bytes before parsing. Reject unknown fields or versions. The required body fields are `type` (always `desk.change.v1`), `event_id` and `id` (event and resource UUIDs), `change_id` and `cursor` (decimal strings), `kind`, `action` (refresh or remove) and `recorded_at` (UTC). No message text, subject, address or file content is sent.
+- Persist a unique receipt per workspace, subscription and event ID before acknowledging. An identical repeat succeeds without repeating the effect. Reject a changed payload under the same identity. The simulator records one receipt as its effect. Consumers should treat events as prompts to read the current resource, purge on loss of visibility and ignore older cursors for that resource. Retry can reorder deliveries.
+- The sender advances its scan checkpoint atomically with queued references, independently of acknowledgements. Use the read API checkpoint to catch up. Do not use a delivery cursor as proof that earlier events arrived.
+- After a timeout the worker retries after 30 and 60 seconds. Three failed attempts or a rejection require review. Prefer reconciliation after an uncertain outcome. Removal cannot recall a receipt already accepted. To stop, pause, reconcile uncertain receipts against the receiver, remove subscriptions and preserve both ledgers. Rebuild a new subscription from the feed when necessary.
+
+See [receiver and recovery checks](../tests/service/subscriptions.test.ts) and the [mobile operator journey](../tests/journeys/subscriptions.test.ts).

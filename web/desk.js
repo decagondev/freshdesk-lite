@@ -8,6 +8,7 @@ import { companyDirectory } from "./companies.js";
 import { contacts } from "./contacts.js";
 import { calls } from "./calls.js";
 import { conversation } from "./conversation.js";
+import { subscriptions } from "./subscriptions.js";
 import { clients } from "./clients.js";
 import { connectors } from "./connectors.js";
 import { routing } from "./routing.js";
@@ -80,23 +81,25 @@ if ($("#inbox"))
                 ? contacts()
                 : new URLSearchParams(location.search).has("calls")
                   ? calls()
-                  : new URLSearchParams(location.search).has("clients")
-                    ? clients()
-                    : new URLSearchParams(location.search).has("connectors")
-                      ? connectors()
-                      : new URLSearchParams(location.search).has("rules")
-                        ? routing()
-                        : new URLSearchParams(location.search).has("library")
-                          ? library()
-                          : new URLSearchParams(location.search).has("editor")
-                            ? editor()
-                            : new URLSearchParams(location.search).has("mail")
-                              ? mail()
-                              : new URLSearchParams(location.search).has(
-                                    "ticket",
-                                  )
-                                ? conversation()
-                                : inbox()
+                  : new URLSearchParams(location.search).has("subscriptions")
+                    ? subscriptions()
+                    : new URLSearchParams(location.search).has("clients")
+                      ? clients()
+                      : new URLSearchParams(location.search).has("connectors")
+                        ? connectors()
+                        : new URLSearchParams(location.search).has("rules")
+                          ? routing()
+                          : new URLSearchParams(location.search).has("library")
+                            ? library()
+                            : new URLSearchParams(location.search).has("editor")
+                              ? editor()
+                              : new URLSearchParams(location.search).has("mail")
+                                ? mail()
+                                : new URLSearchParams(location.search).has(
+                                      "ticket",
+                                    )
+                                  ? conversation()
+                                  : inbox()
   ).catch(showError);
 if ($("#guidance")) guidance().catch(showError);
 if ($("#history")) portal().catch(showError);

@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { missing, Problem } from "../http.ts";
 import { eligible, messageFiles } from "../files/access.ts";
 import { objects, type ObjectStore, type Stored } from "../files/storage.ts";
 import { checkedBytes } from "../files/objects.ts";
-import { servicePath, withClient, type ClientContext } from "./clients.ts";
+import { servicePath, withClient } from "./clients.ts";
 
 const page = z.strictObject({
   limit: z.coerce.number().int().min(1).max(50).default(25),
@@ -38,8 +38,7 @@ function bounded(rows: Record<string, unknown>[], limit: number, key = "id") {
     next: rows.length > limit ? String(rows[limit - 1][key]) : null,
   };
 }
-export async function positionChanges({ c, client }: ClientContext) {
-  const w = client.workspace_id;
+async function positionChanges(c: PoolClient, w: string) {
   await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,53))", [w]);
   // New statement after the lock: a concurrent reader may have committed while this one waited.
   return (
@@ -53,20 +52,22 @@ export async function positionChanges({ c, client }: ClientContext) {
     )
   ).rowCount;
 }
-export async function changes(
-  ctx: ClientContext,
+export async function feedPage(
+  c: PoolClient,
+  w: string,
+  group: string | null,
   after: string,
   limit: number,
+  kind: string | null = null,
 ) {
-  const { c, client } = ctx;
-  const assigned = await positionChanges(ctx);
+  const assigned = await positionChanges(c, w);
   const { rows } = await c.query(
     `SELECT position AS cursor,event_id AS change_id,kind,resource_id AS id,recorded_at,
  CASE WHEN removed OR ($2::uuid IS NOT NULL AND kind IN ('tickets','groups') AND current_group IS DISTINCT FROM $2) THEN 'remove' ELSE 'refresh' END AS action
- FROM service_changes WHERE workspace_id=$1 AND position>$3::bigint
+ FROM service_changes WHERE workspace_id=$1 AND position>$3::bigint AND ($5::text IS NULL OR kind=$5)
  AND ($2::uuid IS NULL OR kind IN ('fields','articles') OR previous_group=$2 OR current_group=$2)
  ORDER BY position LIMIT $4`,
-    [client.workspace_id, client.group_id, after, limit + 1],
+    [w, group, after, limit + 1, kind],
   );
   const items = rows.slice(0, limit);
   return {
@@ -111,7 +112,13 @@ export function readRoutes(
   app.get(servicePath + "/changes", async (req) =>
     withClient(db, req, "read", async (ctx) => {
       const { after, limit } = sequence.parse(req.query);
-      return changes(ctx, after, limit);
+      return feedPage(
+        ctx.c,
+        ctx.client.workspace_id,
+        ctx.client.group_id,
+        after,
+        limit,
+      );
     }),
   );
   app.get(servicePath + "/tickets/:id/conversations", async (req) =>
