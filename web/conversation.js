@@ -21,7 +21,17 @@ import { priorities, options } from "./inbox.js";
 function changeList(t) {
   const items = (t.changes ?? []).map((c) => {
     const differences = [];
-    for (const name of ["status", "priority"]) {
+    if (
+      c.before.status !== c.values.status ||
+      (c.before.status_id ?? null) !== (c.values.status_id ?? null)
+    )
+      differences.push(
+        "status from " +
+          (c.before.status_label ?? c.before.status) +
+          " to " +
+          (c.values.status_label ?? c.values.status),
+      );
+    for (const name of ["priority"]) {
       if (c.before[name] !== c.values[name])
         differences.push(
           name + " from " + c.before[name] + " to " + c.values[name],
@@ -65,6 +75,19 @@ function initialRoute(r) {
   }[r.reason];
   return `<p class="hint" id="initial-route">At creation · v${r.version}<br>${h(reason)}<br>${h(r.assignee || "Unassigned")} · ${h(r.priority)} priority</p>`;
 }
+function statusOptions(t) {
+  const targets = [t.status, ...t.transitions];
+  const custom = (t.statuses ?? []).filter((s) => targets.includes(s.state));
+  return (
+    options(targets, t.status_id ?? t.status) +
+    custom
+      .map(
+        (s) =>
+          `<option value="${s.id}" ${s.id === t.status_id ? "selected" : ""}>${h(s.label)} · ${s.state}${s.active ? "" : " (retired)"}</option>`,
+      )
+      .join("")
+  );
+}
 function properties(t) {
   const owners = [{ id: "", name: "Unassigned" }, ...t.staff];
   if (t.assignee_id && !t.staff.some((x) => x.id === t.assignee_id))
@@ -79,7 +102,7 @@ function properties(t) {
  ${t.groups?.length ? `<label>Support group<select name="group_id"><option value="">No group</option>${t.groups.map((g) => `<option value="${g.id}" ${g.id === t.group_id ? "selected" : ""}>${h(g.name)}${g.active ? "" : " (retired)"}</option>`).join("")}</select></label><span class="hint">Changing group clears an owner outside that team.</span>` : ""}
  <label>Assignee<select name="assignee_id">${owners.map((o) => `<option value="${o.id}" ${o.id === t.assignee_id ? "selected" : ""}>${h(o.name)}</option>`).join("")}</select></label>
  <label>Priority<select name="priority">${options(priorities, t.priority)}</select></label>
- <label>Status<select name="status">${options([t.status, ...t.transitions], t.status)}</select></label>
+ <label>Status<select name="status">${statusOptions(t)}</select></label>
  <button>Save changes</button></form>${changeList(t)}</aside>`;
 }
 function composer(t) {
@@ -103,7 +126,11 @@ function switchMode(mode) {
 function patch(t, values) {
   const changes = {};
   for (const [name, value] of Object.entries(values))
-    if ((t[name] ?? "") !== value) changes[name] = value || null;
+    if (
+      (name === "status" ? (t.status_id ?? t.status) : (t[name] ?? "")) !==
+      value
+    )
+      changes[name] = value || null;
   return changes;
 }
 export async function conversation(previous = {}, feedback = "") {

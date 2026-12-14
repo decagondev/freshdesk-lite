@@ -58,6 +58,8 @@ export function timelines(app: FastifyInstance, db: Pool) {
       rows: [ticket],
     } = await db.query(
       `SELECT t.*,(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,CASE WHEN t.source='phone' THEN 'Unlinked phone request' ELSE coalesce(r.channel_address,r.email) END AS email,a.name AS assignee,
+   (SELECT json_agg(json_build_object('id',d.id,'state',d.state,'label',d.label,'active',d.active) ORDER BY lower(d.label))
+    FROM desk_statuses d WHERE d.workspace_id=t.workspace_id AND (d.active OR d.id=t.status_id)) AS statuses,
    (SELECT json_build_object('id',p.id,'name',p.name) FROM contacts p WHERE (p.workspace_id,p.author_id)=(t.workspace_id,t.requester_id)) AS contact,
    (SELECT json_agg(json_build_object('id',g.id,'name',g.name,'active',g.active,
      'members',ARRAY(SELECT member_id FROM group_members gm WHERE gm.workspace_id=g.workspace_id AND gm.group_id=g.id))

@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Claim work from a shared team queue (see #121 for current verification and status).
-- **Next** · Review the seven stories under #104, then start #122 for configurable statuses.
+- **Stage** · Map custom status labels to the four lifecycle states (see #122 for current verification and status).
+- **Next** · #123 adds workspace ticket types and default form layouts.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#122](https://github.com/decagondev/freshdesk-lite/issues/122) · Map custom status labels to the four lifecycle states
+
+- Administrators can publish, rename and retire staff labels under Workflows. Stable keys keep their lifecycle meaning. Agents see the current label and a snapshot of each earlier change. Customers see only the default states.
+- **Verification** · Renamed two waiting reasons, rejected stale updates and foreign labels, replayed publication and exercised retirement in the browser. Tested same-state changes, invalid transitions, customer reopen, resolution and closed follow-up. See the linked PR for results.
+- The custom labels are optional. Retire them and return active cases to their underlying states before rollback. Retain revisions for historical reads.
+- **Next** · #123 adds workspace ticket types and default form layouts.
 
 ## 2026-12-14 · [#121](https://github.com/decagondev/freshdesk-lite/issues/121) · Claim work from a shared team queue
 
