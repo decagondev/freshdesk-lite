@@ -29,3 +29,31 @@ export function clocks(ticket) {
    )
    .join("")}</details></section>`;
 }
+const minutes = (ms) => Math.round(ms / 600) / 100;
+export function resolutions(ticket) {
+  const cycles = ticket.cycles ?? [];
+  if (!cycles.length) return "";
+  const current = cycles.at(-1);
+  function caption(c) {
+    const state = c.state === "waiting" ? "due" : c.state;
+    return (
+      "Resolution · " + state + (c.due !== null ? " · " + instant(c.due) : "")
+    );
+  }
+  return `<section id="resolution-clocks">
+ <strong>${h(caption(current))}</strong>
+ <details><summary>Resolution history (${cycles.length})</summary>
+ ${cycles
+   .map(
+     (c) => `<h3>${h(caption(c))}</h3>
+ <p>Policy v${c.policy_revision} · Calendar v${c.calendar_revision}<br>${minutes(c.counted)} of ${c.minutes} working minutes counted · ${minutes(c.excluded)} paused · ${minutes(c.outside)} outside hours</p>
+ <ol>${c.segments
+   .map(
+     (s) => `<li>${h(s.label)} · ${instant(s.from)} to ${instant(s.to)}
+ <br>${minutes(s.counted)} min counted · ${minutes(s.paused)} paused · ${minutes(s.outside)} outside hours</li>`,
+   )
+   .join("")}</ol>`,
+   )
+   .join("")}
+ </details></section>`;
+}

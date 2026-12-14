@@ -1,0 +1,5 @@
+[
+ {"name":"Two consecutive waiting reasons and a weekend","start":"2026-12-11T16:30:00Z","holidays":[],"events":[["2026-12-14T09:30:00Z","customer"],["2026-12-14T12:00:00Z","supplier"],["2026-12-14T15:00:00Z","open"],["2026-12-15T14:00:00Z","resolved"]],"due":"2026-12-15T14:00:00Z","counted":480,"paused":330,"outside":4800,"outcome":"met"},
+ {"name":"Monday holiday with unchanged target","start":"2026-12-11T16:30:00Z","holidays":["2026-12-14"],"events":[["2026-12-15T09:30:00Z","customer"],["2026-12-15T12:00:00Z","supplier"],["2026-12-15T15:00:00Z","open"],["2026-12-16T14:01:00Z","resolved"]],"due":"2026-12-16T14:00:00Z","counted":481,"paused":330,"outside":6240,"outcome":"missed"},
+ {"name":"Pause after breach cannot undo it","start":"2026-12-14T09:00:00Z","holidays":[],"events":[["2026-12-15T09:05:00Z","customer"],["2026-12-15T12:00:00Z","open"],["2026-12-15T12:01:00Z","resolved"]],"due":"2026-12-14T17:00:00Z","counted":486,"paused":175,"outside":960,"outcome":"missed"}
+]

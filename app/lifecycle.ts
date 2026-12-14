@@ -1,3 +1,4 @@
+import { resolutionChange } from "./deadlines/resolution.ts";
 import { planWaiting } from "./schedule/waiting.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
 import { checkCompletion } from "./completion.ts";
@@ -197,6 +198,15 @@ export async function setProperties(
  VALUES($1,$2,$3,$4,$5,$6)`,
     [w, row.id, ticket.version, user.id, before, after],
   );
+  if (targetState)
+    await resolutionChange(
+      c,
+      w,
+      row.id,
+      ticket.version,
+      before.status,
+      after.status,
+    );
   if (after.assignee_id && before.assignee_id !== after.assignee_id)
     await alertStaff(ctx, row.id, ticket.version, "assigned");
   if (before.status !== "resolved" && after.status === "resolved")
