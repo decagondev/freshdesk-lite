@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Queue public email replies and recover uncertain sends (see #27 for current verification and status).
-- **Next** · #28 records delivery feedback and checks suppression before enqueue and dispatch.
+- **Stage** · Track recipient feedback and suppress failed destinations (see #28 for current verification and status).
+- **Next** · #29 adds the held-mail queue, pause controls and cutover rehearsal.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#28](https://github.com/decagondev/freshdesk-lite/issues/28) · Track recipient feedback and suppress failed destinations
+
+- Verified callbacks now record delivery history. Feedback that beats the send receipt is reconciled when acceptance arrives. A complaint or permanent bounce blocks the staff composer, new queue entries and pending dispatches. A private note remains available.
+- **Verification** · Exercised early feedback, invalid verification, a mismatched recipient, duplicate terminal events, deferred events, late delivery and retry suppression. The browser displays the reason and history. A suppressed retry never reached the simulator. See the linked PR for results.
+- Do not roll back to a sender that ignores suppression. Pause dispatch and retain all recipient records. Already dispatched attempts cannot be recalled. Live verification stays open under #87.
+- **Next** · #29 adds the held-mail queue, pause controls and cutover rehearsal.
 
 ## 2026-12-13 · [#27](https://github.com/decagondev/freshdesk-lite/issues/27) · Queue public email replies and recover uncertain sends
 

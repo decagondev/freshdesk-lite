@@ -55,6 +55,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
       rows: [ticket],
     } = await db.query(
       `SELECT t.*,r.name AS requester,coalesce(r.channel_address,r.email) AS email,a.name AS assignee,
+   (SELECT reason FROM mail_suppression s WHERE s.workspace_id=t.workspace_id AND t.source='email' AND s.recipient=r.channel_address) AS suppressed,
    (SELECT json_agg(json_build_object('id',m.id,'name',m.name) ORDER BY m.name,m.id)
     FROM members m WHERE m.workspace_id=t.workspace_id AND m.active AND m.role IN ('admin','agent')) AS staff,
    (SELECT json_agg(json_build_object('by',u.name,'created_at',c.recorded_at,'before',c.before_values,
@@ -64,7 +65,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     LEFT JOIN members n ON (n.workspace_id,n.id)=(c.workspace_id,(c.after_values->>'assignee_id')::uuid)
     WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
-     'visibility',m.visibility,'author_id',m.author_id,'delivery',o.state) ORDER BY m.seq)
+     'visibility',m.visibility,'author_id',m.author_id,'delivery',o.state,'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
     LEFT JOIN mail_outbox o ON (o.workspace_id,o.message_id)=(m.workspace_id,m.id)
     WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id) AS messages

@@ -4,6 +4,7 @@ import { tx } from "../database.ts";
 import { audit } from "../audit.ts";
 import type { Command } from "../commands.ts";
 import type { Ticket } from "../lifecycle.ts";
+import { canQueue, reconcile, advice } from "./feedback.ts";
 import { Problem } from "../http.ts";
 import {
   mailbox,
@@ -27,6 +28,7 @@ export async function enqueue(
     [w, ticket.requester_id, "email:" + mailbox],
   );
   if (!contact) throw new Problem(409, "Mail destination needs review");
+  await canQueue(c, w, contact.recipient);
   const { rows } = await c.query(
     `SELECT internet_id FROM mail_links
  WHERE workspace_id=$1 AND mailbox=$2 AND ticket_id=$3 ORDER BY linked_at DESC,internet_id LIMIT 20`,
@@ -91,6 +93,17 @@ async function claim(db: Pool) {
 export async function dispatch(db: Pool, provider: Pick<MailProvider, "send">) {
   const job = await claim(db);
   if (!job) return null;
+  const blocked = await db.query(
+    "SELECT reason FROM mail_suppression WHERE workspace_id=$1 AND recipient=$2",
+    [job.workspace_id, job.payload.to],
+  );
+  if (blocked.rowCount) {
+    await db.query(
+      "UPDATE mail_outbox SET state='suppressed',next_attempt=NULL WHERE id=$1 AND state='uncertain' AND attempts=$2",
+      [job.id, job.attempts],
+    );
+    return { id: job.id, state: "suppressed", action: advice };
+  }
   let timer: NodeJS.Timeout | undefined;
   let accepted: Accepted;
   try {
@@ -124,6 +137,7 @@ export async function dispatch(db: Pool, provider: Pick<MailProvider, "send">) {
       [w, job.mailbox, accepted.messageId, job.ticket_id, job.message_id],
     );
     await audit(c, randomUUID(), w, null, "mail.accepted", job.id);
+    await reconcile(c, accepted.providerId, randomUUID());
     return { id: job.id, state: "accepted" };
   });
 }

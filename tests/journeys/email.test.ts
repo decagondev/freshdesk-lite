@@ -1,3 +1,5 @@
+import { recordFeedback } from "../../app/mail/feedback.ts";
+import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { expect } from "@playwright/test";
 import { journey } from "./browser.ts";
@@ -26,4 +28,28 @@ test("staff see the simulated destination and queued, uncertain and accepted sta
   await dispatch(db, localSender(db));
   await agent.reload();
   await expect(badge).toContainText("accepted");
+  const {
+    rows: [job],
+  } = await db.query("SELECT provider_id FROM mail_outbox");
+  await recordFeedback(
+    db,
+    {
+      eventId: "one",
+      providerId: job.provider_id,
+      recipient: "maya@north.example",
+      outcome: "complaint",
+    },
+    randomUUID(),
+  );
+  await agent.reload();
+  await expect(agent.getByText("Send reply")).toBeDisabled();
+  await expect(agent.locator("#replies")).toContainText(
+    "Email blocked after a complaint",
+  );
+  await agent.getByText("Delivery history", { exact: true }).click();
+  await expect(agent.locator(".message li")).toContainText("complaint");
+  await agent
+    .getByRole("button", { name: "Private note", exact: true })
+    .click();
+  await expect(agent.getByText("Add private note")).toBeEnabled();
 });
