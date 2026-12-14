@@ -17,7 +17,7 @@ export const tagChanges = z
     remove: z.array(tag).max(12).default([]),
   })
   .refine((x) => x.add.length + x.remove.length > 0);
-export async function changeTags(
+export async function tagPlan(
   { c, user }: Command,
   ticket: string,
   delta: z.infer<typeof tagChanges>,
@@ -40,6 +40,16 @@ export async function changeTags(
   const removed = rows.filter((r) => remove.has(r.normalized));
   if (rows.length - removed.length + additions.size > 12)
     throw new Problem(422, "Use up to 12 tags per ticket.");
+  return { removed, additions };
+}
+export async function changeTags(
+  ctx: Command,
+  ticket: string,
+  delta: z.infer<typeof tagChanges>,
+) {
+  const { c, user } = ctx,
+    w = user.workspace_id;
+  const { removed, additions } = await tagPlan(ctx, ticket, delta);
   if (removed.length)
     await c.query(
       "DELETE FROM ticket_tags WHERE workspace_id=$1 AND ticket_id=$2 AND tag_id=ANY($3::uuid[])",

@@ -11,6 +11,7 @@ export function options(list, current) {
     .join("");
 }
 import { filterOptions, extraFilters, views, bindViews } from "./views.js";
+import { batch } from "./batch.js";
 import { availability } from "./chat.js";
 function teamFilter(groups, current) {
   if (!groups.length && !current) return "";
@@ -84,6 +85,7 @@ export async function inbox() {
  ${result.next ? `<a href="${page(queue, result.next)}">Older tickets →</a>` : ""}</div>
  </section></div>`;
   bindViews(result, applied);
+  batch(result.tickets);
   availability($("#presence"));
   for (const button of root.querySelectorAll("[data-claim]")) {
     const t = result.tickets.find((t) => t.id === button.dataset.claim);

@@ -9,6 +9,7 @@ import { connectors } from "./connectors/admin.ts";
 import { routing } from "./routing.ts";
 import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
+import { batchRoutes } from "./batch.ts";
 import { inbox } from "./inbox.ts";
 import { contactLinks } from "./contact-links.ts";
 import { fieldRoutes } from "./fields.ts";
@@ -54,6 +55,7 @@ export function service(
     attachments(routes, pool);
     ticketRoutes(routes, pool);
     inbox(routes, pool);
+    batchRoutes(routes, pool);
     knowledge(routes, pool);
     routing(routes, pool);
     connectors(routes, pool);

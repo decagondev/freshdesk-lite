@@ -37,6 +37,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-027 | 2026-12-14 / #134 | S3 | Draft test expected a disabled response for an inaccessible ticket | [#134](https://github.com/decagondev/freshdesk-lite/issues/134) | Fixed | Check access before reading the draft setting | tests/service/drafts.test.ts and tests/service/visibility.test.ts |
 | BUG-028 | 2026-12-14 / #135 | S3 | Completion fixture excluded cleared answers | [#135](https://github.com/decagondev/freshdesk-lite/issues/135) | Fixed | Allow null in the test input | npm run types and tests/service/dependencies.test.ts |
 | BUG-029 | 2026-12-14 / #136 | S3 | Machine restart interrupted local services during review | [#136](https://github.com/decagondev/freshdesk-lite/issues/136) | Fixed | Confirm the remote build and recover local databases before resuming | Local readiness, HTTP checks and tests/service/answer-filters.test.ts |
+| BUG-030 | 2026-12-14 / #137 | S3 | Bulk preview journey timed out looking for the action selector | [#137](https://github.com/decagondev/freshdesk-lite/issues/137) | Fixed | Locate the combobox by its accessible name | tests/journeys/batch.test.ts |
+
+### BUG-030 · Bulk preview journey timed out looking for the action selector
+
+An exact label lookup included option text from the nested select. The journey now matches the Action combobox and verifies changes to selection, closure and assignment while checking that the preview leaves the queue unchanged.
+
 
 ### BUG-029 · Machine restart interrupted local services during review
 
@@ -181,7 +187,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-030 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-031 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

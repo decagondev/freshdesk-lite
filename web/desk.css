@@ -379,6 +379,12 @@ nav a:hover {
   padding: 18px 0;
   overflow-wrap: anywhere;
 }
+.ticket input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
 .ticket > div:last-child {
   font-size: 14px;
 }

@@ -78,7 +78,8 @@ export async function actor(
           "/v1/agent/alerts",
           "/v1/agent/views",
         ];
-        if (user.staff_scope === "lead") permitted.push("/v1/agent/groups");
+        if (user.staff_scope === "lead")
+          permitted.push("/v1/agent/groups", "/v1/agent/batch/preview");
         if (!permitted.includes(path))
           throw new Problem(403, "Permission required");
       }

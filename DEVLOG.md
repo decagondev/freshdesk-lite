@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Filter saved queues by approved answers (see #136 for current verification and status).
-- **Next** · #137 previews bulk assignment, tags and closure without changing tickets.
+- **Stage** · Preview bulk changes without writing tickets (see #137 for current verification and status).
+- **Next** · #138 applies reviewed changes with separate results and retry protection for each ticket.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#137](https://github.com/decagondev/freshdesk-lite/issues/137) · Preview bulk changes without writing tickets
+
+- Administrators and scoped leads can preview owner changes, tags and closure for up to 25 selected tickets. A read-only snapshot separates eligible, unchanged, blocked, closed, stale and unavailable work. Leads can act only on teams they lead.
+- **Verification** · Compared a mixed seven-row preview with expected counts and verified the ticket, receipt, audit, tag and alert tables were unchanged. Checked replay, duplicate selections, cross-workspace isolation and a browser change of action. BUG-030 records the locator correction. See the linked PR for results.
+- Preview does not grant permission to apply changes. Revert the route and inbox controls to remove it. Local staging only.
+- **Next** · #138 applies reviewed changes with separate results and retry protection for each ticket.
 
 ## 2026-12-14 · [#136](https://github.com/decagondev/freshdesk-lite/issues/136) · Filter saved queues by approved answers
 
