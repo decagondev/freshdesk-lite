@@ -6,6 +6,7 @@ import { command } from "../commands.ts";
 import { audit } from "../audit.ts";
 import { Problem } from "../http.ts";
 import { channels, slack } from "./slack.ts";
+import { repository } from "./issues.ts";
 import { approved } from "./events.ts";
 export function connectors(app: FastifyInstance, db: Pool) {
   const path = "/v1/admin/connectors";
@@ -26,6 +27,10 @@ export function connectors(app: FastifyInstance, db: Pool) {
         state:
           items.find((x) => x.destination === destination)?.state ?? "removed",
       })),
+      repository,
+      github: items.some(
+        (x) => x.destination === "github" && x.state === "active",
+      ),
       channels: channels.options,
       slack:
         items.find((x) => x.destination === slack && x.state === "active")
@@ -36,6 +41,13 @@ export function connectors(app: FastifyInstance, db: Pool) {
   app.post(path, async (req) => {
     const change = z
       .discriminatedUnion("action", [
+        z
+          .object({
+            action: z.literal("github"),
+            destination: z.literal("github"),
+            enabled: z.boolean(),
+          })
+          .strict(),
         z
           .object({
             action: z.literal("slack"),
@@ -81,6 +93,23 @@ export function connectors(app: FastifyInstance, db: Pool) {
           "SELECT state,channel FROM connector_destinations WHERE workspace_id=$1 AND destination=$2 FOR UPDATE",
           params,
         );
+        if (change.action === "github") {
+          const state = change.enabled ? "active" : "removed";
+          await c.query(
+            `INSERT INTO connector_destinations(workspace_id,destination,state) VALUES($1,$2,$3)
+ ON CONFLICT(workspace_id,destination) DO UPDATE SET state=excluded.state`,
+            [...params, state],
+          );
+          await audit(
+            c,
+            trace,
+            w,
+            user.id,
+            change.enabled ? "issue.enabled" : "issue.disabled",
+            w,
+          );
+          return { state };
+        }
         if (change.action === "slack") {
           const state = change.channel ? "active" : "removed";
           if (current?.channel !== change.channel) {

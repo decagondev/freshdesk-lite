@@ -65,6 +65,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "suggestions.js",
     "routing.js",
     "connectors.js",
+    "escalation.js",
     "mail.js",
     "conversation.js",
     "mark.svg",

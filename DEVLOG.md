@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Notify one simulated Slack channel when work becomes urgent (see #42 for current verification and status).
-- **Next** · #43 adds a reviewed GitHub escalation with one staff-only link.
+- **Stage** · Confirm one reviewed engineering issue per ticket (see #43 for current verification and status).
+- **Next** · #44 begins W5 with the embedded help centre and verified offline form.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#43](https://github.com/decagondev/freshdesk-lite/issues/43) · Confirm one reviewed engineering issue per ticket
+
+- Staff can preview a technical summary, confirm a simulated issue and open the result from the staff timeline. An uncertain result waits for reconciliation before another attempt.
+- **Verification** · Verified concurrent clicks, denied access, stale previews, timeout before and after creation, one link and requester isolation. BUG-019 now checks repeated preview leaves the queue empty and preserves an unsent reply. See the linked PR for results.
+- Turn off the installation to block dispatch. The local simulation uses no live repositories. Manual review cannot guarantee redaction. Sandbox evidence remains open in #189.
+- **Next** · #44 begins W5 with the embedded help centre and verified offline form.
 
 ## 2026-12-14 · [#42](https://github.com/decagondev/freshdesk-lite/issues/42) · Notify one simulated Slack channel when work becomes urgent
 
