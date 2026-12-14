@@ -9,6 +9,8 @@ export async function inbound(
   recipient: string,
   options: {
     from?: string;
+    to?: string | null;
+    verified?: boolean;
     subject?: string;
     headers?: string[];
     text?: string;
@@ -20,7 +22,7 @@ export async function inbound(
   const internetId = options.id ?? "<" + providerId + "@local.example>";
   const raw = [
     "From: " + address,
-    "To: " + recipient,
+    ...(options.to === null ? [] : ["To: " + (options.to ?? recipient)]),
     "Subject: " + (options.subject ?? "Help"),
     "Message-ID: " + internetId,
     ...(options.headers ?? []),
@@ -51,7 +53,11 @@ export async function inbound(
         providerId,
         recipient,
         raw,
-        evidence: { verifiedAddress: address, aligned: true, forwarded: false },
+        evidence: {
+          verifiedAddress: address,
+          aligned: options.verified ?? true,
+          forwarded: false,
+        },
       },
     ],
   );

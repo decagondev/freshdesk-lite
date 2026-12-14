@@ -1,3 +1,4 @@
+import { participants, externalParticipants } from "./participants.ts";
 import { scan, type Scanned } from "../attachments.ts";
 import { convert } from "html-to-text";
 import type { Pool } from "pg";
@@ -28,6 +29,8 @@ export function localReader(db: Pool) {
 export async function extract(receipt: Receipt, mode = "off") {
   const email = await parseMail(receipt.raw);
   const address = sender(email, receipt.evidence);
+  const people = participants(email, address, receipt.recipient);
+  if (!people) return { reason: "participant_limit", content: null };
   const fields = [
     "message-id",
     "in-reply-to",
@@ -81,7 +84,14 @@ export async function extract(receipt: Receipt, mode = "off") {
   }
   return {
     reason: address ? null : "sender_review",
-    content: { address, subject, text, headers, attachment },
+    content: {
+      address,
+      subject,
+      text,
+      headers,
+      attachment,
+      participants: people,
+    },
   };
 }
 async function bounded<T>(promise: Promise<T>, ms: number) {
@@ -141,6 +151,12 @@ export async function fetchNext(
       );
       reason = parsed.reason;
       content = parsed.content;
+      if (content)
+        content.participants = await externalParticipants(
+          c,
+          row.workspace_id,
+          content.participants,
+        );
       if (reason) state = "held";
     }
     await c.query(

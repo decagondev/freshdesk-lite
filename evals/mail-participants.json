@@ -1,0 +1,5 @@
+[
+ {"to":"Help <HELP@pilot.north.example>, Team <TEAM@desk.example>, Rowan <Rowan@local.example>","headers":["Cc: rowan@LOCAL.example, Lee@local.example, customer@local.example, team@desk.example","Bcc: invisible@local.example"],"expected":[{"kind":"to","address":"rowan@local.example"},{"kind":"cc","address":"lee@local.example"}]},
+ {"to":null,"headers":[],"expected":[]},
+ {"to":null,"headers":["Cc: Group: One@local.example, TWO@local.example;"],"expected":[{"kind":"cc","address":"one@local.example"},{"kind":"cc","address":"two@local.example"}]}
+]
