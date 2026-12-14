@@ -46,6 +46,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-036 | 2026-12-14 / #146 | S3 | Disabled uploads masked the workspace isolation check | [#146](https://github.com/decagondev/freshdesk-lite/issues/146) | Fixed | Enable simulated uploads on both sides of the test | tests/service/screening.test.ts |
 | BUG-037 | 2026-12-14 / #147 | S3 | Closed-ticket follow-ups return a different receipt from ordinary replies | [#147](https://github.com/decagondev/freshdesk-lite/issues/147) | Fixed | Look up the first message on the newly linked ticket | tests/service/document-access.test.ts |
 | BUG-038 | 2026-12-14 / #154 | S3 | Workflow journey sometimes selected two matches for New status | [#154](https://github.com/decagondev/freshdesk-lite/issues/154) | Fixed | Match the complete control label | tests/journeys/statuses.test.ts |
+| BUG-039 | 2026-12-14 / #155 | S2 | Restricted inbox exceeded the one-second p95 limit | [#155](https://github.com/decagondev/freshdesk-lite/issues/155) | Fixed | Evaluate access once per distinct team and owner pair in the request snapshot | tests/service/access.test.ts and npm run pilot:w7 |
+
+### BUG-039 · Restricted inbox exceeded the one-second p95 limit
+
+The first ten-reader rehearsal with 10,000 synthetic tickets reached 2,510 ms at p95 for the inbox. The restricted query invoked the same policy for every row. Evaluate each distinct assignment within the workspace once, keeping both nullable IDs in their original positions. The existing policy still determines access for counts, pages and exports. The same rehearsal measured 147 ms before restore and 103 ms after it. Recheck with high assignment diversity before a pilot.
+
 
 ### BUG-038 · Workflow journey sometimes selected two matches for New status
 
@@ -237,7 +243,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-039 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-040 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

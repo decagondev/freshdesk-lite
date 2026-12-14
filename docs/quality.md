@@ -10,6 +10,7 @@ Use Docker Compose, Node 24 and the pinned Playwright package. On Windows use np
 | `npm run stage` then `npm run service` | Bootstrap loopback Postgres and run service checks in disposable per-test schemas |
 | `npm run pilot` | [W1 rehearsal](portal-pilot.md) after `npx playwright install chromium firefox webkit`. Covers three engines, 10,000 rows, ten concurrent readers and a rollback drill |
 | `npm run pilot:w6` | [Configured desk rehearsal](configurable-desk.md) with two forms, simulated recipients, isolated restore and 10,000 tickets |
+| `npm run pilot:w7` | [Correspondence recovery](correspondence-recovery.md) with interrupted delivery, private object restore, role checks and ten readers |
 | `npm run recovery` | [Staging release and recovery drill](recovery.md) with isolated databases and two pinned builds |
 | `npm run smoke` | Real loopback HTTP server, shell, create, note, reply and visibility |
 | `npm run regression` | State, roles, invalid writes, stale versions, draft privacy, withdrawal and backlog checks |
@@ -41,7 +42,7 @@ All targets below are planning hypotheses. Record environment, revision, counts,
 | W4 | Match preview to committed rule actions. Contract-test webhook, Slack and GitHub adapters with fakes, then an explicitly approved sandbox. Test pause, removal, timeout reconciliation and replay. Keep sandbox verification open in [#189](https://github.com/decagondev/freshdesk-lite/issues/189). |
 | W5 | Test reconnect ordering, offline fallback, expired sessions, messaging window boundaries, opt-out and repeated call events. Run a limited pilot per channel with a rollback drill. Keep pilot verification open in [#193](https://github.com/decagondev/freshdesk-lite/issues/193). |
 | W6 | Two synthetic desks passed intake, team claim, resolution, reopening and restoration. All 64 table fingerprints matched. With 10,000 tickets, configured inbox and timeline p95 were 108 ms and 83 ms. Both were 38 ms after returning to defaults. |
-| W7 | Post-MVP. Replay multiple mailboxes and reviewed CC lists, blocked files, delayed jobs, batch conflicts and service calls. Revoke access mid-flight and reconcile dispatch after restore. |
+| W7 | Post-MVP. Alias and portal recovery passed with four verified files, nine change receipts, two simulated mail recipients and one reminder. Post-restore inbox and timeline p95 measured 103 ms and 67 ms. External checks remain open. |
 | W8 | Post-MVP. Verify clocks against labelled timelines, reconcile scoped report totals, test merge visibility and connector loops, then run the MVP with all optional switches off. |
 
 Before release, run migration and smoke tests in a clean environment, then all regression suites and a controlled staging journey. After release check readiness, create and resolve a synthetic request in a designated test workspace, inspect error and queue signals and record the result. On failure disable the affected feature, pause sends if needed, revert to the previous compatible build and reconcile uncertain work before resuming.

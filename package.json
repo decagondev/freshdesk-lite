@@ -38,6 +38,7 @@
     "mail:send": "node --env-file=.local/staging.env ops/mail-send.ts",
     "mail:receive": "node --env-file=.local/staging.env ops/mail-receive.ts",
     "pilot:mail": "node --input-type=module -e \"import {rehearse} from './ops/mail-pilot.ts'; console.log(JSON.stringify(await rehearse(),null,2))\"",
+    "pilot:w7": "node --env-file=.local/staging.env --test tests/service/correspondence.drill.ts",
     "pilot:w6": "node --env-file=.local/staging.env --test tests/service/config.drill.ts",
     "pilot": "node --env-file=.local/staging.env ops/pilot.ts",
     "journeys": "node --env-file=.local/staging.env --test --test-concurrency=1 tests/journeys/*.test.ts"
