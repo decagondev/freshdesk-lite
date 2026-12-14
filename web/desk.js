@@ -54,3 +54,23 @@ if ($("#logout"))
       notice("Sign out failed. Please retry.");
     }
   };
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-image]");
+  if (!button) return;
+  try {
+    const { grant_id } = await api(
+      "screenshots/" + button.dataset.image + "/grant",
+      "POST",
+      {},
+    );
+    const response = await fetch("/v1/screenshots/" + grant_id);
+    if (!response.ok) throw Error();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await response.blob());
+    link.download = "screenshot.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  } catch {
+    notice("Screenshot unavailable. Refresh or contact your administrator.");
+  }
+});

@@ -1,3 +1,4 @@
+import { scan, type Scanned } from "../attachments.ts";
 import { convert } from "html-to-text";
 import type { Pool } from "pg";
 import { randomUUID } from "node:crypto";
@@ -24,7 +25,7 @@ export function localReader(db: Pool) {
     },
   };
 }
-export async function extract(receipt: Receipt) {
+export async function extract(receipt: Receipt, mode = "off") {
   const email = await parseMail(receipt.raw);
   const address = sender(email, receipt.evidence);
   const fields = [
@@ -56,15 +57,31 @@ export async function extract(receipt: Receipt) {
         }).trim()
       : "");
   const unsupported =
-    email.attachments.length > 0 ||
+    (email.attachments.length > 0 && mode === "off") ||
     !text ||
     text.length > 10000 ||
     subject.length > 160 ||
     JSON.stringify([text, subject, headers]).includes("\\u0000");
   if (unsupported) return { reason: "unsupported_content", content: null };
+  let attachment: Scanned | undefined;
+  if (email.attachments.length) {
+    const part = email.attachments[0];
+    attachment =
+      email.attachments.length !== 1 || typeof part.content === "string"
+        ? { status: "unsupported" }
+        : await scan(
+            {
+              mime: part.mimeType,
+              base64: Buffer.from(new Uint8Array(part.content)).toString(
+                "base64",
+              ),
+            },
+            mode,
+          );
+  }
   return {
     reason: address ? null : "sender_review",
-    content: { address, subject, text, headers },
+    content: { address, subject, text, headers, attachment },
   };
 }
 async function bounded<T>(promise: Promise<T>, ms: number) {
@@ -110,10 +127,17 @@ export async function fetchNext(
       state = "held";
       reason = "route_mismatch";
     } else {
-      const parsed = await extract(receipt).catch(() => ({
-        reason: "invalid_message",
-        content: null,
-      }));
+      const {
+        rows: [workspace],
+      } = await c.query("SELECT screenshot_mode FROM workspaces WHERE id=$1", [
+        row.workspace_id,
+      ]);
+      const parsed = await extract(receipt, workspace.screenshot_mode).catch(
+        () => ({
+          reason: "invalid_message",
+          content: null,
+        }),
+      );
       reason = parsed.reason;
       content = parsed.content;
       if (reason) state = "held";

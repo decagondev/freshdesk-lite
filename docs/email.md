@@ -94,3 +94,10 @@ The first 25 held records are available in oldest-first order. Record a short re
 | Delivery | A lost acknowledgement was retried with one receiver record. Late delivery failed to override either a complaint or hard bounce. |
 | Review | Wrong workspace, staff without admin rights, unverified sender, wrong participant and second decision refused. Three decisions produced three audit records and zero replies. |
 | Live gate | [#87](https://github.com/decagondev/freshdesk-lite/issues/87) remains open. The changes only affect staging. No DNS operation, customer send or inbox placement check occurred. |
+## Optional screenshots · local only
+
+The default is off. Run `npm.cmd run screenshots -- north simulated`, then reload the portal. Use only synthetic images. One PNG or JPEG up to 512 KiB can accompany a portal request, a portal reply or a staff-only note. Incoming mail with a text part may include one screenshot. Sending email attachments is outside this pilot. Use `npm.cmd run screenshots -- north outage` to exercise unavailability and `npm.cmd run screenshots -- north off` to disable uploads and downloads.
+
+Screening in this simulation checks the declared format against decoded metadata, limits the decoder to four million pixels and one frame and re-encodes an accepted image to PNG without copying its original metadata. It also bounds the output at 512 KiB. A failed screen leaves a withheld label. The browser blocks oversized files before transfer. A valid, authenticated request for a screenshot grants the current user 60 seconds to download. Each read rechecks workspace, role, current membership, feature switch and message visibility. Screenshots of private notes stay staff-only. The journal never reads stored screenshots.
+
+This simulation supplies no production malware scanning service. Keep the flag off for live use pending a real scanner, retention policy and independent validation. Retain the database during rollback.

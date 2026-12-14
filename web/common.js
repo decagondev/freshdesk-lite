@@ -27,6 +27,16 @@ async function api(path, method = "GET", body, headers = {}) {
 }
 function bind(form, submit) {
   if (!form) return;
+  if (
+    document.body.dataset.screenshots === "true" &&
+    (["intake", "reply", "notes"].includes(form.id) ||
+      form.hasAttribute("data-screenshot"))
+  ) {
+    const picker = document.createElement("label");
+    picker.innerHTML =
+      'Screenshot (optional)<input name="attachment" type="file" accept="image/png,image/jpeg"><span class="hint">PNG or JPEG up to 512 KiB. Local simulated screening only. Use synthetic images.</span>';
+    form.lastElementChild.before(picker);
+  }
   let busy = false;
   form.addEventListener("input", (e) => {
     e.target.removeAttribute("aria-invalid");
@@ -56,6 +66,22 @@ function bind(form, submit) {
     busy = true;
     controls.forEach((el) => (el.disabled = true));
     try {
+      const file = values.attachment;
+      if (file instanceof File) {
+        if (!file.name) delete values.attachment;
+        else if (file.size > 524288) {
+          notice("Screenshot too large. Choose a file up to 512 KiB.");
+          return;
+        } else {
+          const base64 = await new Promise((ok, fail) => {
+            const reader = new FileReader();
+            reader.onload = () => ok(reader.result.split(",")[1]);
+            reader.onerror = fail;
+            reader.readAsDataURL(file);
+          });
+          values.attachment = { mime: file.type, base64 };
+        }
+      }
       await submit(values);
     } catch (err) {
       notice(
@@ -113,7 +139,7 @@ export function messages(items, activity = []) {
         m,
       ) => `<article class="message ${m.visibility === "private" ? "note" : ""}">
  <div class="line"><strong>${h(m.by)}${m.visibility === "private" ? " · Private note" : ""}</strong><time class="hint">${date(m.created_at)}</time></div>
- <p>${h(m.body)}</p>${m.delivery ? `<small class="delivery">Simulated email · ${h(m.delivery)}</small>` : ""}${m.feedback ? `<details><summary>Delivery history</summary><ol>${m.feedback.map((event) => `<li>${h(event.outcome)} · ${date(event.at)}</li>`).join("")}</ol></details>` : ""}</article>${updates.get(m.id)?.join("") ?? ""}`,
+ <p>${h(m.body)}</p>${m.attachment === "available" ? `<button type="button" class="secondary" data-image="${m.id}">Download screenshot</button>` : m.attachment ? `<span class="hint">Screenshot withheld · ${h(m.attachment)}</span>` : ""}${m.delivery ? `<small class="delivery">Simulated email · ${h(m.delivery)}</small>` : ""}${m.feedback ? `<details><summary>Delivery history</summary><ol>${m.feedback.map((event) => `<li>${h(event.outcome)} · ${date(event.at)}</li>`).join("")}</ol></details>` : ""}</article>${updates.get(m.id)?.join("") ?? ""}`,
     )
     .join("");
 }

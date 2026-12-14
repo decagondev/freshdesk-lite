@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Publish the journal at the end of each product wave (see #94 for current verification and status).
-- **Next** · #30 completes the local email wave with opt-in attachments and exercises the first automatic wave publication.
+- **Stage** · Share a small screenshot with a request (see #30 for current verification and status).
+- **Next** · #31 starts article drafting and publication in W3. The real mailbox pilot remains open in #87.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#30](https://github.com/decagondev/freshdesk-lite/issues/30) · Share a small screenshot with a request
+
+- An off-by-default staging switch allows one small PNG or JPEG on a portal message, internal note or incoming email. The simulator validates and re-encodes the image. A failed screen leaves a placeholder. A short-lived download requires the right account and message visibility.
+- **Verification** · Tested the default switch, invalid format, size, simulated outage, expiration, account and workspace isolation, a private note, MIME intake and a real browser upload and download. The W2 staging evidence is in [the mail runbook](docs/email.md). See the linked PR for results.
+- Only synthetic images are appropriate here. A production scanner and live mail evidence are still required. Turn off the screenshot switch to stop uploads and downloads.
+- **Next** · #31 starts article drafting and publication in W3. The real mailbox pilot remains open in #87.
 
 ## 2026-12-14 · [#94](https://github.com/decagondev/freshdesk-lite/issues/94) · Publish the journal at the end of each product wave
 

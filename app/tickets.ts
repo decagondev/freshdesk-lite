@@ -5,6 +5,7 @@ import {
   matchVersion,
   setProperties,
 } from "./lifecycle.ts";
+import { upload, saveImage, type Upload } from "./attachments.ts";
 import { enqueue } from "./mail/outbox.ts";
 import { timelines } from "./timeline.ts";
 import { Problem } from "./http.ts";
@@ -29,6 +30,7 @@ const creation = z
       .max(160)
       .regex(/^[^\r\n\0]+$/),
     body,
+    attachment: upload.optional(),
   })
   .strict();
 
@@ -48,11 +50,14 @@ export async function createTicket(
     SELECT $1,last_ticket,$2,$3,$4,$5 FROM counter RETURNING id,number,version,status`,
     [w, user.id, input.subject, follows, source],
   );
-  await c.query(
+  const {
+    rows: [initial],
+  } = await c.query(
     `INSERT INTO messages(workspace_id,ticket_id,author_id,seq,visibility,body)
-  VALUES ($1,$2,$3,1,'public',$4)`,
+  VALUES ($1,$2,$3,1,'public',$4) RETURNING id`,
     [w, ticket.id, user.id, input.body],
   );
+  if (input.attachment) await saveImage(c, w, initial.id, input.attachment);
   await audit(c, trace, w, user.id, "ticket.created", ticket.id);
   return ticket;
 }
@@ -62,6 +67,7 @@ export async function postMessage(
   text: string,
   note: boolean,
   version?: number,
+  attachment?: Upload,
 ) {
   const { c, user, trace } = ctx;
   const { workspace_id: w } = user;
@@ -72,7 +78,7 @@ export async function postMessage(
     if (!customer) throw new Problem(409, "Closed history is read-only");
     const linked = await createTicket(
       ctx,
-      { subject: ticket.subject, body: text },
+      { subject: ticket.subject, body: text, attachment },
       id,
       ticket.source,
     );
@@ -103,6 +109,14 @@ export async function postMessage(
     note ? "message.note" : "message.reply",
     msg.id,
   );
+  if (attachment) {
+    if (!note && !customer && ticket.source !== "portal")
+      throw new Problem(
+        409,
+        "Files are available in portal replies and private notes only",
+      );
+    await saveImage(c, w, msg.id, attachment);
+  }
   const outbox =
     !customer && !note && ticket.source === "email"
       ? await enqueue(ctx, ticket, msg.id, text)
@@ -124,9 +138,12 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
     "agent/tickets/:id/replies",
     "agent/tickets/:id/notes",
   ]) {
-    app.post("/v1/" + path, async (req, res) => {
+    app.post("/v1/" + path, { bodyLimit: 1600000 }, async (req, res) => {
       const id = ticketId(req.params);
-      const input = z.object({ body }).strict().parse(req.body);
+      const input = z
+        .object({ body, attachment: upload.optional() })
+        .strict()
+        .parse(req.body);
       const customer = path.startsWith("me/");
       const version = customer
         ? undefined
@@ -138,7 +155,14 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
         path + ":" + id,
         { ...input, version },
         (ctx) =>
-          postMessage(ctx, id, input.body, path.endsWith("notes"), version),
+          postMessage(
+            ctx,
+            id,
+            input.body,
+            path.endsWith("notes"),
+            version,
+            input.attachment,
+          ),
       );
       return res.code(201).send(result);
     });
@@ -156,7 +180,7 @@ export function ticketRoutes(app: FastifyInstance, db: Pool) {
       async (ctx) => setProperties(ctx, await locked(ctx, id, version), patch),
     );
   });
-  app.post("/v1/me/tickets", async (req, res) => {
+  app.post("/v1/me/tickets", { bodyLimit: 1600000 }, async (req, res) => {
     const input = creation.parse(req.body);
     const result = await command(
       db,
