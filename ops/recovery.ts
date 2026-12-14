@@ -158,7 +158,7 @@ async function fresh() {
 try {
   const { name, pool } = await fresh();
   await previous.migrate(pool);
-  await seed(pool);
+  await seed(pool, "W0");
   const builds = [await probe(previous, pool)];
   await current.migrate(pool);
   builds.push(await probe(current, pool));

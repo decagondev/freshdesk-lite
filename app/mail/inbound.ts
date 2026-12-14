@@ -122,7 +122,8 @@ export async function fetchNext(
       state = row.attempts >= 2 ? "held" : "queued";
     } else if (
       receipt.providerId !== row.provider_id ||
-      receipt.recipient.toLowerCase() !== row.mailbox
+      receipt.recipient.toLowerCase() !==
+        (row.envelope_recipient ?? row.mailbox)
     ) {
       state = "held";
       reason = "route_mismatch";

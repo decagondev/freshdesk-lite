@@ -21,6 +21,21 @@ type Mail = {
 };
 test("all labelled decisions through MIME, scoped links and the staged ticket lifecycle", async (t) => {
   const { db, login, call, mailbox: logins } = await staged(t);
+  const alternate = "other@pilot.north.example";
+  const registered = await call(
+    "POST",
+    "/v1/admin/mailboxes",
+    await login("admin"),
+    {
+      action: "register",
+      address: alternate,
+      sender: alternate,
+      group_id: null,
+      aliases: [],
+    },
+    { "idempotency-key": "alternate" },
+  );
+  assert.equal(registered.statusCode, 200, registered.body);
   const provider = new SimulatedMail();
   const ids = new Map<string, string>();
   async function deliver(name: string, mail: Mail = {}, destination = mailbox) {
@@ -70,7 +85,7 @@ test("all labelled decisions through MIME, scoped links and the staged ticket li
     const result = await deliver(
       ticket.ids[0],
       { sender: ticket.requester },
-      ticket.mailbox === "help" ? mailbox : "other@pilot.north.example",
+      ticket.mailbox === "help" ? mailbox : alternate,
     );
     assert.equal(result.reason, "new");
     ids.set(ticket.id, result.ticketId);

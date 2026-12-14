@@ -52,6 +52,7 @@ export async function createTicket(
   input: z.infer<typeof creation>,
   follows: string | null = null,
   source = "portal",
+  mailbox: string | null = null,
 ) {
   const w = user.workspace_id;
   if (input.type_id) await checkType(c, w, input.type_id, input.form_version);
@@ -60,8 +61,8 @@ export async function createTicket(
   } = await c.query(
     `WITH counter AS (
     UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 AND ($6::int IS NULL OR form_version=$6) RETURNING last_ticket,default_type_id,form_version)
-   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id,type_id,form_version)
-    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),coalesce($7::uuid,default_type_id),NULLIF(form_version,0) FROM counter RETURNING id,number,version,status,type_id`,
+   INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id,type_id,form_version,mailbox,group_id)
+    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),coalesce($7::uuid,default_type_id),NULLIF(form_version,0),$8,(SELECT g.id FROM mailboxes b JOIN support_groups g ON (b.workspace_id,b.group_id)=(g.workspace_id,g.id) WHERE b.workspace_id=$1 AND b.address=$8 AND g.active) FROM counter RETURNING id,number,version,status,type_id`,
     [
       w,
       user.id,
@@ -70,6 +71,7 @@ export async function createTicket(
       source,
       input.form_version ?? null,
       input.type_id ?? null,
+      mailbox,
     ],
   );
   if (!ticket)
@@ -128,6 +130,7 @@ export async function postMessage(
       { subject: ticket.subject, body: text, attachment },
       id,
       ticket.source,
+      ticket.mailbox,
     );
     return { id: linked.id, number: linked.number, status: linked.status };
   }

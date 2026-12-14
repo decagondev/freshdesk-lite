@@ -1,4 +1,5 @@
 import { $, api, bind, h, retryKey, date } from "./common.js";
+import { mailboxes } from "./mailboxes.js";
 function item(row) {
   const eligible = row.sender && row.reason === "uncertain_thread";
   return `<article class="panel review">
@@ -16,8 +17,12 @@ function item(row) {
  </form></article>`;
 }
 export async function mail(feedback = "") {
-  const info = await api("admin/mail");
-  const updates = await api("admin/notifications");
+  const [info, updates, boxes, teams] = await Promise.all([
+    api("admin/mail"),
+    api("admin/notifications"),
+    api("admin/mailboxes"),
+    api("agent/groups"),
+  ]);
   const measures = [
     ["Held", info.held],
     ["Oldest queued", info.age + " s"],
@@ -38,9 +43,11 @@ export async function mail(feedback = "") {
  <div class="row"><form id="updates"><button>${updates.enabled ? "Disable" : "Enable"} customer updates</button></form>
  <form id="dispatch-notices"><button class="secondary">Process notifications</button></form></div></section>
  <p id="feedback" role="status" tabindex="-1">${h(feedback)}</p>
+ <section id="mailboxes" class="panel spaced"></section>
  <h2>Review queue</h2><p>Oldest 25 first. Decisions do not send replies. Matching requires the same verified address and mailbox.</p>
  ${info.items.map(item).join("") || "<p>No messages waiting for review.</p>"}
  </div>`;
+  mailboxes(mail, boxes, teams);
   if (feedback) $("#feedback").focus();
   for (const [name, body] of [
     ["updates", { enabled: !updates.enabled }],

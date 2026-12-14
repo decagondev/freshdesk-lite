@@ -5,8 +5,12 @@ import { activeStaff, currentRouting, evaluate } from "./routing.ts";
 export async function routeNew(c: PoolClient, w: string, id: string) {
   const {
     rows: [ticket],
-  } = await c.query<{ subject: string; mailbox: string | null }>(
-    `SELECT t.subject,CASE WHEN t.source='email' AND m.channel LIKE 'email:%'
+  } = await c.query<{
+    subject: string;
+    mailbox: string | null;
+    group_id: string | null;
+  }>(
+    `SELECT t.subject,t.group_id,CASE WHEN t.source='email' AND m.channel LIKE 'email:%'
  THEN substring(m.channel FROM 7) END AS mailbox FROM tickets t
  JOIN members m ON (m.workspace_id,m.id)=(t.workspace_id,t.requester_id)
  WHERE t.workspace_id=$1 AND t.id=$2 AND t.version=1`,
@@ -21,10 +25,10 @@ export async function routeNew(c: PoolClient, w: string, id: string) {
     target &&
     (!(await activeStaff(c, w, [target], true)) ||
       !(
-        await c.query("SELECT staff_can_read($1,$2,NULL,$2) AS allowed", [
-          w,
-          target,
-        ])
+        await c.query(
+          "SELECT staff_can_read($1,$2,$3,$2) AND ($3::uuid IS NULL OR EXISTS(SELECT 1 FROM group_members WHERE workspace_id=$1 AND group_id=$3 AND member_id=$2)) AS allowed",
+          [w, target, ticket.group_id],
+        )
       ).rows[0].allowed);
   // Only the transaction inserting the decision may set initial properties.
   await c.query(
