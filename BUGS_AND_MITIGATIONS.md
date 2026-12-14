@@ -92,6 +92,8 @@ An older regression inserted a provider job directly for a second mailbox. The n
 
 ### BUG-031 · A dropped GitHub connection delayed the mailbox claim
 
+**Recurrence · #156** · The GitHub project update interrupted the first calendar claim after both assignments and the epic status had saved. Read back the two cards and retried the claim. Both ownership and In Progress checks passed before editing.
+
 The project read failed before ownership changed. Confirmed both items were still in Todo, retried the claim and verified both assignees and statuses before creating the branch. Related to BUG-022. During the same story the board audit also received a temporary 503. Checked the live assignment and repeated the audit before running local checks. The same 503 recurred on #144 during the issue lookup in CI. Verified assignment and the closing reference, then retried the unchanged revision. All checks passed.
 
 

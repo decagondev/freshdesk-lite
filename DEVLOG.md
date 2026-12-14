@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Verify W7 correspondence recovery and restricted inbox latency (see #155 for current verification and status).
-- **Next** · #156 begins W8 with working calendars after the W7 journal release and epic review.
+- **Stage** · Preview and version opt-in business calendars (see #156 for current verification and status).
+- **Next** · #157 adds target selection by priority and company with explicit precedence.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#156](https://github.com/decagondev/freshdesk-lite/issues/156) · Preview and version opt-in business calendars
+
+- Administrators can publish local weekly shifts, overnight coverage and closed dates. The seven-day preview counts actual working minutes through time changes. The calendar starts off and leaves elapsed-hour reminders alone.
+- **Verification** · Run nine labelled examples including missing and repeated local hours, a half-hour change and holiday carry. Check overlap, workspace access, stale edits, idempotent publication and mobile opt-in and reversal. See the linked PR for results.
+- Clear the enable flag or publish an earlier definition as a new revision. Historical revisions remain readable. Repeat the calendar checks when the runtime time zone data changes.
+- **Next** · #157 adds target selection by priority and company with explicit precedence.
 
 ## 2026-12-14 · [#155](https://github.com/decagondev/freshdesk-lite/issues/155) · Verify W7 correspondence recovery and restricted inbox latency
 
