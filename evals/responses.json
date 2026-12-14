@@ -1,0 +1,26 @@
+[
+  {
+    "name":"Friday request, private activity, duplicate and repeated customer contact",
+    "events":[[1,"customer","2026-12-11T16:30:00Z"],[2,"receipt","2026-12-11T16:31:00Z"],[3,"note","2026-12-11T16:45:00Z"],[4,"edit","2026-12-11T16:49:00Z"],[5,"customer","2026-12-14T09:10:00Z"],[5,"customer","2026-12-14T09:10:00Z"]],
+    "asOf":"2026-12-14T10:31:00Z",
+    "expected":[["first",1,"2026-12-14T10:30:00Z",null,"overdue"]]
+  },
+  {
+    "name":"Out of order, two replies, exact boundary, later response and duplicate",
+    "events":[[2,"reply","2026-12-14T09:30:00Z"],[1,"customer","2026-12-11T16:30:00Z"],[3,"reply","2026-12-14T09:31:00Z"],[4,"customer","2026-12-14T10:00:00Z"],[5,"reply","2026-12-14T11:00:00Z"],[5,"reply","2026-12-14T11:00:00Z"],[6,"customer","2026-12-14T16:45:00Z"],[7,"reply","2026-12-15T10:00:00Z"]],
+    "asOf":"2026-12-15T12:00:00Z",
+    "expected":[["first",1,"2026-12-14T10:30:00Z",2,"met"],["next",4,"2026-12-14T11:00:00Z",5,"met"],["next",6,"2026-12-15T09:45:00Z",7,"missed"]]
+  },
+  {
+    "name":"Replay before a future reply and preserve seconds",
+    "events":[[1,"customer","2026-12-14T16:59:40Z"],[2,"reply","2026-12-15T10:59:40Z"]],
+    "asOf":"2026-12-15T09:00:00Z",
+    "expected":[["first",1,"2026-12-15T10:59:40Z",null,"waiting"]]
+  },
+  {
+    "name":"No selection while disabled",
+    "events":[[1,"off","2026-12-14T10:00:00Z"],[2,"note","2026-12-14T10:10:00Z"],[3,"receipt","2026-12-14T10:12:00Z"]],
+    "asOf":"2026-12-15T12:00:00Z",
+    "expected":[]
+  }
+]
