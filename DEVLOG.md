@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Log calls and track private manual callbacks (see #47 for current verification and status).
-- **Next** · #48 adds a local simulation for missed call events with staff confirmation.
+- **Stage** · Review missed calls before creating a callback (see #48 for current verification and status).
+- **Next** · #115 starts the separate W6 contact model. Keep live mail, AI review, connector sandbox and channel pilot checks open in #87, #183, #189 and #193.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#48](https://github.com/decagondev/freshdesk-lite/issues/48) · Review missed calls before creating a callback
+
+- The opt-in simulator keeps one outcome per provider call. Only explicit staff confirmation schedules a callback. A later completion flags the existing task for review. Audio and transcripts are discarded.
+- **Verification** · Ran six labelled sequences, competing confirmations, retry, late completion, workspace isolation, disable and browser review. Confirmed no automatic requests and no retained audio or transcript fields. See the linked PR for results.
+- The original W0–W5 scope ends here. This is local staging with synthetic providers. Turning off call ingestion preserves existing tasks. Completion precedence is specific to the simulator.
+- **Next** · #115 starts the separate W6 contact model. Keep live mail, AI review, connector sandbox and channel pilot checks open in #87, #183, #189 and #193.
 
 ## 2026-12-14 · [#47](https://github.com/decagondev/freshdesk-lite/issues/47) · Log calls and track private manual callbacks
 

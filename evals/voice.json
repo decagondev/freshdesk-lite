@@ -1,0 +1,8 @@
+[
+ [["ringing","missed","missed","ringing"],"missed"],
+ [["missed","ringing","completed","missed"],"completed"],
+ [["completed","ringing","missed"],"completed"],
+ [["ringing","completed","completed","missed"],"completed"],
+ [["missed","completed","ringing"],"completed"],
+ [["ringing","ringing"],"ringing"]
+]

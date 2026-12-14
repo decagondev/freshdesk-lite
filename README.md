@@ -1,10 +1,10 @@
 # Freshdesk Lite
 
-A small helpdesk planned around one shared inbox. This private repository contains research, a delivery plan and an executable workflow lab. It is an independent project with no Freshworks affiliation.
+A small helpdesk built around one shared inbox. This private repository contains the local application, delivery plan, development journal and a separate workflow lab. It is an independent project with no Freshworks affiliation.
 
 **Start with the [research and recommendations](docs/research.md)** · [Delivery board](https://github.com/users/decagondev/projects/15/views/2) · [Epics](https://github.com/users/decagondev/projects/15/views/3) · [First production story](https://github.com/decagondev/freshdesk-lite/issues/11)
 
-## What to build first
+## Product scope
 
 Ship a verified customer portal and an agent inbox with assignment, public replies, private notes and resolution. Add one support mailbox after proving visibility and recovery. Follow with published guidance, reusable replies and optional agent-reviewed drafts. Gate rules, external connectors, web chat, messaging and voice on demand. SLA tracking and escalation timers are outside the MVP. The [post-MVP roadmap](docs/post-mvp.md) isolates optional service clocks in W8.
 
@@ -35,6 +35,8 @@ npm.cmd run serve
 ```
 
 Open the [staged portal](http://127.0.0.1:4190/), enter `north` and `requester@north.example` and request a code. In another terminal run `npm.cmd run inbox -- north requester@north.example`. Enter the latest code and submit a support request. No mail leaves the machine. Use `npm.cmd run journeys` for the browser suite against disposable schemas.
+
+For the team inbox use the same sign-in flow with `agent@north.example` or `admin@north.example`. Try the [widget demo](http://127.0.0.1:4190/support/demo) and **Calls**. See the [staging walkthroughs](docs/architecture.md#ordered-creation-rules) for optional routing, simulated connectors, messaging and voice. The external mail, draft review, connector and channel checks remain separate [release gates](docs/quality.md).
 
 [Readiness](http://127.0.0.1:4190/ready) returns a build identifier and HTTP 200 only with the expected migrations. Set DESK_BUILD to the release identifier when deploying. The TypeScript service and its database are separate from the disposable lab.
 
