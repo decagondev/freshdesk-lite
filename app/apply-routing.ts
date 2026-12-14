@@ -17,7 +17,15 @@ export async function routeNew(c: PoolClient, w: string, id: string) {
   const decision = evaluate(config, ticket);
   const match = decision.reason === "matched" ? decision : null;
   const target = match?.action.assignee ?? null;
-  const inactive = target && !(await activeStaff(c, w, [target], true));
+  const inactive =
+    target &&
+    (!(await activeStaff(c, w, [target], true)) ||
+      !(
+        await c.query("SELECT staff_can_read($1,$2,NULL,$2) AS allowed", [
+          w,
+          target,
+        ])
+      ).rows[0].allowed);
   // Only the transaction inserting the decision may set initial properties.
   await c.query(
     `WITH recorded AS (

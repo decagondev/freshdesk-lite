@@ -71,8 +71,8 @@ export async function locked(ctx: Command, id: string, version?: number) {
     rows: [row],
   } = await c.query<Ticket>(
     `SELECT * FROM tickets WHERE workspace_id=$1 AND id=$2
-  AND ($3::uuid IS NULL OR requester_id=$3) FOR UPDATE`,
-    [user.workspace_id, id, user.role === "requester" ? user.id : null],
+  AND CASE WHEN $4 THEN requester_id=$3 ELSE staff_can_read(workspace_id,$3,group_id,assignee_id) END FOR UPDATE`,
+    [user.workspace_id, id, user.id, user.role === "requester"],
   );
   if (!row) missing();
   if (version !== undefined && row.version !== version)

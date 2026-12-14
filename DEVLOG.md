@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Rehearse two configurable desks and restore their history (see #132 for current verification and status).
-- **Next** · Verify the W6 journal release and local service, then start W7 with #133 for group-restricted staff roles.
+- **Stage** · Define restricted agents and scoped team leads (see #133 for current verification and status).
+- **Next** · #134 applies the policy to related histories, files, draft evidence, channels and other indirect reads.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#133](https://github.com/decagondev/freshdesk-lite/issues/133) · Define restricted agents and scoped team leads
+
+- Administrators can limit agents to their own cases in joined groups and leads to assigned work in groups they lead. Unassigned work and outside groups require independent exceptions. The default workspace role stays unchanged.
+- **Verification** · Compared seven policies across nine tickets plus another team and workspace. Checked existing sessions, removal, stale saves, replay and an authorised claim. W6 release checks confirmed all ten journal assets, seven mobile pages and the local staging build. See the linked PR for results.
+- Review assignments before narrowing access. Restore the last approved settings to roll back. Auxiliary ticket surfaces remain closed to limited roles while their scoped paths are added.
+- **Next** · #134 applies the policy to related histories, files, draft evidence, channels and other indirect reads.
 
 ## 2026-12-14 · [#132](https://github.com/decagondev/freshdesk-lite/issues/132) · Rehearse two configurable desks and restore their history
 

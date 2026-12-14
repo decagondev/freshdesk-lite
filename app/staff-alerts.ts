@@ -20,6 +20,7 @@ export async function staffTarget(
     `SELECT m.id,m.email AS recipient,t.number FROM tickets t
  JOIN members m ON (t.workspace_id,t.assignee_id)=(m.workspace_id,m.id)
  WHERE t.workspace_id=$1 AND t.id=$2 AND m.role IN ('agent','admin') AND m.active AND t.status<>'closed'
+ AND staff_can_read(t.workspace_id,m.id,t.group_id,t.assignee_id)
  AND CASE WHEN $3='assigned' THEN m.notify_assignments ELSE m.notify_replies END
  AND (t.group_id IS NULL OR EXISTS(SELECT 1 FROM group_members gm JOIN support_groups g
  ON (g.workspace_id,g.id)=(gm.workspace_id,gm.group_id)

@@ -98,8 +98,8 @@ export function timelines(app: FastifyInstance, db: Pool) {
     WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id) AS messages
    FROM tickets t JOIN members r ON (r.workspace_id,r.id)=(t.workspace_id,t.requester_id)
    LEFT JOIN members a ON (a.workspace_id,a.id)=(t.workspace_id,t.assignee_id)
-   WHERE t.workspace_id=$1 AND t.id=$2`,
-      [user.workspace_id, ticketId(req.params)],
+   WHERE t.workspace_id=$1 AND t.id=$2 AND staff_can_read(t.workspace_id,$3,t.group_id,t.assignee_id)`,
+      [user.workspace_id, ticketId(req.params), user.id],
     );
     if (!ticket) missing();
     if (ticket.source === "messaging")

@@ -27,6 +27,7 @@ export async function assignment(
   if (owner) {
     const { rowCount } = await c.query(
       `SELECT id FROM members m WHERE workspace_id=$1 AND id=$2 AND active AND role IN ('agent','admin')
+ AND staff_can_read(m.workspace_id,m.id,$3,m.id)
  AND ($3::uuid IS NULL OR EXISTS(SELECT 1 FROM group_members gm WHERE gm.workspace_id=m.workspace_id AND gm.group_id=$3 AND gm.member_id=m.id)) FOR SHARE`,
       [w, owner, group],
     );

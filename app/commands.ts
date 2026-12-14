@@ -4,7 +4,7 @@ import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 import { tx } from "./database.ts";
 import { actor, type Actor, type Role } from "./identity.ts";
-import { Problem } from "./http.ts";
+import { missing, Problem } from "./http.ts";
 
 export type Command = { c: PoolClient; user: Actor; trace: string };
 export async function command<T>(
@@ -17,6 +17,23 @@ export async function command<T>(
 ): Promise<T> {
   return tx(db, async (c) => {
     const user = await actor(c, req, roles);
+    if (
+      user.role === "agent" &&
+      req.routeOptions.url?.startsWith("/v1/agent/tickets/")
+    ) {
+      const params = req.params as { id?: string; ticket?: string };
+      const ticket = params.id ?? params.ticket;
+      if (
+        !ticket ||
+        !(
+          await c.query(
+            "SELECT 1 FROM tickets WHERE workspace_id=$1 AND id=$2 AND staff_can_read(workspace_id,$3,group_id,assignee_id)",
+            [user.workspace_id, ticket, user.id],
+          )
+        ).rowCount
+      )
+        missing();
+    }
     const key = z
       .string()
       .regex(/^[a-zA-Z0-9_.:-]{1,128}$/)
