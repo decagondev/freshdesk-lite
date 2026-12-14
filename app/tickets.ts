@@ -6,6 +6,7 @@ import {
   setProperties,
 } from "./lifecycle.ts";
 import { answers, writeAnswers } from "./answers.ts";
+import { checkType } from "./public-form.ts";
 import { rosterLock } from "./assignment.ts";
 import { upload, saveImage, type Upload } from "./attachments.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
@@ -39,6 +40,7 @@ export const creation = z
     body,
     attachment: upload.optional(),
     answers: answers.optional(),
+    type_id: z.uuid().optional(),
     form_version: z.number().int().nonnegative().optional(),
   })
   .strict();
@@ -50,14 +52,23 @@ export async function createTicket(
   source = "portal",
 ) {
   const w = user.workspace_id;
+  if (input.type_id) await checkType(c, w, input.type_id, input.form_version);
   const {
     rows: [ticket],
   } = await c.query(
     `WITH counter AS (
     UPDATE workspaces SET last_ticket=last_ticket+1 WHERE id=$1 AND ($6::int IS NULL OR form_version=$6) RETURNING last_ticket,default_type_id,form_version)
    INSERT INTO tickets(workspace_id,number,requester_id,subject,follows_id,source,company_id,type_id,form_version)
-    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),default_type_id,NULLIF(form_version,0) FROM counter RETURNING id,number,version,status,type_id`,
-    [w, user.id, input.subject, follows, source, input.form_version ?? null],
+    SELECT $1,last_ticket,$2,$3,$4,$5,(SELECT company_id FROM contacts WHERE workspace_id=$1 AND author_id=$2),coalesce($7::uuid,default_type_id),NULLIF(form_version,0) FROM counter RETURNING id,number,version,status,type_id`,
+    [
+      w,
+      user.id,
+      input.subject,
+      follows,
+      source,
+      input.form_version ?? null,
+      input.type_id ?? null,
+    ],
   );
   if (!ticket)
     throw new Problem(

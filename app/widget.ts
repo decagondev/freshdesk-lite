@@ -90,6 +90,7 @@ export function widget(app: FastifyInstance, db: Pool, deliver: DeliverLogin) {
         request: creation.omit({
           attachment: true,
           form_version: true,
+          type_id: true,
           answers: true,
         }),
         chat: z.uuid().optional(),

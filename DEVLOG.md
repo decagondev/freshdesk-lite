@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Require answers before completing a workflow step (see #126 for current verification and status).
-- **Next** · #127 adds customer form selection and public answer display.
+- **Stage** · Show customers only the public fields for their request type (see #127 for current verification and status).
+- **Next** · Review the six stories under #105, then start #128 for workspace tags.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#127](https://github.com/decagondev/freshdesk-lite/issues/127) · Show customers only the public fields for their request type
+
+- Customers can switch forms without losing draft answers. If a form changes during entry, the desk reloads the questions and asks for review. The portal checks current visibility again when displaying an existing request.
+- **Verification** · Submitted by keyboard at phone width, changed types and renamed a question mid-entry while retaining zero and the request text. Verified replay, cross-workspace denial, rejection of staff and hidden fields and removal of newly private answers from reads. See the linked PR for results.
+- Only active public fields are delivered. Switching to the simple default and retiring configured types restores basic intake. Keep historical answers and form revisions for staff.
+- **Next** · Review the six stories under #105, then start #128 for workspace tags.
 
 ## 2026-12-14 · [#126](https://github.com/decagondev/freshdesk-lite/issues/126) · Require answers before completing a workflow step
 

@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { actor } from "./identity.ts";
 import { ticketId, allowed, type Status } from "./lifecycle.ts";
+import { publicAnswers, publicForm } from "./public-form.ts";
 import { staffForm } from "./answers.ts";
 import { caseHistory } from "./case-history.ts";
 import { eligibility } from "./messaging.ts";
@@ -11,6 +12,9 @@ import { missing } from "./http.ts";
 // Filter before projecting. Private activity must not alter any customer-facing fields.
 export function timelines(app: FastifyInstance, db: Pool) {
   caseHistory(app, db);
+  app.get("/v1/me/form", async (req) =>
+    publicForm(db, (await actor(db, req, ["requester"])).workspace_id),
+  );
   app.get("/v1/me/tickets", async (req) => {
     const user = await actor(db, req, ["requester"]);
     const { before } = z
@@ -38,7 +42,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     const {
       rows: [ticket],
     } = await db.query(
-      `SELECT t.id,t.number,t.subject,t.status,t.created_at,t.follows_id,
+      `SELECT t.id,t.number,t.subject,t.status,t.created_at,t.follows_id,${publicAnswers},
    (SELECT json_agg(json_build_object('status',c.after_values->>'status','created_at',c.recorded_at,
       'after',(SELECT prior.id FROM messages prior WHERE prior.workspace_id=t.workspace_id
         AND prior.ticket_id=t.id AND prior.visibility='public' AND prior.seq<c.version
