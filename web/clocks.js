@@ -57,3 +57,25 @@ export function resolutions(ticket) {
    .join("")}
  </details></section>`;
 }
+export function deadlineSummary(items) {
+  if (!items?.length) return "";
+  const labels = {
+    due: "Due within 60 minutes",
+    overdue: "Overdue",
+    later: "Due later",
+    paused: "Paused",
+    unavailable: "Check calendar",
+  };
+  return `<details class="deadline">
+ <summary>${items.map((c) => h((names[c.kind] ?? "Resolution") + " · " + labels[c.state] + (c.paused_at && c.state !== "paused" ? " · Paused" : ""))).join("<br>")}</summary>
+ ${items
+   .map(
+     (
+       c,
+     ) => `<p>${h(names[c.kind] ?? "Resolution")} · ${c.minutes} working minutes<br>
+ ${c.due_at ? "Due " + instant(c.due_at) + "<br>" : ""}${c.paused_at ? "Paused since " + instant(c.paused_at) + "<br>" : ""}
+ ${h(c.reason.replaceAll("_", " "))} · Policy v${c.policy_revision} · Calendar v${c.calendar_revision}</p>`,
+   )
+   .join("")}
+ <p>Open the ticket for the full clock history.</p></details>`;
+}

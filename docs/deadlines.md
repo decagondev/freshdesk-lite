@@ -66,3 +66,16 @@ In **Workflows → Service targets** select the exact waiting statuses that shou
 For example a Friday 16:30 start uses 30 minutes before 17:00. Monday 09:00–09:30 uses another 30. Waiting from 09:30 to 15:00 excludes 330 minutes. A target of eight working hours then needs two hours Monday and five on Tuesday, ending at 14:00. If Monday is a holiday and the same holds occur on Tuesday, the deadline becomes Wednesday 14:00.
 
 The [labelled ledger](../evals/resolution.json), [service checks](../tests/service/resolution.test.ts) and [staff journey](../tests/journeys/resolution.test.ts) verify these rules. Publish an empty pause list to return new cycles to continuous working time. Disable targets to stop measurement entirely. Preserve the source events and earlier policy versions.
+## Deadline queues
+
+The inbox shows unfinished deadlines for open and pending tickets. Expand a row for UTC due times, pause start, matched rule, target minutes and revision numbers. Open the ticket for the reply and resolution histories. Refresh to update the clock. Save the **Deadline** filter as a personal view to apply it to the current time on each visit.
+
+| Filter | Match |
+| --- | --- |
+| Due within 60 minutes | A deadline from now through the next 60 elapsed minutes, inclusive |
+| Overdue | A due instant strictly earlier than the snapshot time |
+| Paused | A resolution hold, including one started after a breach |
+| Due later | An upcoming deadline more than 60 elapsed minutes away |
+| Check calendar | An active interval with no due time in the calculation horizon |
+
+A ticket can have a paused resolution and an upcoming reply. It qualifies for both filters, once per list. The usual queue, team, owner and search filters still apply. The download uses the same filter and access rules and keeps its existing minimal columns. Disabling targets or the calendar removes indicators and the selector. A saved deadline view then returns a warning and no results. Use Reset to return to the usual inbox. Remove the deadline condition and save a new view if needed. The [service test](../tests/service/deadlines.test.ts) checks visibility and counts. The [browser journey](../tests/journeys/deadlines.test.ts) compares two local time zones.

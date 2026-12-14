@@ -68,6 +68,8 @@ export function inbox(app: FastifyInstance, db: Pool) {
     SELECT * FROM tickets t WHERE workspace_id=$1 AND ($14::boolean OR ARRAY[t.group_id,t.assignee_id] IN (
       SELECT ARRAY[a.group_id,a.assignee_id] FROM assignments a
       WHERE staff_can_read($1,$2,a.group_id,a.assignee_id)))
+      AND ($17::text IS NULL OR t.id IN (SELECT x.ticket_id FROM open_deadlines x
+       WHERE x.workspace_id=$1 AND (x.state=$17 OR ($17='paused' AND x.paused_at IS NOT NULL))))
       AND ($12::uuid IS NULL OR type_id=$12)
       AND ($15::uuid IS NULL OR EXISTS(SELECT 1 FROM ticket_answers a
         WHERE a.workspace_id=t.workspace_id AND a.field_id=$15 AND a.ticket_id=t.id
@@ -79,7 +81,12 @@ export function inbox(app: FastifyInstance, db: Pool) {
       AND ($3::text IS NULL OR status=$3 OR status_id::text=$3) AND ($4::text IS NULL OR priority=$4)
       AND (CASE WHEN $8::text IS NOT NULL THEN number::text=$8 ELSE strpos(lower(subject),lower($9::text))>0 END)
    ), page AS (
-    SELECT ${reminderFlag},${ticketTags},t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,d.label AS status_label,
+    SELECT CASE WHEN $18::boolean THEN (SELECT json_agg(json_build_object(
+    'kind',x.kind,'due_at',x.due_at,'paused_at',x.paused_at,'state',x.state,'reason',x.reason,
+    'calendar_revision',x.calendar_revision,'policy_revision',x.policy_revision,'minutes',x.minutes)
+    ORDER BY x.due_at NULLS LAST,x.kind) FROM open_deadlines x
+    WHERE x.workspace_id=t.workspace_id AND x.ticket_id=t.id) END AS deadlines,
+    ${reminderFlag},${ticketTags},t.id,t.subject,t.status,t.priority,t.assignee_id,t.version,t.number,t.group_id,g.name AS group_name,d.label AS status_label,
       (t.group_id IS NULL OR coalesce(g.joined,false)) AS eligible,
       to_char(t.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at,
       r.name AS requester,a.name AS assignee
@@ -113,6 +120,8 @@ export function inbox(app: FastifyInstance, db: Pool) {
             user.staff_scope === "workspace",
             query.field ?? null,
             answer ? JSON.stringify(answer.value) : null,
+            query.deadline ?? null,
+            choices.clocks,
           ],
         );
         const items = result.items ?? [];

@@ -19,7 +19,20 @@ export function extraFilters(result, params) {
     fields.length || params.has("field")
       ? `<label class="group-filter">Answer field<select name="field"><option value="">Any field</option>${filterOptions(fields, params.get("field"))}</select></label><span id="answer-filter"></span>`
       : "";
+  const deadline = result.clocks
+    ? `<label class="group-filter">Deadline<select name="deadline"><option value="">Any deadline</option>${filterOptions(
+        [
+          { id: "due", name: "Due within 60 minutes" },
+          { id: "overdue", name: "Overdue" },
+          { id: "paused", name: "Paused" },
+          { id: "later", name: "Due later" },
+          { id: "unavailable", name: "Check calendar" },
+        ],
+        params.get("deadline"),
+      )}</select></label>`
+    : "";
   return (
+    deadline +
     answer +
     ["type", "tag"]
       .map((key) => {
