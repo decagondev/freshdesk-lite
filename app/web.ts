@@ -25,6 +25,7 @@ const signIn = `<section class="login panel">
 const intake = `<section class="intake">
  <div><span class="eyebrow">New request</span><h1>How can we help?</h1>
  <p>Tell the support team what happened and what you were trying to do.</p></div>
+ <details id="guides" class="panel spaced"><summary>Search the help centre</summary><div id="guidance"></div></details>
  <form id="intake" class="panel">
  <label>Subject<input name="subject" maxlength="160" required placeholder="What do you need help with?"></label>
  <label>Message<textarea name="body" maxlength="10000" required rows="7" placeholder="Describe the issue and what you’ve tried so far."></textarea></label>
@@ -35,7 +36,7 @@ function layout(user: Actor | undefined, content: string, screenshots = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Freshdesk Lite · Support</title><link rel="stylesheet" href="/assets/desk.css"><link rel="icon" href="/assets/mark.svg">
  <script type="module" src="/assets/desk.js"></script></head>
- <body data-screenshots="${screenshots}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}">
+ <body data-workspace="${html(user?.workspace ?? "")}" data-screenshots="${screenshots}" data-actor="${user?.id ?? ""}" data-role="${user?.role ?? ""}">
  <a class="skip" href="#main">Skip to content</a>
  <header><a class="brand" href="/"><img alt="" width="38" height="38" src="/assets/mark.svg"> Freshdesk Lite</a>
  ${
@@ -56,6 +57,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "desk.js",
     "common.js",
     "portal.js",
+    "guidance.js",
     "inbox.js",
     "editor.js",
     "mail.js",
@@ -75,13 +77,15 @@ export function web(app: FastifyInstance, pool: Pool) {
       if (e instanceof Problem && e.statusCode === 401) return undefined;
       throw e;
     });
-    const screen = !user
-      ? signIn
-      : user.role === "requester"
-        ? Object.hasOwn(req.query as object, "requests")
-          ? '<section class="intake" id="history" aria-live="polite">Loading requests…</section>'
-          : intake
-        : '<div id="inbox">Loading inbox…</div>';
+    const screen = Object.hasOwn(req.query as object, "help")
+      ? '<section class="intake" id="guidance"></section>'
+      : !user
+        ? signIn
+        : user.role === "requester"
+          ? Object.hasOwn(req.query as object, "requests")
+            ? '<section class="intake" id="history" aria-live="polite">Loading requests…</section>'
+            : intake
+          : '<div id="inbox">Loading inbox…</div>';
     return res
       .type("text/html")
       .send(

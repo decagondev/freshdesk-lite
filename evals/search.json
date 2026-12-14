@@ -1,0 +1,79 @@
+[
+  [
+    "Download an invoice",
+    "Open Billing and choose Invoices to download a PDF copy.",
+    "invoice PDF",
+    "invoices",
+    "download billing copy"
+  ],
+  [
+    "Update your billing address",
+    "Change the address on future receipts in Billing settings.",
+    "billing address",
+    "change receipt address",
+    "future receipts"
+  ],
+  [
+    "Replace a card",
+    "Open Payments and select a new credit card for renewal.",
+    "replace credit card",
+    "renewal payments",
+    "new card"
+  ],
+  [
+    "Track a refund",
+    "Find the reference number and refund status in transaction history.",
+    "refund reference",
+    "transaction history",
+    "track refund status"
+  ],
+  [
+    "Manage your subscription",
+    "Adjust your plan and review monthly or annual pricing.",
+    "annual subscription",
+    "adjust plan",
+    "monthly pricing"
+  ],
+  [
+    "Change display name",
+    "Open Profile to edit your public name and avatar.",
+    "display name",
+    "edit avatar",
+    "public profile"
+  ],
+  [
+    "Invite a teammate",
+    "In Members select Invite and choose a workspace role.",
+    "invite teammate",
+    "workspace role",
+    "invite members"
+  ],
+  [
+    "Change notification settings",
+    "Choose which alerts arrive by email and turn off reminders.",
+    "email alerts",
+    "notifications",
+    "turn off reminders"
+  ],
+  [
+    "Export dashboard data",
+    "Download a CSV file of the current report from the dashboard.",
+    "dashboard CSV",
+    "export report",
+    "download current data"
+  ],
+  [
+    "Choose a language",
+    "Switch the interface language or time zone in Preferences.",
+    "time zone",
+    "interface language",
+    "switch preferences"
+  ],
+  [
+    null,
+    "",
+    "frozen telescope",
+    "missing suitcase",
+    "book flights"
+  ]
+]
