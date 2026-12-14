@@ -25,6 +25,8 @@ export class SimulatedMail implements MailProvider {
     if (
       !z.email().endsWith(".example").safeParse(sender).success ||
       !z.email().safeParse(mail.to).success ||
+      !z.email().safeParse(mail.visibleTo ?? mail.to).success ||
+      mail.cc?.some((r) => !z.email().safeParse(r).success) ||
       /[\r\n\0]/.test(mail.subject) ||
       mail.parents.some((p) => !/^<[^<>\s]+@[^<>\s]+>$/.test(p))
     )
@@ -36,7 +38,8 @@ export class SimulatedMail implements MailProvider {
     };
     const headers = [
       "From: " + sender,
-      "To: " + mail.to,
+      "To: " + (mail.visibleTo ?? mail.to),
+      ...(mail.cc?.length ? ["Cc: " + mail.cc.join(", ")] : []),
       "Reply-To: " + sender,
       "Message-ID: " + result.messageId,
       "Subject: " + mail.subject,

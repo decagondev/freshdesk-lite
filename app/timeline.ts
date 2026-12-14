@@ -93,10 +93,10 @@ export function timelines(app: FastifyInstance, db: Pool) {
     WHERE c.workspace_id=t.workspace_id AND c.ticket_id=t.id) AS changes,
    (SELECT json_agg(json_build_object('id',m.id,'by',author.name,'body',m.body,'created_at',m.created_at,
      'attachment',m.attachment_status,'visibility',m.visibility,'participants',${staffParticipants},'author_id',m.author_id,'call', (SELECT json_build_object('callback',e.callback_at,'completed',e.completed_at,'confirmed',e.confirmed)
- FROM call_entries e WHERE (e.workspace_id,e.message_id)=(m.workspace_id,m.id)), 'messaging',mo.state,'delivery',o.state,'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
+ FROM call_entries e WHERE (e.workspace_id,e.message_id)=(m.workspace_id,m.id)), 'messaging',mo.state,'delivery',o.state,'copies',(SELECT json_agg(json_build_object('address',job.payload->>'to','state',job.state) ORDER BY job.copy_index) FROM mail_outbox job WHERE (job.workspace_id,job.message_id)=(m.workspace_id,m.id) AND job.copy_index>0),'feedback',(SELECT json_agg(json_build_object('outcome',f.outcome,'at',f.received_at) ORDER BY f.received_at,f.event_id) FROM mail_feedback f WHERE f.job_id=o.id)) ORDER BY m.seq)
     FROM messages m JOIN members author ON (author.workspace_id,author.id)=(m.workspace_id,m.author_id)
     LEFT JOIN messaging_outbox mo ON (mo.workspace_id,mo.message_id)=(m.workspace_id,m.id)
-    LEFT JOIN mail_outbox o ON (o.workspace_id,o.message_id)=(m.workspace_id,m.id)
+    LEFT JOIN mail_outbox o ON o.copy_index=0 AND (o.workspace_id,o.message_id)=(m.workspace_id,m.id)
     WHERE m.workspace_id=t.workspace_id AND m.ticket_id=t.id) AS messages
    FROM tickets t JOIN members r ON (r.workspace_id,r.id)=(t.workspace_id,t.requester_id)
    LEFT JOIN members a ON (a.workspace_id,a.id)=(t.workspace_id,t.assignee_id)

@@ -1,0 +1,8 @@
+{
+  "requested": ["B@north.example", "stop@north.example", "help@pilot.north.example", "MAYA@north.example", "b@north.example", "a@north.example"],
+  "suppressed": "stop@north.example",
+  "excluded": ["stop@north.example", "help@pilot.north.example", "maya@north.example"],
+  "cc": ["b@north.example", "a@north.example"],
+  "envelopes": ["maya@north.example", "b@north.example", "a@north.example"],
+  "attemptsAfterRecovery": [1, 2, 1]
+}

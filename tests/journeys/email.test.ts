@@ -63,3 +63,33 @@ test("staff see the simulated destination and queued, uncertain and accepted sta
     .click();
   await expect(agent.getByText("Add private note")).toBeEnabled();
 });
+test("editing the CC list or draft resets confirmation and copies never carry over", async (t) => {
+  const { db, browser, signIn } = await journey(t);
+  await emailTicket(db);
+  const page = await browser.newPage({ viewport: { width: 380, height: 800 } });
+  await signIn(page, "agent");
+  await page.getByRole("link", { name: /Invoice/ }).click();
+  const cc = page.getByLabel("CC (optional)");
+  const draft = page.getByLabel("Reply to maya@north.example");
+  await draft.fill("First");
+  await cc.fill("removed@north.example");
+  const review = page.getByRole("button", { name: "Review recipients" });
+  await review.click();
+  const confirm = page.getByRole("button", { name: "Confirm and send" });
+  await expect(confirm).toBeVisible();
+  await cc.fill("next@north.example");
+  await review.click();
+  await expect(page.locator("#audience")).toContainText("next@north.example");
+  await expect(page.locator("#audience")).not.toContainText("removed@");
+  await draft.fill("Ready");
+  await review.click();
+  await expect(confirm).toBeVisible();
+  expect((await db.query("SELECT * FROM mail_outbox")).rowCount).toBe(0);
+  await confirm.click();
+  await expect(page.locator(".message")).toHaveCount(2);
+  await expect(
+    page.getByText("CC · next@north.example · queued"),
+  ).toBeVisible();
+  await expect(cc).toHaveValue("");
+  await expect(page.getByText("Send reply")).toBeVisible();
+});

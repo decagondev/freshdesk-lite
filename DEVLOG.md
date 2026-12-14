@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Show staff who was copied on each incoming message (see #141 for current verification and status).
-- **Next** · #142 adds deliberate review of the final reply audience.
+- **Stage** · Review CC recipients before sending (see #142 for current verification and status).
+- **Next** · #143 adds safe formatted replies and quotations for eligible recipients.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#142](https://github.com/decagondev/freshdesk-lite/issues/142) · Review CC recipients before sending
+
+- Email replies start with the requester alone. Agents can review up to ten copies. Editing the draft or list clears confirmation. Staff can check each delivery on one message.
+- **Verification** · Three intended recipients got one simulated delivery each after a lost acknowledgement. Tests cover suppression before and after confirmation, workspace isolation, private notes, removed and hidden recipients, and the narrow-screen review flow. See the linked PR for results.
+- Pause dispatch and disable new copy approvals to roll back. Keep migration 044 and the worker for existing receipts. Approved visible headers stay fixed even if a later block stops one delivery. Live mail stays gated.
+- **Next** · #143 adds safe formatted replies and quotations for eligible recipients.
 
 ## 2026-12-14 · [#141](https://github.com/decagondev/freshdesk-lite/issues/141) · Show staff who was copied on each incoming message
 

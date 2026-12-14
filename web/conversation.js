@@ -124,6 +124,13 @@ function composer(t) {
  <div id="reply-tools"></div>
  ${t.source === "email" ? `<p>From · ${h(t.reply_identity?.sender ?? "Unavailable")}<br>Receiving mailbox · ${h(t.mailbox ?? "Unavailable")}</p>` : ""}
  <form id="replies" ${t.source === "portal" ? "data-screenshot" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}${t.messaging ? `<p class="hint">Simulated messaging · ${t.messaging.reason ? h(t.messaging.reason) : "Eligible until " + date(t.messaging.until)}. Plain text only.</p>` : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
+ ${
+   t.source === "email"
+     ? `<label>CC (optional)<input id="copies" type="email" multiple maxlength="2560" autocomplete="off" aria-describedby="copy-help"></label>
+ <p id="copy-help" class="hint">Enter up to 10 comma-separated .example addresses. Everyone sees the To and CC lists. Copies apply to this reply only.</p>
+ <div id="audience" role="status"></div>`
+     : ""
+ }
  <div><button>Send reply</button></div></form>
  <form id="notes" hidden><label>Private note · Staff only<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  <div><button>Add private note</button></div></form></div>`;
@@ -274,6 +281,22 @@ export async function conversation(previous = {}, feedback = "") {
     if (t.assistance || previous.suggestion)
       suggestions($("#reply-tools"), path, draft, t.version);
   }
+  const copies = $("#copies");
+  let review;
+  function resetReview() {
+    if (!copies) return;
+    review = null;
+    $("#audience").replaceChildren();
+    $("#replies button").textContent = copies.value.trim()
+      ? "Review recipients"
+      : "Send reply";
+  }
+  if (copies) {
+    copies.readOnly = Boolean(paused || t.suppressed);
+    copies.value = previous.copies ?? "";
+    $("#replies").addEventListener("input", resetReview);
+    resetReview();
+  }
   let busy = false;
   for (const name of ["properties", ...modes]) {
     const key = retryKey();
@@ -290,6 +313,7 @@ export async function conversation(previous = {}, feedback = "") {
       const pending = {
         suggestion: draft.dataset.suggestion,
         mode: $("#notes").hidden ? "replies" : "notes",
+        copies: copies?.value,
         properties: patch(t, Object.fromEntries(new FormData(props))),
         files: Object.fromEntries(
           modes.map((m) => [m, field($("#" + m), "attachment")?.files]),
@@ -312,16 +336,41 @@ export async function conversation(previous = {}, feedback = "") {
             : "Reply posted.";
       try {
         try {
+          if (name === "replies" && copies?.value.trim()) {
+            const selection = {
+              body: body.body,
+              cc: copies.value.split(",").map((address) => address.trim()),
+            };
+            const fingerprint = JSON.stringify(selection);
+            if (review?.fingerprint !== fingerprint) {
+              resetReview();
+              const preview = await api(path + "/audience", "POST", selection, {
+                "If-Match": '"' + t.version + '"',
+                "Idempotency-Key": crypto.randomUUID(),
+              });
+              review = { fingerprint, approval: preview.approval };
+              const cc = preview.approval.cc.join(", ") || "None";
+              $("#audience").innerHTML =
+                `<p><strong>Review before sending</strong><br>To · ${h(preview.to)}<br>CC · ${h(cc)}</p>${preview.excluded.length ? `<p>Excluded (already addressed, mailbox or blocked) · ${h(preview.excluded.join(", "))}</p>` : ""}`;
+              $("#replies button").textContent = "Confirm and send";
+              return;
+            }
+            body.approval = review.approval;
+          }
           await api(
             path + (editing ? "" : "/" + name),
             editing ? "PATCH" : "POST",
             body,
             { "If-Match": '"' + t.version + '"', ...key(body) },
           );
-          if (name === "replies") delete pending.suggestion;
+          if (name === "replies") {
+            delete pending.suggestion;
+            delete pending.copies;
+          }
           delete pending[name];
           delete pending.files[name];
         } catch (error) {
+          if (name === "replies" && error.status === 409) resetReview();
           if (editing && error.data?.fieldErrors)
             showMissing(props, error.data.fieldErrors);
           if (error.status !== 412) throw error;
