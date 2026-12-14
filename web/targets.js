@@ -74,7 +74,19 @@ export async function targets(feedback = "") {
  <label class="row"><input type="checkbox" name="active" ${alerts.enabled ? "checked" : ""}>Enable deadline alerts</label>
  <label>Minutes before deadline<input name="minutes" type="number" min="1" max="1440" required value="${alerts.minutes}"></label>
  <button>Save deadline alerts</button><p role="status" id="alert-feedback"></p>
+ </form>
+ <form class="panel spaced" id="stop-clocks">
+ <h2>Stop service clocks</h2>
+ <p>End the current measurement period and disable deadline alerts for this workspace. Tickets and historical evidence are kept. Restarting only measures new activity.</p>
+ <label class="row"><input type="checkbox" name="confirm" required>End this measurement period</label>
+ <button class="secondary">Stop clocks and alerts</button>
  </form></section>`;
+  const stopKey = retryKey();
+  bind($("#stop-clocks"), async () => {
+    const body = { policy: policy.revision, alerts: alerts.revision };
+    await api(path + "/stop", "POST", body, stopKey(body));
+    await targets("Clocks and alerts stopped.");
+  });
   const alertKey = retryKey();
   bind($("#deadline-alerts"), async ({ active, minutes }) => {
     const body = {

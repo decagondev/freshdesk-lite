@@ -12,6 +12,7 @@ Use Docker Compose, Node 24 and the pinned Playwright package. On Windows use np
 | `npm run pilot:w6` | [Configured desk rehearsal](configurable-desk.md) with two forms, simulated recipients, isolated restore and 10,000 tickets |
 | `npm run pilot:w7` | [Correspondence recovery](correspondence-recovery.md) with interrupted delivery, private object restore, role checks and ten readers |
 | `node --env-file=.local/staging.env --test tests/service/calendar.test.ts` | [Calendar examples](deadlines.md) for clock changes, local shifts and holidays |
+| `npm run eval:clocks` | [Offline clock check](deadlines.md) compares seven synthetic timelines and reports differences without delivery. The service suite also exercises worker loss at peak load. |
 | `npm run recovery` | [Staging release and recovery drill](recovery.md) with isolated databases and two pinned builds |
 | `npm run smoke` | Real loopback HTTP server, shell, create, note, reply and visibility |
 | `npm run regression` | State, roles, invalid writes, stale versions, draft privacy, withdrawal and backlog checks |

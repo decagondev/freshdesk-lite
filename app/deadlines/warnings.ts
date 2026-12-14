@@ -7,6 +7,7 @@ import { tx } from "../database.ts";
 import { command } from "../commands.ts";
 import { actor } from "../identity.ts";
 import { Problem } from "../http.ts";
+import { currentPolicy } from "./targets.ts";
 import { schedule, type Effect } from "../schedule/queue.ts";
 
 const config = z.strictObject({
@@ -61,6 +62,49 @@ export function warningRoutes(app: FastifyInstance, db: Pool) {
           w,
         );
         return { ...input, revision };
+      },
+    );
+  });
+  app.post("/v1/admin/targets/stop", async (req) => {
+    const expected = z
+      .strictObject({
+        policy: z.number().int().nonnegative(),
+        alerts: z.number().int().nonnegative(),
+      })
+      .parse(req.body);
+    return command(
+      db,
+      req,
+      ["admin"],
+      "deadline.stop",
+      expected,
+      async ({ c, user, trace }) => {
+        const w = user.workspace_id;
+        await c.query("SELECT id FROM workspaces WHERE id=$1 FOR UPDATE", [w]);
+        const policy = await currentPolicy(c, w);
+        const alerts = (await c.query(current, [w])).rows[0];
+        if (
+          policy.revision !== expected.policy ||
+          (alerts?.revision ?? 0) !== expected.alerts
+        )
+          throw new Problem(
+            409,
+            "Targets or alerts changed. Reload to review before stopping.",
+          );
+        if (policy.enabled)
+          await c.query(
+            `INSERT INTO service_policies(workspace_id,revision,enabled,defaults,overrides,actor_id,pauses)
+    SELECT workspace_id,revision+1,false,defaults,overrides,$3,pauses FROM service_policies WHERE workspace_id=$1 AND revision=$2`,
+            [w, policy.revision, user.id],
+          );
+        if (alerts?.enabled)
+          await c.query(
+            `INSERT INTO warning_settings(workspace_id,revision,enabled,minutes,actor_id)
+    VALUES($1,$2,false,$3,$4)`,
+            [w, alerts.revision + 1, alerts.minutes, user.id],
+          );
+        await audit(c, trace, w, user.id, "deadline.stopped", w);
+        return { stopped: true };
       },
     );
   });
