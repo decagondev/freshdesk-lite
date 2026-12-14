@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { classification, answerHistory, edits, restore } from "./answers.js";
 import { caseHistory } from "./case-history.js";
 import { companyOptions } from "./companies.js";
 import { availability } from "./chat.js";
@@ -21,6 +22,9 @@ import { priorities, options } from "./inbox.js";
 function changeList(t) {
   const items = (t.changes ?? []).map((c) => {
     const differences = [];
+    if ((c.before.type_id ?? null) !== (c.values.type_id ?? null))
+      differences.push("request type");
+    if (c.values.answer_keys?.length) differences.push("form answers");
     if (
       c.before.status !== c.values.status ||
       (c.before.status_id ?? null) !== (c.values.status_id ?? null)
@@ -99,12 +103,13 @@ function properties(t) {
  ${t.ticket_type ? `<p>Type · ${h(t.ticket_type.name)}${t.ticket_type.active ? "" : " (retired)"}</p>` : ""}
  ${initialRoute(t.routing)}
  <form id="properties">
+ ${classification(t)}
  ${t.companies?.length ? `<label>Ticket company<select name="company_id">${companyOptions(t.companies, t.company_id)}</select></label>` : ""}
  ${t.groups?.length ? `<label>Support group<select name="group_id"><option value="">No group</option>${t.groups.map((g) => `<option value="${g.id}" ${g.id === t.group_id ? "selected" : ""}>${h(g.name)}${g.active ? "" : " (retired)"}</option>`).join("")}</select></label><span class="hint">Changing group clears an owner outside that team.</span>` : ""}
  <label>Assignee<select name="assignee_id">${owners.map((o) => `<option value="${o.id}" ${o.id === t.assignee_id ? "selected" : ""}>${h(o.name)}</option>`).join("")}</select></label>
  <label>Priority<select name="priority">${options(priorities, t.priority)}</select></label>
  <label>Status<select name="status">${statusOptions(t)}</select></label>
- <button>Save changes</button></form>${changeList(t)}</aside>`;
+ <button>Save changes</button></form>${changeList(t)}${answerHistory(t)}</aside>`;
 }
 function composer(t) {
   return `<div class="composer">
@@ -126,10 +131,11 @@ function switchMode(mode) {
 }
 function patch(t, values) {
   const changes = {};
-  for (const [name, value] of Object.entries(values))
+  for (const [name, value] of Object.entries(edits(t, values)))
     if (
+      name === "form_version" ||
       (name === "status" ? (t.status_id ?? t.status) : (t[name] ?? "")) !==
-      value
+        value
     )
       changes[name] = value || null;
   return changes;
@@ -166,9 +172,10 @@ export async function conversation(previous = {}, feedback = "") {
   const props = $("#properties");
   for (const [name, value] of Object.entries(previous.properties ?? {})) {
     const select = field(props, name);
-    if ([...select.options].some((o) => o.value === (value ?? "")))
+    if (select && [...select.options].some((o) => o.value === (value ?? "")))
       select.value = value ?? "";
   }
+  restore(props, t, previous.properties);
   const group = field(props, "group_id");
   const owner = field(props, "assignee_id");
   if (group && !closed) {
@@ -211,7 +218,8 @@ export async function conversation(previous = {}, feedback = "") {
     $(".composer").hidden = !previous.replies && !previous.notes;
     for (const el of root.querySelectorAll("form button,select"))
       el.disabled = true;
-    for (const el of root.querySelectorAll("textarea")) el.readOnly = true;
+    for (const el of root.querySelectorAll("textarea, #properties input"))
+      el.readOnly = true;
     return;
   }
   const draft = $("#replies textarea");
