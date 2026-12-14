@@ -223,3 +223,8 @@ Confirmation recomputes the match set, contact version and administrator identit
 Agents and admins create or rename companies under **Contacts → Manage companies**. The directory enforces a case-insensitive name per workspace. Set **Contact company** on a profile. Ticket creation copies the current company of the original requester contact, independently of any secondary member link. This includes new follow-up tickets. Older cases keep their original company ID. A company rename updates the displayed label everywhere.
 
 Use **Ticket company** to correct one open case. This follows the same version check and history as other property changes. Select **No company** to remove the association. Neither association grants portal access. Reverting the application preserves the independent keys in the database.
+### Staff case history
+
+Expand **Customer history** or **Company history** in a conversation. The current ticket is excluded. The customer list uses the original requester and any deliberately linked identities. Company history follows the case's saved company. The service selects staff-visible tickets in the workspace before computing totals or returning links. It never returns message text or adds related cases to the portal.
+
+Results use descending ticket numbers and a five-item page. The cursor keeps the first page's newest number as an upper bound. New arrivals appear on a fresh read. Removing an association changes eligibility immediately on subsequent reads. Case links open separately to preserve an unsent reply. The history view is read-only and can be rolled back with the application.

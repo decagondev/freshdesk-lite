@@ -10,6 +10,7 @@ import {
   retryKey,
   status,
 } from "./common.js";
+import { caseHistory } from "./case-history.js";
 import { companyOptions } from "./companies.js";
 import { availability } from "./chat.js";
 import { escalation } from "./escalation.js";
@@ -124,6 +125,7 @@ export async function conversation(previous = {}, feedback = "") {
  <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
  ${closed ? "<p>Closed · This history is read-only.</p>" : ""}${composer(t)}</section>${properties(t)}</div>`;
   if (t.source === "chat") availability($("#live"), t);
+  caseHistory($(".properties"), t, path);
   escalation(t, path);
   const props = $("#properties");
   for (const [name, value] of Object.entries(previous.properties ?? {})) {
