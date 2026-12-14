@@ -1,0 +1,21 @@
+[
+ {"kind":"number","value":0,"valid":true},
+ {"kind":"number","value":10,"valid":true},
+ {"kind":"number","value":11,"valid":false},
+ {"kind":"number","value":-1,"valid":false},
+ {"kind":"number","value":"0","valid":false},
+ {"kind":"checkbox","value":false,"valid":true},
+ {"kind":"checkbox","value":true,"valid":true},
+ {"kind":"checkbox","value":"false","valid":false},
+ {"kind":"checkbox","value":null,"valid":false},
+ {"kind":"date","value":"2024-02-29","valid":true},
+ {"kind":"date","value":"2025-02-29","valid":false},
+ {"kind":"date","value":"2026-13-01","valid":false},
+ {"kind":"date","value":"2026-2-01","valid":false},
+ {"kind":"choice","value":"blue","valid":true},
+ {"kind":"choice","value":"Blue","valid":false},
+ {"kind":"choice","value":"missing","valid":false},
+ {"kind":"text","value":"abc","valid":true},
+ {"kind":"text","value":"abcd","valid":false},
+ {"kind":"text","value":"  ","valid":false}
+]
