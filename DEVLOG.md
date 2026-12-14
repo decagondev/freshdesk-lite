@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review held mail and rehearse a route rollback (see #29 for current verification and status).
-- **Next** · #30 adds opt-in attachment handling with scan and visibility checks.
+- **Stage** · Publish the journal at the end of each product wave (see #94 for current verification and status).
+- **Next** · #30 completes the local email wave with opt-in attachments and exercises the first automatic wave publication.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#94](https://github.com/decagondev/freshdesk-lite/issues/94) · Publish the journal at the end of each product wave
+
+- The [public journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) now uses the existing freshdesk-lite Worker. Ticket closeout refreshes the local export every time. Only the last Done story in each product wave triggers a Wrangler release from clean main. The helpdesk, preview feed and database stay local.
+- **Verification** · Wrangler promoted the test snapshot. All ten assets matched the source bytes and seven views rendered at mobile width. Automated tests check the allowlist, repeat prevention, split traffic, current handover, stale exports and failed remote comparisons. See the linked PR for results.
+- Manual test publication preceded the automatic release hook. The snapshot stays fixed until wave close. Evidence links need GitHub access. See [publication and rollback](docs/journal.md) for the previous Worker version.
+- **Next** · #30 completes the local email wave with opt-in attachments and exercises the first automatic wave publication.
 
 ## 2026-12-14 · [#29](https://github.com/decagondev/freshdesk-lite/issues/29) · Review held mail and rehearse a route rollback
 

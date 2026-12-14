@@ -660,6 +660,17 @@ As a maintainer, I want cheap project reads so ongoing updates do not interrupt 
 
 **Verify** · Audit every card after a completed story and confirm a live export with the same statuses.
 
+### [D07](https://github.com/decagondev/freshdesk-lite/issues/94) · Publish the static journal at wave close with Wrangler
+
+P0 · M · Epic [D](https://github.com/decagondev/freshdesk-lite/issues/64) · Requires [D06](https://github.com/decagondev/freshdesk-lite/issues/76)
+
+As a maintainer, I want the public devlog refreshed at wave boundaries without deploying the application.
+
+- Use the existing freshdesk-lite Worker, export only reviewed static files and verify a test deployment.
+- Trigger once on closing the final story of a product wave after board checks and allow recovery after a failed publish.
+
+**Verify** · Check file allowlist, wave and repeat gates, remote content, navigation and previous version recovery instructions.
+
 
 ## Z0 · Live verification
 

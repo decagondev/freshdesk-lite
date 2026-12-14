@@ -39,7 +39,8 @@
     "@types/node": "24.19.5",
     "@types/pg": "8.23.1",
     "prettier": "3.10.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.173.1"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

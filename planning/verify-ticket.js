@@ -64,4 +64,6 @@ if (done && !pr) {
   execFileSync(process.execPath, ["ops/site.js", "--github"], {
     stdio: "inherit",
   });
+  const { publishWave } = await import("../ops/publish-journal.js");
+  await publishWave(number);
 }
