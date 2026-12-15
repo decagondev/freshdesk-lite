@@ -112,6 +112,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "insert.js",
     "references.js",
     "suggestions.js",
+    "ratings.js",
     "routing.js",
     "connectors.js",
     "clients.js",

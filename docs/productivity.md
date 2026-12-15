@@ -14,3 +14,10 @@ In a public reply use Search public articles. In a private note use Search staff
 Insertion repeats the permission and publication check using the destination, ticket and displayed revision. A stale result requires a new search. Switching modes closes the preview. The two drafts stay separate. Review who else can see a saved private note. All staff with ticket access can read it, even if the original team later changes. The tool cannot prevent manual copying or recall an excerpt already inserted into free text.
 
 Withdraw the guide or public article to prevent new insertion. Disable Staff guides to suspend the whole internal collection. Run the service and journey tests named `references.test.ts` for the withdrawal and permission checks.
+## Suggestion feedback · #175
+
+An administrator can choose Off (the default), Local only or Local and simulated connector in Connectors. This setting does not enable drafting. With drafting available, an agent can rate their own recent suggestions in an open reply composer, including a discarded suggestion. Select Helpful or Unhelpful and one listed reason. Save again to correct it. The list shows up to twenty suggestions for this agent and ticket.
+
+An edit creates a new version. Replaying an earlier save leaves the current version in place. The simulated receipt contains only suggestion ID, version, rating and reason. Use the highest version per suggestion. No free text, identity, ticket ID or article content enters that event. There is no network delivery or backlog. Turning feedback off hides past ratings and blocks writes and retries. Re-enabling retains history without sending ratings made in local-only mode.
+
+Run both `ratings.test.ts` suites to check scoped access, simultaneous edits, retries, mobile corrections and the exact event shape.

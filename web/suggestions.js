@@ -1,3 +1,4 @@
+import { ratingPanel } from "./ratings.js";
 import { api, h } from "./common.js";
 import { insertText } from "./insert.js";
 
@@ -16,6 +17,7 @@ export function suggestions(host, path, area, version) {
   panel.innerHTML = `<button type="button" class="secondary">Suggest a reply</button>
  <div role="status"></div>`;
   host.append(panel);
+  const refreshRatings = ratingPanel(host, path);
   const button = panel.querySelector("button"),
     status = panel.querySelector("div");
   function idle(message = "") {
@@ -43,6 +45,7 @@ export function suggestions(host, path, area, version) {
         );
       if (version !== draft.ticketVersion)
         return idle("Conversation changed. Refresh before reviewing.");
+      refreshRatings(draft.id);
       const source =
         "/?help=" +
         encodeURIComponent(document.body.dataset.workspace) +
@@ -64,6 +67,7 @@ export function suggestions(host, path, area, version) {
               id: draft.id,
               action,
             });
+            refreshRatings(draft.id);
             if (action === "discard") return idle("Suggestion discarded.");
             if (host.hidden || !insertText(area, draft.text))
               return idle("Nothing inserted. Request another suggestion.");

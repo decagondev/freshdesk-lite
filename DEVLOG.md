@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review knowledge excerpts in the ticket composer (see #174 for current verification and status).
-- **Next** · Start #175 for optional suggestion feedback after #174 passes hosted verification.
+- **Stage** · Collect correctable feedback on assisted drafts (see #175 for current verification and status).
+- **Next** · Start #176 for classification suggestions with explicit confirmation.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#175](https://github.com/decagondev/freshdesk-lite/issues/175) · Collect correctable feedback on assisted drafts
+
+- Let staff rate their own recent suggestions with a listed reason. Administrators can disable feedback, store it locally or also record a minimal simulated connector event. BUG-046 closed after the public CI run passed.
+- **Verification** · Compare the complete event payload with four allowed fields. Test cross-workspace and ownership denial, stale edits, concurrent saves, retries after revocation and mobile correction after discard. See the linked PR for results.
+- Switch feedback off to prevent new ratings and retries. Existing versions remain available after re-enabling. Only synthetic local events are recorded.
+- **Next** · Start #176 for classification suggestions with explicit confirmation.
 
 ## 2026-12-15 · [#174](https://github.com/decagondev/freshdesk-lite/issues/174) · Review knowledge excerpts in the ticket composer
 
