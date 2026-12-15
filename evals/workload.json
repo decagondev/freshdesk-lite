@@ -1,0 +1,16 @@
+{
+  "period":{"from":"2026-03-08","to":"2026-03-09","zone":"America/New_York"},
+  "tickets":[
+    ["2026-03-08T04:59:59Z","open",false,"desk"],
+    ["2026-03-08T05:00:00Z","open",false,"desk"],
+    ["2026-03-09T03:59:59Z","pending",true,"mobile"],
+    ["2026-03-09T04:00:00Z","resolved",false,"desk"],
+    ["2026-03-10T03:59:59Z","open",false,null],
+    ["2026-03-10T04:00:00Z","pending",true,"desk"]
+  ],
+  "all":[4,3,2],
+  "days":[[2,2,1],[2,1,1]],
+  "desktop":[2,1,1],
+  "mobile":[1,1,0],
+  "missing":[1,1,1]
+}

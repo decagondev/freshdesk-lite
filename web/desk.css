@@ -709,3 +709,27 @@ summary {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.report {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+}
+.report :is(th, td) {
+  padding: 10px 3px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.report :is(th, td):first-child {
+  text-align: left;
+  width: 35%;
+}
+.report th:last-child {
+  width: 30%;
+}
+#period input {
+  min-width: 0;
+  max-width: 100%;
+}

@@ -23,3 +23,18 @@ Administrators can review all workspace teams, including **No group**. A scoped 
 The dedicated `GET /v1/agent/feedback` endpoint accepts an optional `team` (group ID or `none`) and `after` (the page reference). The team selector uses visible group counts across the full history. The selected team limits the rows and headline. Ordinary agent accounts, requesters and service clients cannot use this endpoint. Comments stay out of ordinary ticket and change feeds. Restore the previous build to withdraw the supervisor view while preserving answers. Turning surveys off stops collection but keeps historical review available.
 
 [Permission and paging tests](../tests/service/survey-results.test.ts) compare access before and after reassignment and replay 26 answers with identical timestamps. The [mobile review](../tests/journeys/feedback.test.ts) checks the filter, safe text display, exclusion label and ticket link.
+## Workload reports
+
+Open **Reports** as an administrator and select **Enable reporting**. This read-only view starts off in each workspace. Administrators see the workspace and scoped leads see their currently permitted tickets. Choose the first and last local dates and an explicit time zone. The default is the last 30 UTC dates, including today. Dates are inclusive and the period can span up to 93 days.
+
+| Column | Count |
+| --- | --- |
+| New | Distinct requests created in the period, including those already resolved or closed |
+| Active | Requests from that intake still open or pending when the report runs |
+| Unassigned | Active requests without an individual owner, including those assigned only to a group |
+
+The daily table groups the same intake by local creation date, including empty dates. A change of clocks can create a 23-hour or 25-hour day. The active count omits older backlog outside the period. Rows use the current team, owner and type. Reassignment moves the request between groups without changing total intake. Duplicate change events never add tickets.
+
+Select a row to narrow the report and select **Clear** to remove a filter. Share the resulting URL to reproduce the dates, time zone and filters. Every request rechecks current access. The URL carries no grant. Where a field is needed, use one visible, active, filterable single-choice field labelled **Product** on the current type. Its stable field ID and option key distinguish products across types. Missing, hidden, inactive or retired choices count as **No current product**. An old filter for a retired field returns zero matches.
+
+Select **Disable reporting** to withdraw the view without deleting evidence or turning off ticket work. The [labelled ledger](../evals/workload.json) and [service tests](../tests/service/workload.test.ts) cover the New York spring clock change, transfer replay and retirement. The [mobile journey](../tests/journeys/workload.test.ts) reuses the same link after a permission change.
