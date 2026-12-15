@@ -35,3 +35,17 @@ An administrator or scoped lead with access to both tickets runs the preview, re
 For `POST /v1/agent/tickets/:id/merge` submit both versions, the survivor number, review fingerprint, reason and an idempotency key. After a response interruption retry the exact submission with the same key and identity. Inspect both links and the decision receipt. A fresh attempt after a conflict needs a new preview. A failed transaction leaves neither an archive nor a routing record. Keep the merge ledger and reply routing when disabling new commits. For an erroneous committed decision, stop further replies, preserve the recorded references and review both audiences with a supervisor before any correction. Restoring an older application alone would bypass routing.
 
 [Race and recovery tests](../tests/service/merge.test.ts) cover duplicate effects, counts, grant boundaries, changed timers and mail routing. The [browser journey](../tests/journeys/merge.test.ts) follows the old customer link through a new reply.
+## Hand off to a simulated tracker
+
+Under **Connectors**, enable **Jira** for the workspace. The local ENG project includes one example, ENG-1. There is no network delivery. Open **Jira hand-off** on a visible ticket. Enter an existing key to link it, or leave the key blank to create an issue. Write a technical summary of up to 255 characters. Do not include customer information, credentials or private notes. Review it and confirm within 15 minutes. Editing clears the preview. A link keeps the reviewed summary locally and leaves the existing issue unchanged.
+
+Run `npm.cmd run connectors` and refresh the ticket. The adapter receives only the workspace and operation identifiers, the requested key if present and the edited summary. A ticket can have one tracker reference alongside its existing GitHub reference. The worker rechecks access, ticket version and configuration. The portal has no tracker information.
+
+| Status | What to do |
+| --- | --- |
+| Queued or sending | Wait for dispatch. An interrupted send becomes uncertain on a later pass. |
+| Uncertain | Select **Check for existing issue** and run the worker. This asks the provider to look up the original operation. An inconclusive response stays uncertain. |
+| Denied or absent | Review permissions and the key, then start a new preview. No automated retry creates an issue. |
+| Linked | Keep the confirmed issue reference. |
+
+Disable Jira to stop new hand-offs. A send already in flight can complete. Retain existing links, reconcile outstanding work after re-enabling, and leave GitHub enabled independently if needed. See [adapter tests](../tests/service/tracker.test.ts) for uncertain delivery and [mobile review](../tests/journeys/tracker.test.ts).

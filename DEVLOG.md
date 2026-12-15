@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Commit reviewed merges and preserve original conversations (see #170 for current verification and status).
-- **Next** · #171 adds a simulated tracker adapter and reconciles uncertain issue creation.
+- **Stage** · Review tracker hand-offs and reconcile uncertain creates (see #171 for current verification and status).
+- **Next** · #172 adds status mapping and reviewed discussion with loop prevention.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#171](https://github.com/decagondev/freshdesk-lite/issues/171) · Review tracker hand-offs and reconcile uncertain creates
+
+- Enable a simulated Jira-compatible tracker independently of GitHub. Review an edited summary and link an example or create one issue. Check the original operation after a lost response before accepting another attempt.
+- **Verification** · Verify concurrent confirmation, delayed lookup, definitive absence, permission denial, disabled dispatch, scope loss, retained GitHub reference and mobile review invalidation. See the linked PR for results.
+- Disable the simulated installation and retain links. An in-flight action may finish. Reconcile uncertain work when enabled again. No live adapter or external send.
+- **Next** · #172 adds status mapping and reviewed discussion with loop prevention.
 
 ## 2026-12-15 · [#170](https://github.com/decagondev/freshdesk-lite/issues/170) · Commit reviewed merges and preserve original conversations
 

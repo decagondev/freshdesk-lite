@@ -19,6 +19,7 @@ import { caseLinks } from "./case-links.js";
 import { caseHistory } from "./case-history.js";
 import { companyOptions } from "./companies.js";
 import { availability } from "./chat.js";
+import { tracker } from "./tracker.js";
 import { escalation } from "./escalation.js";
 import { suggestions } from "./suggestions.js";
 import { savedReplies } from "./insert.js";
@@ -208,7 +209,7 @@ export async function conversation(previous = {}, feedback = "") {
  <h1>${h(t.subject)}</h1>${clocks(t)}${resolutions(t)}${t.follow_up ? "<p><strong>Follow-up due</strong> · Review this waiting request.</p>" : ""}${t.source === "chat" ? `<p id="live" role="status"></p>` : ""}
  ${t.follows_id ? `<p><a href="/?ticket=${t.follows_id}">View original request</a></p>` : ""}
  ${(t.merges ?? []).map((m) => `<p>${m.survivor ? "Merged into" : "Merged from"} <a href="/?ticket=${m.id}">#${m.number}</a> · ${h(m.reason)}</p>`).join("")}
- ${messages(t.messages)}<div id="escalation"></div><div id="proposals"></div>
+ ${messages(t.messages)}<div id="escalation"></div><div id="tracker"></div><div id="proposals"></div>
  <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
  ${closed ? "<p>Closed · This history is read-only.</p>" : ""}${composer(t)}</section>${properties(t)}</div>`;
   if (t.source === "chat") availability($("#live"), t);
@@ -216,6 +217,7 @@ export async function conversation(previous = {}, feedback = "") {
   caseLinks($(".properties"), path);
   mergePanel($(".properties"), t, path);
   escalation(t, path);
+  tracker(t, path);
   const props = $("#properties");
   for (const [name, value] of Object.entries(previous.properties ?? {})) {
     if (name === "tags") {

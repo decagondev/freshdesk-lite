@@ -44,6 +44,7 @@ async function describe(c: PoolClient, ticket: Ticket) {
  WHERE e.workspace_id=$1 AND e.ticket_id=$2 AND o.state='queued'
  UNION ALL SELECT 'messaging',o.state FROM messaging_outbox o JOIN conversation m ON m.id=o.message_id WHERE o.workspace_id=$1 AND o.state='queued'
  UNION ALL SELECT 'connector',state FROM connector_jobs WHERE workspace_id=$1 AND ticket_id=$2 AND state IN ('queued','leased','review')
+ UNION ALL SELECT 'tracker',state FROM tracker_links WHERE workspace_id=$1 AND ticket_id=$2 AND state IN ('queued','sending','uncertain','checking')
  UNION ALL SELECT 'engineering',state FROM escalations WHERE workspace_id=$1 AND ticket_id=$2 AND state IN ('queued','sending','uncertain')
  UNION ALL SELECT 'proposal',state FROM service_commands WHERE workspace_id=$1 AND ticket_id=$2 AND state='pending'
  UNION ALL SELECT 'subscription',d.state FROM change_deliveries d JOIN service_changes x ON d.change_id=x.event_id AND d.workspace_id=x.workspace_id

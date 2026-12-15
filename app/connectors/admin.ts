@@ -28,6 +28,7 @@ export function connectors(app: FastifyInstance, db: Pool) {
           items.find((x) => x.destination === destination)?.state ?? "removed",
       })),
       repository,
+      jira: items.some((x) => x.destination === "jira" && x.state === "active"),
       github: items.some(
         (x) => x.destination === "github" && x.state === "active",
       ),
@@ -41,6 +42,11 @@ export function connectors(app: FastifyInstance, db: Pool) {
   app.post(path, async (req) => {
     const change = z
       .discriminatedUnion("action", [
+        z.strictObject({
+          action: z.literal("jira"),
+          destination: z.literal("jira"),
+          enabled: z.boolean(),
+        }),
         z
           .object({
             action: z.literal("github"),
@@ -93,19 +99,25 @@ export function connectors(app: FastifyInstance, db: Pool) {
           "SELECT state,channel FROM connector_destinations WHERE workspace_id=$1 AND destination=$2 FOR UPDATE",
           params,
         );
-        if (change.action === "github") {
+        if (change.action === "github" || change.action === "jira") {
           const state = change.enabled ? "active" : "removed";
           await c.query(
             `INSERT INTO connector_destinations(workspace_id,destination,state) VALUES($1,$2,$3)
  ON CONFLICT(workspace_id,destination) DO UPDATE SET state=excluded.state`,
             [...params, state],
           );
+          if (change.action === "jira" && change.enabled)
+            await c.query(
+              "INSERT INTO simulated_tracker(workspace_id,issue_key,summary) VALUES($1,'ENG-1','Example engineering task') ON CONFLICT DO NOTHING",
+              [w],
+            );
           await audit(
             c,
             trace,
             w,
             user.id,
-            change.enabled ? "issue.enabled" : "issue.disabled",
+            (change.action === "jira" ? "tracker" : "issue") +
+              (change.enabled ? ".enabled" : ".disabled"),
             w,
           );
           return { state };
