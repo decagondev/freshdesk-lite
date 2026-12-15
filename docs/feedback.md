@@ -38,3 +38,17 @@ The daily table groups the same intake by local creation date, including empty d
 Select a row to narrow the report and select **Clear** to remove a filter. Share the resulting URL to reproduce the dates, time zone and filters. Every request rechecks current access. The URL carries no grant. Where a field is needed, use one visible, active, filterable single-choice field labelled **Product** on the current type. Its stable field ID and option key distinguish products across types. Missing, hidden, inactive or retired choices count as **No current product**. An old filter for a retired field returns zero matches.
 
 Select **Disable reporting** to withdraw the view without deleting evidence or turning off ticket work. The [labelled ledger](../evals/workload.json) and [service tests](../tests/service/workload.test.ts) cover the New York spring clock change, transfer replay and retirement. The [mobile journey](../tests/journeys/workload.test.ts) reuses the same link after a permission change.
+## Read service outcomes
+
+The outcomes panel uses the same permitted intake, date boundaries and filters as the workload tables. Subsequent activity can fall outside the intake dates. Results describe the tickets at report time. Empty averages are unavailable. Counts beside a measure identify its denominator.
+
+| Measure | Included | Excluded or separated |
+| --- | --- | --- |
+| First reply | Mean elapsed minutes from the first public requester message to the first later public staff answer | Unanswered requests are separate. Phone and missing requester messages are ineligible. Private notes and automated receipts never answer a request. |
+| Resolution | Mean elapsed minutes from creation to resolution for requests never reopened | Reopened and unresolved tickets have separate counts. Elapsed minutes include holds and closed hours. |
+| Satisfaction | Scores 4 or 5 divided by valid answers | Missing answers and tickets without a current invitation are separate. Reopening invalidates the previous invitation. |
+| Working targets | Completed intervals with a deadline. A finish at or before the due instant meets the target. Each interval contributes its counted working minutes to the average. | Open intervals and missing deadlines are excluded. Each resolution cycle counts separately. Disabled calendars or targets make these measures unavailable. |
+
+The [four-ticket example](../evals/service-outcomes.json) starts at 09:00 on a working Monday. First public replies take 30, 150 and 60 minutes, averaging 80. One request is unanswered. The two never-reopened resolutions take 180 and 540 elapsed minutes, averaging 360. Subtract the first ticket's 60-minute hold and the second ticket's 60 closed minutes. Include the 120 minutes in the reopened ticket's completed cycle. The three cycles average 240 working minutes and two met their targets. Two more cycles are unfinished, one newly reopened. One valid rating of 5 counts. The earlier rating of 2 was invalidated and one invitation has no response.
+
+The [service test](../tests/service/outcomes.test.ts) checks the figures and the two unfinished cycles. The [browser test](../tests/journeys/outcomes.test.ts) checks what remains after clocks stop. To withdraw all measures, disable reporting. This leaves collection settings unchanged.

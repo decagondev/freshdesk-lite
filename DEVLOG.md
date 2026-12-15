@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Report scoped intake and current workload by local date (see #165 for current verification and status).
-- **Next** · #166 reconciles response, resolution, satisfaction and optional service outcomes.
+- **Stage** · Explain service outcomes and their denominators (see #166 for current verification and status).
+- **Next** · #167 adds paged downloads and scoped aggregate API access.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#166](https://github.com/decagondev/freshdesk-lite/issues/166) · Explain service outcomes and their denominators
+
+- Compute elapsed reply and resolution averages, satisfaction counts and working target results over the same visible intake. Separate unanswered, reopened and missing responses and hide working measures when clocks are off.
+- **Verification** · Compare four labelled requests, a hold, a missed deadline and a reopened cycle. Verify 80 elapsed minutes for first replies, 360 elapsed and 240 working minutes for resolution. Check empty scopes, isolation, mobile display and replay. BUG-042 records the corrected hand count. See the linked PR for results.
+- Disable reporting to withdraw the view. Stopping clocks hides working measures while leaving elapsed outcomes available. Ratings count current valid answers only.
+- **Next** · #167 adds paged downloads and scoped aggregate API access.
 
 ## 2026-12-15 · [#165](https://github.com/decagondev/freshdesk-lite/issues/165) · Report scoped intake and current workload by local date
 

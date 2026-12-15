@@ -1,0 +1,16 @@
+{
+ "date":"2026-12-14",
+ "start":"2026-12-14T09:00:00.000Z",
+ "tickets":[
+   {"reply":30,"pending":60,"resume":120,"resolved":180,"score":5},
+   {"reply":150,"resolved":540},
+   {},
+   {"reply":60,"resolved":120,"score":2,"reopened":155}
+ ],
+ "elapsed":{"answered":3,"first_minutes":80,"unanswered":1,"ineligible":0,"resolved":2,"resolution_minutes":360,"reopened":1,"unresolved":1,"rated":1,"satisfied":1,"missing":1,"not_invited":2},
+ "targets":[
+  {"kind":"first","completed":3,"met":2,"excluded":1,"working_minutes":80},
+  {"kind":"next","completed":0,"met":0,"excluded":0,"working_minutes":null},
+  {"kind":"resolution","completed":3,"met":2,"excluded":2,"working_minutes":240}
+ ]
+}
