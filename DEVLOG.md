@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Qualify service clocks and stop alerts safely (see #162 for current verification and status).
-- **Next** · Review #111 and begin #163 for optional customer feedback.
+- **Stage** · Invite signed-in requesters to rate a resolution (see #163 for current verification and status).
+- **Next** · #164 gives supervisors scoped satisfaction history and totals.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#163](https://github.com/decagondev/freshdesk-lite/issues/163) · Invite signed-in requesters to rate a resolution
+
+- Let an administrator opt in to private portal surveys. Offer one expiring invitation per eligible resolution with a final score from one to five and an optional comment. Exclude responses from ordinary ticket conversations.
+- **Verification** · Check opt-in on mobile, expiry, invalid scores, cross-workspace access, replay, competing submissions, closure, reopening and disabling. Confirm replies and customer notifications remain independent. See the linked PR for results.
+- Disable surveys in Workflows to retire unanswered invitations. Preserve previously submitted evidence. Invitations stay inside the signed-in portal with no external send or public link.
+- **Next** · #164 gives supervisors scoped satisfaction history and totals.
 
 ## 2026-12-14 · [#162](https://github.com/decagondev/freshdesk-lite/issues/162) · Qualify service clocks and stop alerts safely
 

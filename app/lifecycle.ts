@@ -1,3 +1,4 @@
+import { surveyTransition } from "./surveys.ts";
 import { resolutionChange } from "./deadlines/resolution.ts";
 import { planWaiting } from "./schedule/waiting.ts";
 import { enqueueSlack } from "./connectors/slack.ts";
@@ -209,6 +210,11 @@ export async function setProperties(
     );
   if (after.assignee_id && before.assignee_id !== after.assignee_id)
     await alertStaff(ctx, row.id, ticket.version, "assigned");
+  if (
+    before.status !== after.status &&
+    (before.status === "resolved" || after.status === "resolved")
+  )
+    await surveyTransition(ctx, row.id, ticket.version, after.status);
   if (before.status !== "resolved" && after.status === "resolved")
     await notifyCustomer(ctx, row.id, ticket.version, "resolved");
   if (before.priority !== "urgent" && after.priority === "urgent")
