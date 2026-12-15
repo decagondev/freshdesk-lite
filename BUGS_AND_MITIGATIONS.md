@@ -53,11 +53,11 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-043 | 2026-12-15 / #170 | S2 | Merged mail reply with only the latest reference was held | [#170](https://github.com/decagondev/freshdesk-lite/issues/170) | Fixed | Accept a subject number connected by the recorded merge after matching mail references | tests/service/merge.test.ts |
 | BUG-044 | 2026-12-15 / #172 | S3 | Tracker action types prevented the review handler from compiling | [#172](https://github.com/decagondev/freshdesk-lite/issues/172) | Fixed | Distinguish status commands by their required sequence property | tests/service/tracker-sync.test.ts and npm run types |
 | BUG-045 | 2026-12-15 / #174 | S3 | Guide controls duplicated existing browser selectors | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Fixed | Use a distinct preview class and an explicit excerpt action. | Conversation, insert, pilot and references browser journeys |
-| BUG-046 | 2026-12-15 / #174 | S2 | Hosted verification could not start | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Reproduced | Keep the story open pending a verified run on the current revision. | PR #258 Quality and the local pilot |
+| BUG-046 | 2026-12-15 / #174 | S2 | Hosted verification could not start | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Contained | Use the standard hosted runner on the public repository and require a passing check before merge. | PR #258 Quality and the local pilot |
 
 ### BUG-046 · Hosted verification could not start
 
-The first Quality run for PR #258 stopped before checkout. The hosting service declined to allocate a runner. The local suite, gallery capture, three-browser pilot and historical recovery drill passed. Keep the merge on hold. After runner availability returns, check the PR head and rerun Quality through the pilot before closing the issue.
+The first Quality run for PR #258 stopped before checkout. The hosting service declined to allocate a runner. The local suite, gallery capture, three-browser pilot and historical recovery drill passed. At the owner’s request, we checked Git history, issue records and workflow logs before making the repository public for standard hosted checks. The project remains private. Require a fresh Quality run through the pilot on the current PR commit before merging.
 
 
 ### BUG-045 · Guide controls duplicated existing browser selectors

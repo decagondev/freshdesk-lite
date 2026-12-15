@@ -1,6 +1,6 @@
 # Development journal
 
-The [public build journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) is a static snapshot published to Cloudflare Workers. The local preview tracks each ticket. The published site changes at product wave boundaries. The GitHub repository and project are private, so evidence links require access.
+The [public build journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) is a static snapshot published to Cloudflare Workers. The local preview tracks each ticket. The published site changes at product wave boundaries. The repository, issues, pull requests and Actions logs are public. The delivery board remains private. A live export needs project access. Use synthetic fixtures for screenshots, tests and logs.
 
 ## Publish a wave from Windows
 

@@ -1,8 +1,8 @@
 # Freshdesk Lite
 
-A small helpdesk built around one shared inbox. This private repository contains the local application, delivery plan, development journal and a separate workflow lab. It is an independent project with no Freshworks affiliation.
+A small helpdesk built around one shared inbox. This public repository contains the local application, delivery plan, development journal and a separate workflow lab. It is an independent project with no Freshworks affiliation.
 
-**Start with the [research and recommendations](docs/research.md)** · [Delivery board](https://github.com/users/decagondev/projects/15/views/2) · [Epics](https://github.com/users/decagondev/projects/15/views/3) · [First production story](https://github.com/decagondev/freshdesk-lite/issues/11)
+**Start with the [research and recommendations](docs/research.md)** · [Delivery board (private)](https://github.com/users/decagondev/projects/15/views/2) · [Epics (private)](https://github.com/users/decagondev/projects/15/views/3) · [First production story](https://github.com/decagondev/freshdesk-lite/issues/11)
 
 ## Product scope
 
@@ -25,7 +25,7 @@ Ship a verified customer portal and an agent inbox with assignment, public repli
 
 ## Static development journal
 
-The [public build journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) updates at wave close through the Windows Wrangler session. The local preview checks for changes while you read. Downloaded copies are static. Run `npm.cmd run site` to refresh from the private repository through your local GitHub CLI. Open [site/index.html](site/index.html) directly or start `npm.cmd run journal` and visit [the local journal](http://127.0.0.1:4191). The site runs from disk with plain HTML, CSS and JavaScript. Only the reviewed journal files are published. Repository evidence requires GitHub access. See [how the journal works](docs/journal.md).
+The [public build journal](https://freshdesk-lite.tomtarpeydev.workers.dev/) updates at wave close through the Windows Wrangler session. The local preview checks for changes while you read. Downloaded copies are static. Run `npm.cmd run site` to refresh from GitHub with a CLI session that can read the private project. Open [site/index.html](site/index.html) directly or start `npm.cmd run journal` and visit [the local journal](http://127.0.0.1:4191). The site runs from disk with plain HTML, CSS and JavaScript. Only the reviewed journal files go to Cloudflare. The repository, issues, PRs and Actions logs are public. Keep support records, credentials and local configuration out of commits, issue reports and test output. See [how the journal works](docs/journal.md).
 
 ## Run the staged application
 

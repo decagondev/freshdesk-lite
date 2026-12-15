@@ -5,7 +5,7 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 ## Current handover
 
 - **Stage** · Review knowledge excerpts in the ticket composer (see #174 for current verification and status).
-- **Next** · Verify hosted Quality on PR #258 before merging #174 and claiming #175.
+- **Next** · Start #175 for optional suggestion feedback after #174 passes hosted verification.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
 
@@ -14,8 +14,9 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 - Search the current team library from private notes and published public articles from replies. Recheck ticket access, destination and revision on explicit insertion. Preserve separate editable drafts.
 - **Verification** · Compare search and reviewed insertion after withdrawal, replacement, team removal and reduced ticket access. Verify workspace isolation and replay. Switch composers on mobile with a private marker and confirm the public text stays unchanged. BUG-045 records the corrected preview and control ambiguity. See the linked PR for results.
 - Withdraw individual sources or disable staff guides. Insertion sends nothing. Already inserted text remains editable and saved notes follow ticket access.
-- **Verification hold** · Hosted Quality stopped before checkout on PR #258 (BUG-046). All 270 local checks, the PR link, synthetic gallery, three-browser pilot and historical recovery drill passed. The 10,000-ticket pilot recorded inbox p95 of 232 ms and timeline p95 of 106 ms. Keep #174 open until Quality passes on the latest revision.
-- **Next** · Confirm the runner is available and verify PR #258 before claiming #175.
+- **Hosted checks** · The original checks stopped before checkout on PR #258 (BUG-046). All 270 local checks, the PR link, synthetic gallery, three-browser pilot and historical recovery drill passed. The 10,000-ticket pilot recorded inbox p95 of 232 ms and timeline p95 of 106 ms.
+- **Visibility** · Made the repository public after reviewing history, issue records and workflow logs. The board remains private. Standard hosted checks still gate merges. Only the static journal goes to Cloudflare.
+- **Next** · Verify Quality on the public PR before claiming #175.
 
 ## 2026-12-15 · [#173](https://github.com/decagondev/freshdesk-lite/issues/173) · Publish versioned staff guides by team
 
