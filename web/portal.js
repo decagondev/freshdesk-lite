@@ -28,16 +28,18 @@ export async function portal() {
     throw Object.assign(Error("Not found"), { status: 404 });
   const t = await api("me/tickets/" + id);
   const closed = t.status === "closed";
+  const route = t.merges?.find((m) => m.survivor);
   screen.innerHTML = `<a href="/?requests">← My requests</a><section class="panel history">
   <div class="line"><span class="eyebrow">Request #${t.number}</span>${status(t.status)}</div>
   <h1>${h(t.subject)}</h1>
   ${t.follows_id ? `<p>Follow-up to <a href="${link(t.follows_id)}">your previous request</a></p>` : ""}
   ${t.form ? `<section class="spaced"><h2>${h(t.form.name)}</h2><dl>${(t.form.answers ?? []).map((a) => `<dt>${h(a.label)}</dt><dd>${h(typeof a.value === "boolean" ? (a.value ? "Yes" : "No") : a.value)}</dd>`).join("")}</dl></section>` : ""}
+  ${(t.merges ?? []).map((m) => `<p>${m.survivor ? "Continue this conversation in" : "Earlier conversation"} <a href="/?requests=${m.id}">#${m.number}</a></p>`).join("")}
   ${messages(t.messages, t.activity)}
   <div id="survey"></div>
-  <form id="reply">${closed ? "<p>This conversation is closed. Your message will open a linked request.</p>" : t.status === "open" ? "" : "<p>Sending a reply will reopen this request.</p>"}
-  <label>${closed ? "Follow-up message" : "Your reply"}<textarea name="body" rows="4" required maxlength="10000"></textarea></label>
-  <div><button>${closed ? "Open follow-up" : "Send reply"}</button></div></form></section>`;
+  <form id="reply">${route ? (route.closed ? "<p>The surviving request is closed. Your message will open a linked follow-up.</p>" : "<p>Your message will go to request #" + route.number + ".</p>") : closed ? "<p>This conversation is closed. Your message will open a linked request.</p>" : t.status === "open" ? "" : "<p>Sending a reply will reopen this request.</p>"}
+  <label>${closed && (!route || route.closed) ? "Follow-up message" : "Your reply"}<textarea name="body" rows="4" required maxlength="10000"></textarea></label>
+  <div><button>${closed && (!route || route.closed) ? "Open follow-up" : "Send reply"}</button></div></form></section>`;
   if (closed || t.status === "resolved") {
     invite(id).catch(
       () => ($("#survey").textContent = "Feedback unavailable."),

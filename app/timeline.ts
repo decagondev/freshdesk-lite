@@ -1,3 +1,4 @@
+import { mergeHistory } from "./merge.ts";
 import { resolutionHistory, explainCycles } from "./deadlines/resolution.ts";
 import { replyHistory } from "./deadlines/responses.ts";
 import { pendingReplies } from "./integration/proposals.ts";
@@ -49,7 +50,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     const {
       rows: [ticket],
     } = await db.query(
-      `SELECT t.id,t.number,t.subject,t.status,t.created_at,t.follows_id,${publicAnswers},
+      `SELECT t.id,t.number,t.subject,t.status,t.created_at,t.follows_id,${mergeHistory(false)},${publicAnswers},
    (SELECT json_agg(json_build_object('status',c.after_values->>'status','created_at',c.recorded_at,
       'after',(SELECT prior.id FROM messages prior WHERE prior.workspace_id=t.workspace_id
         AND prior.ticket_id=t.id AND prior.visibility='public' AND prior.seq<c.version
@@ -69,7 +70,7 @@ export function timelines(app: FastifyInstance, db: Pool) {
     const {
       rows: [ticket],
     } = await db.query(
-      `SELECT t.*, ${resolutionHistory},${replyHistory},${pendingReplies},${reminderFlag}, (SELECT prior.id FROM tickets prior WHERE prior.workspace_id=t.workspace_id AND prior.id=t.follows_id AND staff_can_read(prior.workspace_id,$3,prior.group_id,prior.assignee_id)) AS visible_parent,${ticketTags},${staffForm},(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,CASE WHEN t.source='phone' THEN 'Unlinked phone request' ELSE coalesce(r.channel_address,r.email) END AS email,a.name AS assignee,
+      `SELECT t.*, ${mergeHistory(true)}, ${resolutionHistory},${replyHistory},${pendingReplies},${reminderFlag}, (SELECT prior.id FROM tickets prior WHERE prior.workspace_id=t.workspace_id AND prior.id=t.follows_id AND staff_can_read(prior.workspace_id,$3,prior.group_id,prior.assignee_id)) AS visible_parent,${ticketTags},${staffForm},(SELECT draft_daily_limit>0 FROM workspaces WHERE id=t.workspace_id) AS assistance,r.name AS requester,CASE WHEN t.source='phone' THEN 'Unlinked phone request' ELSE coalesce(r.channel_address,r.email) END AS email,a.name AS assignee,
    (SELECT json_build_object('id',k.id,'name',k.name,'active',k.active) FROM ticket_types k WHERE k.workspace_id=t.workspace_id AND k.id=t.type_id) AS ticket_type,
    (SELECT json_agg(json_build_object('id',d.id,'state',d.state,'label',d.label,'active',d.active) ORDER BY lower(d.label))
     FROM desk_statuses d WHERE d.workspace_id=t.workspace_id AND (d.active OR d.id=t.status_id)) AS statuses,

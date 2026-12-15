@@ -44,7 +44,7 @@ export type Row = {
 // Product uses the unique visible, filterable choice label on the current type.
 const cohort = `WITH candidates AS MATERIALIZED (
  SELECT t.*, (t.created_at AT TIME ZONE $5)::date AS day
- FROM tickets t WHERE t.workspace_id=$1
+ FROM tickets t WHERE t.workspace_id=$1 AND NOT EXISTS(SELECT 1 FROM case_merges z WHERE z.workspace_id=t.workspace_id AND z.duplicate_id=t.id)
  AND t.created_at >= ($3::date-1)::timestamp AT TIME ZONE 'UTC'
  AND t.created_at < ($4::date+2)::timestamp AT TIME ZONE 'UTC'
  AND (t.created_at AT TIME ZONE $5)::date BETWEEN $3::date AND $4::date

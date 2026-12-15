@@ -90,6 +90,7 @@ export async function actor(
         ];
         if (user.staff_scope === "lead")
           permitted.push(
+            "/v1/agent/tickets/:id/merge",
             "/v1/agent/reports",
             "/v1/agent/reports/export",
             "/v1/agent/feedback",

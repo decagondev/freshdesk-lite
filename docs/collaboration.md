@@ -22,3 +22,16 @@ Review the two requesters, additional mail participants, ownership, company, ser
 - Resolve outstanding sends, delivery uncertainty, integration jobs and pending proposals before another preview. A reviewed email envelope remains immutable.
 
 `POST /v1/agent/tickets/:id/merge-preview` takes the current ticket version, the other ticket number and optionally the expected other version. The response binds the review to the staff member, workspace and observed facts. A stale version requires refresh. To withdraw preview, restore the prior application. No data migration is needed. See the [service checks](../tests/service/merge-preview.test.ts) and [mobile review](../tests/journeys/merge-preview.test.ts).
+## Commit a reviewed merge
+
+An administrator or scoped lead with access to both tickets runs the preview, records the reason and confirms both audiences before selecting **Merge into**. A merge is a permanent routing decision. Use a reversible relationship when uncertain. The server locks both tickets in a consistent order, repeats the checks and rejects any changed review. A survivor that already receives merged replies cannot itself become a duplicate.
+
+- The duplicate becomes a closed archive. The inbox and aggregate reports count the survivor only. Old URLs keep showing the original conversation. Staff references require visibility of both sides and the decision reason is staff only.
+- No message, participant, grant or file moves. Waiting jobs are retired and leased jobs must pass their ticket version check. The duplicate leaves the active deadline list and its survey becomes invalid. No new resolution notice is sent.
+- A requester using an old portal link posts to the survivor. A closed survivor uses the normal linked follow-up flow. Staff use the surviving link to continue work. Email accepts matching original or combined references when the reviewed pair, sender and mailbox agree. A subject alone never redirects mail.
+
+### Recovery
+
+For `POST /v1/agent/tickets/:id/merge` submit both versions, the survivor number, review fingerprint, reason and an idempotency key. After a response interruption retry the exact submission with the same key and identity. Inspect both links and the decision receipt. A fresh attempt after a conflict needs a new preview. A failed transaction leaves neither an archive nor a routing record. Keep the merge ledger and reply routing when disabling new commits. For an erroneous committed decision, stop further replies, preserve the recorded references and review both audiences with a supervisor before any correction. Restoring an older application alone would bypass routing.
+
+[Race and recovery tests](../tests/service/merge.test.ts) cover duplicate effects, counts, grant boundaries, changed timers and mail routing. The [browser journey](../tests/journeys/merge.test.ts) follows the old customer link through a new reply.
