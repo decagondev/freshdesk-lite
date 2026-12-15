@@ -1,3 +1,4 @@
+import { outcomes } from "./outcomes.ts";
 import { z } from "zod";
 import type { Pool, PoolClient } from "pg";
 import type { FastifyInstance } from "fastify";
@@ -99,7 +100,10 @@ export async function report(c: PoolClient, w: string, who: string, p: Period) {
     p.product ?? null,
   ];
   const { rows } = await c.query<Row>(cohort + counts, args);
-  return { enabled: true, period: p, rows };
+  const {
+    rows: [measures],
+  } = await c.query(cohort + outcomes, args);
+  return { enabled: true, period: p, rows, measures };
 }
 export function reportRoutes(app: FastifyInstance, db: Pool) {
   app.get("/v1/agent/reports", async (req) =>

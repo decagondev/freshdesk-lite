@@ -26,6 +26,27 @@ function table(kind, p, rows) {
      : "<p>No matching requests.</p>"
  }</section>`;
 }
+function outcomes({ elapsed: e, targets }) {
+  const name = {
+    first: "First reply",
+    next: "Next reply",
+    resolution: "Resolution",
+  };
+  const minutes = (n) => (n === null ? "Unavailable" : n + " min");
+  return `<section class="panel spaced" id="outcomes">
+ <h2>Service outcomes</h2>
+ <dl><dt>First public reply · elapsed average</dt><dd>${minutes(e.first_minutes)} across ${e.answered} answered · ${e.unanswered} unanswered · ${e.ineligible} ineligible</dd>
+ <dt>Resolution · elapsed average</dt><dd>${minutes(e.resolution_minutes)} across ${e.resolved} resolved · ${e.reopened} reopened and ${e.unresolved} unresolved excluded</dd>
+ <dt>Satisfaction · scores of 4 or 5</dt><dd>${e.rated ? e.satisfied + " of " + e.rated + " satisfied" : "No ratings"} · Awaiting or missing feedback ${e.missing} · No current invitation ${e.not_invited}</dd></dl>
+ <h3>Working targets</h3>
+ ${
+   targets
+     ? `<dl>${targets.map((m) => `<dt>${name[m.kind]}</dt><dd>${m.completed ? m.met + " of " + m.completed + " met · " + minutes(m.working_minutes) + " average" : "No completed targets"} · ${m.excluded} excluded</dd>`).join("")}</dl>
+ <p>Each completed interval counts, including separate resolution cycles. Open intervals and missing deadlines are excluded. Working time skips closed hours and configured resolution holds.</p>`
+     : "<p>Unavailable · calendar or targets off.</p>"
+ }
+ </section>`;
+}
 export async function reports() {
   const params = new URLSearchParams(location.search);
   const p = {
@@ -55,6 +76,7 @@ export async function reports() {
  <p id="workload"><strong>${total.volume} new · ${total.workload} active · ${total.unassigned} unassigned</strong></p>
  <p>New counts requests created during the period. Active counts those still open or pending. Unassigned means active with no individual owner, even if a team is set.</p>
  <p>Select a team, type or product to narrow all tables. Product uses a visible, filterable Product choice on the current type.</p></section>
+ ${outcomes(result.measures)}
  ${Object.keys(headings)
    .map((kind) => table(kind, p, rows))
    .join("")}`
