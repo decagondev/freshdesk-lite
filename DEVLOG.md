@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Synchronise reviewed tracker status and private excerpts (see #172 for current verification and status).
-- **Next** · Review #113 and start #173 for internal guidance.
+- **Stage** · Publish versioned staff guides by team (see #173 for current verification and status).
+- **Next** · Start #174 for reviewed guide insertion.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#173](https://github.com/decagondev/freshdesk-lite/issues/173) · Publish versioned staff guides by team
+
+- Give administrators a separate, opt-in staff library. Save the audience with each revision, approve both together and check current membership on each read.
+- **Verification** · Compare public search, direct links, service articles and changes, and suggested replies through a draft, approval, team transfer, withdrawal and roster revocation. Check cross-workspace denial, stale approval, command replay and mobile administration. See the linked PR for results.
+- Withdraw one guide or disable the library to hide approvals without losing history. Previously viewed text cannot be recalled.
+- **Next** · Start #174 for reviewed guide insertion.
 
 ## 2026-12-15 · [#172](https://github.com/decagondev/freshdesk-lite/issues/172) · Synchronise reviewed tracker status and private excerpts
 

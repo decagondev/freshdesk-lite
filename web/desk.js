@@ -17,6 +17,7 @@ import { clients } from "./clients.js";
 import { connectors } from "./connectors.js";
 import { routing } from "./routing.js";
 import { library } from "./library.js";
+import { internal } from "./internal.js";
 import { editor } from "./editor.js";
 import { mail } from "./mail.js";
 import { inbox } from "./inbox.js";
@@ -68,7 +69,9 @@ function newRequest() {
     $("h1").focus();
   });
 }
-if ($("#inbox"))
+if ($("#inbox") && new URLSearchParams(location.search).has("internal"))
+  internal().catch(showError);
+else if ($("#inbox"))
   (new URLSearchParams(location.search).has("targets")
     ? targets()
     : new URLSearchParams(location.search).has("feedback")
