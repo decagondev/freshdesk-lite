@@ -7,6 +7,7 @@ import { notifications } from "./notifications.ts";
 import { mailReview } from "./mail/review.ts";
 import { draftRoutes } from "./drafts.ts";
 import { evidenceRoutes } from "./evidence.ts";
+import { syncRoutes } from "./connectors/tracker-sync.ts";
 import { trackerRoutes } from "./connectors/tracker-routes.ts";
 import { issueRoutes } from "./connectors/issues.ts";
 import { subscriptionRoutes } from "./integration/subscriptions.ts";
@@ -85,6 +86,7 @@ export function service(
     subscriptionRoutes(routes, pool);
     issueRoutes(routes, pool);
     trackerRoutes(routes, pool);
+    syncRoutes(routes, pool);
     evidenceRoutes(routes, pool);
     draftRoutes(routes, pool);
     snippets(routes, pool);

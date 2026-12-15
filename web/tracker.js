@@ -1,3 +1,4 @@
+import { syncPanel } from "./tracker-sync.js";
 import { $, api, bind, h, retryKey } from "./common.js";
 export function tracker(t, path) {
   const item = t.tracker;
@@ -42,6 +43,7 @@ export function tracker(t, path) {
       "Run the local connector worker, then refresh.";
   }
   bind($("#check-tracker"), () => send({ action: "check" }));
+  if (t.sync && t.status !== "closed") syncPanel(root, t, path);
   if (!available) return;
   const form = $("#tracker-review"),
     confirm = $("#tracker-confirm");

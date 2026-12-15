@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Review tracker hand-offs and reconcile uncertain creates (see #171 for current verification and status).
-- **Next** · #172 adds status mapping and reviewed discussion with loop prevention.
+- **Stage** · Synchronise reviewed tracker status and private excerpts (see #172 for current verification and status).
+- **Next** · Review #113 and start #173 for internal guidance.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#172](https://github.com/decagondev/freshdesk-lite/issues/172) · Synchronise reviewed tracker status and private excerpts
+
+- Let staff explicitly map status in either direction and review an edited excerpt before sharing it. Keep imported discussion private and suppress duplicate, older and echoed events.
+- **Verification** · Replay reversed statuses, withheld comments, concurrent receipts and changes during pause. Verify scoped access, zero public replies, a single private note and mobile review invalidation. BUG-044 records the corrected status command type check. See the linked PR for results.
+- Pause the individual link or disable the simulated connector. Preserve prior decisions. A staff-approved ticket transition uses existing workflow rules and may trigger the configured resolution notice.
+- **Next** · Review #113 and start #173 for internal guidance.
 
 ## 2026-12-15 · [#171](https://github.com/decagondev/freshdesk-lite/issues/171) · Review tracker hand-offs and reconcile uncertain creates
 

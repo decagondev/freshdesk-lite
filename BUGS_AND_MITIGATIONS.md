@@ -51,6 +51,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-041 | 2026-12-15 / #164 | S3 | Survey test filename collided with the mail feedback suite | [#164](https://github.com/decagondev/freshdesk-lite/issues/164) | Fixed | Give survey results a separate filename and verify the original suite against main | tests/service/feedback.test.ts and tests/service/survey-results.test.ts |
 | BUG-042 | 2026-12-15 / #166 | S3 | Outcome fixture missed the active resolution cycle after reopening | [#166](https://github.com/decagondev/freshdesk-lite/issues/166) | Fixed | Count the original unresolved request and the separate reopened cycle | tests/service/outcomes.test.ts and evals/service-outcomes.json |
 | BUG-043 | 2026-12-15 / #170 | S2 | Merged mail reply with only the latest reference was held | [#170](https://github.com/decagondev/freshdesk-lite/issues/170) | Fixed | Accept a subject number connected by the recorded merge after matching mail references | tests/service/merge.test.ts |
+| BUG-044 | 2026-12-15 / #172 | S3 | Tracker action types prevented the review handler from compiling | [#172](https://github.com/decagondev/freshdesk-lite/issues/172) | Fixed | Distinguish status commands by their required sequence property | tests/service/tracker-sync.test.ts and npm run types |
+
+### BUG-044 · Tracker action types prevented the review handler from compiling
+
+The first type check found that the two status actions shared an enum and did not narrow to the separate comment input. Branch on the required status sequence before reading the review reference. Both directions and both comment stages now pass type and service checks.
+
 
 ### BUG-043 · Merged mail reply with only the latest reference was held
 
@@ -269,7 +275,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-044 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-045 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
