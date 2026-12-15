@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Publish versioned staff guides by team (see #173 for current verification and status).
-- **Next** · Start #174 for reviewed guide insertion.
+- **Stage** · Review knowledge excerpts in the ticket composer (see #174 for current verification and status).
+- **Next** · Start #175 for optional suggestion feedback.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#174](https://github.com/decagondev/freshdesk-lite/issues/174) · Review knowledge excerpts in the ticket composer
+
+- Search the current team library from private notes and published public articles from replies. Recheck ticket access, destination and revision on explicit insertion. Preserve separate editable drafts.
+- **Verification** · Compare search and reviewed insertion after withdrawal, replacement, team removal and reduced ticket access. Verify workspace isolation and replay. Switch composers on mobile with a private marker and confirm the public text stays unchanged. BUG-045 records the corrected preview and control ambiguity. See the linked PR for results.
+- Withdraw individual sources or disable staff guides. Insertion sends nothing. Already inserted text remains editable and saved notes follow ticket access.
+- **Next** · Start #175 for optional suggestion feedback.
 
 ## 2026-12-15 · [#173](https://github.com/decagondev/freshdesk-lite/issues/173) · Publish versioned staff guides by team
 

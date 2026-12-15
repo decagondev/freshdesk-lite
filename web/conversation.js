@@ -22,6 +22,7 @@ import { availability } from "./chat.js";
 import { tracker } from "./tracker.js";
 import { escalation } from "./escalation.js";
 import { suggestions } from "./suggestions.js";
+import { references } from "./references.js";
 import { savedReplies } from "./insert.js";
 import { priorities, options } from "./inbox.js";
 
@@ -126,7 +127,7 @@ function properties(t) {
 function composer(t) {
   return `<div class="composer">
  <div class="row" aria-label="Compose" role="group"><button type="button" data-mode="replies">Public reply</button><button type="button" data-mode="notes">Private note</button></div>
- <div id="reply-tools"></div>
+ <div id="reply-tools"></div><div id="note-tools" hidden></div>
  ${t.source === "email" ? `<p>From · ${h(t.reply_identity?.sender ?? "Unavailable")}<br>Receiving mailbox · ${h(t.mailbox ?? "Unavailable")}</p>` : ""}
  <form id="replies" ${t.source === "portal" ? "data-screenshot" : t.source === "email" ? "data-mail-files" : ""}>${t.source === "email" ? '<p class="hint">Local email simulation. Queue the reply, then refresh after the worker runs to check its status.</p>' : ""}${t.messaging ? `<p class="hint">Simulated messaging · ${t.messaging.reason ? h(t.messaging.reason) : "Eligible until " + date(t.messaging.until)}. Plain text only.</p>` : ""}<label>Reply to ${h(t.email)}<textarea required name="body" rows="5" maxlength="10000" autocomplete="off"></textarea></label>
  ${
@@ -151,6 +152,11 @@ function composer(t) {
 }
 function switchMode(mode) {
   $("#reply-tools").hidden = mode !== "replies";
+  $("#note-tools").hidden = mode !== "notes";
+  for (const panel of document.querySelectorAll(
+    ".composer [hidden] details[data-guides]",
+  ))
+    panel.open = false;
   for (const b of document.querySelectorAll("[data-mode]")) {
     const selected = b.dataset.mode === mode;
     b.setAttribute("aria-pressed", String(selected));
@@ -287,6 +293,7 @@ export async function conversation(previous = {}, feedback = "") {
       el.readOnly = true;
     return;
   }
+  references($("#note-tools"), path, "notes");
   const draft = $("#replies textarea");
   if (previous.suggestion) draft.dataset.suggestion = previous.suggestion;
   if (
@@ -296,6 +303,7 @@ export async function conversation(previous = {}, feedback = "") {
     !t.messaging?.reason
   ) {
     savedReplies($("#reply-tools"), path, draft);
+    references($("#reply-tools"), path, "replies");
     if (t.assistance || previous.suggestion)
       suggestions($("#reply-tools"), path, draft, t.version);
   }
