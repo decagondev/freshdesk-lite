@@ -571,6 +571,7 @@ summary {
 #guidance form {
   margin-top: 20px;
 }
+.guide-preview,
 .preview {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -16,6 +16,7 @@ import { readRoutes } from "./integration/reads.ts";
 import { clientRoutes } from "./integration/clients.ts";
 import { connectors } from "./connectors/admin.ts";
 import { routing } from "./routing.ts";
+import { references } from "./references.ts";
 import { internal } from "./internal.ts";
 import { knowledge } from "./knowledge.ts";
 import { snippets } from "./snippets.ts";
@@ -80,6 +81,7 @@ export function service(
     batchRoutes(routes, pool);
     knowledge(routes, pool);
     internal(routes, pool);
+    references(routes, pool);
     routing(routes, pool);
     connectors(routes, pool);
     clientRoutes(routes, pool);

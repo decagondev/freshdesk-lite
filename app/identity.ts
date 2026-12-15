@@ -72,6 +72,7 @@ export async function actor(
           "/v1/agent/tickets/:id/escalation",
           "/v1/agent/tickets/:ticket/snippets/:snippet",
           "/v1/agent/internal",
+          "/v1/agent/tickets/:id/guidance",
           "/v1/agent/snippets",
           "/v1/screenshots/:id/grant",
           "/v1/screenshots/:grant",
