@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Restrict feedback history and counts to current supervisors (see #164 for current verification and status).
-- **Next** · #165 reports volume and workload by period and team.
+- **Stage** · Report scoped intake and current workload by local date (see #165 for current verification and status).
+- **Next** · #166 reconciles response, resolution, satisfaction and optional service outcomes.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#165](https://github.com/decagondev/freshdesk-lite/issues/165) · Report scoped intake and current workload by local date
+
+- Add opt-in workload reports for administrators and scoped leads. Use a bounded local date range and current team, type and Product choices. Share filters through the page URL and evaluate each viewer independently.
+- **Verification** · Reconcile the labelled spring clock change across midnight boundaries, retired fields, empty days, reassignment, duplicate commands and isolation. Open a mobile filter as a lead and revoke membership before replay. See the linked PR for results.
+- Disable reporting in Reports. The view measures current workload among tickets created in the selected period. Older backlog and historical ownership snapshots are outside these counts.
+- **Next** · #166 reconciles response, resolution, satisfaction and optional service outcomes.
 
 ## 2026-12-15 · [#164](https://github.com/decagondev/freshdesk-lite/issues/164) · Restrict feedback history and counts to current supervisors
 
