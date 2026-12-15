@@ -79,6 +79,17 @@ export async function inspectMerge(
   const duplicate = await describe(c, a),
     survivor = await describe(c, b);
   const blockers: string[] = [];
+  if (
+    (
+      await c.query(
+        "SELECT 1 FROM case_merges WHERE workspace_id=$1 AND survivor_id=$2 LIMIT 1",
+        [user.workspace_id, a.id],
+      )
+    ).rowCount
+  )
+    blockers.push(
+      "This ticket already receives merged replies. Keep it as the survivor.",
+    );
   if (a.requester_id !== b.requester_id)
     blockers.push(
       "Requesters differ. A merge would change who can read replies.",

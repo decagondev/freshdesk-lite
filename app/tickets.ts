@@ -166,8 +166,20 @@ export async function postMessage(
 ) {
   const { c, user, trace } = ctx;
   const { workspace_id: w } = user;
-  const ticket = await locked(ctx, id, version);
+  let ticket = await locked(ctx, id, version);
   const customer = user.role === "requester";
+  if (customer && ticket.status === "closed") {
+    const {
+      rows: [redirect],
+    } = await c.query(
+      "SELECT survivor_id FROM case_merges WHERE workspace_id=$1 AND duplicate_id=$2",
+      [w, id],
+    );
+    if (redirect) {
+      id = redirect.survivor_id;
+      ticket = await locked(ctx, id);
+    }
+  }
   if (approved && (customer || note || ticket.source !== "email"))
     throw new Problem(409, "Copies require an email reply.");
   if (!note && ticket.source === "phone")

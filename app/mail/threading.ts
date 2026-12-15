@@ -147,17 +147,47 @@ export async function routeMail(
       typeof review === "number" ? review : null,
     ],
   );
+  // A reply may reference both the old conversation and its survivor.
+  // Collapse only reviewed aliases. Every matched mailbox and sender must agree.
   const match = rows[0];
+  let approvedHint = !hint || rows.some((r) => String(r.number) === hint);
+  if (!approvedHint && match) {
+    // Mail apps may retain the duplicate number after dropping earlier References.
+    approvedHint = Boolean(
+      (
+        await c.query(
+          `SELECT 1 FROM tickets hint
+    JOIN case_merges m ON m.workspace_id=hint.workspace_id AND hint.id IN (m.duplicate_id,m.survivor_id)
+    WHERE m.workspace_id=$1 AND hint.number::text=$2 AND $3::uuid IN (m.duplicate_id,m.survivor_id)`,
+          [w, hint, match.id],
+        )
+      ).rowCount,
+    );
+  }
+  if (rows.length > 1) {
+    const routes = await c.query(
+      "SELECT duplicate_id,survivor_id FROM case_merges WHERE workspace_id=$1 AND duplicate_id=ANY($2::uuid[])",
+      [w, rows.map((r) => r.id)],
+    );
+    const targets = new Map(
+      routes.rows.map((r) => [r.duplicate_id, r.survivor_id]),
+    );
+    if (new Set(rows.map((r) => targets.get(r.id) ?? r.id)).size !== 1)
+      return { state: "held", reason: "uncertain_thread" };
+  }
   if (
     review === "new"
       ? false
       : !review && parents.length === 0
         ? hint || /^(?:re|fw|fwd)\s*:/i.test(content.subject)
-        : rows.length !== 1 ||
-          match.mailbox !== mailbox ||
-          match.channel !== "email:" + mailbox ||
-          match.channel_address !== content.address ||
-          (!review && hint && hint !== String(match.number))
+        : !match ||
+          rows.some(
+            (r) =>
+              r.mailbox !== mailbox ||
+              r.channel !== "email:" + mailbox ||
+              r.channel_address !== content.address,
+          ) ||
+          (!review && !approvedHint)
   )
     return { state: "held", reason: "uncertain_thread" };
   const {
@@ -183,11 +213,19 @@ export async function routeMail(
       );
   const reason = !match
     ? "new"
-    : match.status === "closed"
-      ? "followup"
-      : match.status === "open"
-        ? "append"
-        : "reopen";
+    : match.id !== result.id &&
+        (
+          await c.query(
+            "SELECT 1 FROM case_merges WHERE workspace_id=$1 AND duplicate_id=$2 AND survivor_id=$3",
+            [w, match.id, result.id],
+          )
+        ).rowCount
+      ? "append"
+      : match.status === "closed"
+        ? "followup"
+        : match.status === "open"
+          ? "append"
+          : "reopen";
   const {
     rows: [linked],
   } = await c.query(

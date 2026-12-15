@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview duplicate merges before changing a ticket (see #169 for current verification and status).
-- **Next** · #170 commits a reviewed decision and routes later replies without moving history.
+- **Stage** · Commit reviewed merges and preserve original conversations (see #170 for current verification and status).
+- **Next** · #171 adds a simulated tracker adapter and reconciles uncertain issue creation.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#170](https://github.com/decagondev/freshdesk-lite/issues/170) · Commit reviewed merges and preserve original conversations
+
+- Lock and recheck both tickets before archiving a duplicate. Retain the decision and each original audience, route new requester replies to the survivor and count one working case in inboxes and reports.
+- **Verification** · Race commits and replay the winning receipt after new activity. Check private files, visibility loss, stale review, timers, surveys, mobile replies and mail through old or combined references. BUG-043 covers the retained number with only a newer mail reference. See the linked PR for results.
+- A committed merge is permanent. Disable new commits while retaining the routing ledger. Review erroneous decisions before further replies. No messages, participants or files are moved.
+- **Next** · #171 adds a simulated tracker adapter and reconciles uncertain issue creation.
 
 ## 2026-12-15 · [#169](https://github.com/decagondev/freshdesk-lite/issues/169) · Preview duplicate merges before changing a ticket
 

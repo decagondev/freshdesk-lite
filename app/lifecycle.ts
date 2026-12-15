@@ -90,7 +90,7 @@ export function checkVersion(row: Ticket, version?: number) {
     );
   return row;
 }
-function state({
+export function state({
   status,
   status_id,
   status_label,

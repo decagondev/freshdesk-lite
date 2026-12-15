@@ -65,7 +65,7 @@ export function inbox(app: FastifyInstance, db: Pool) {
     SELECT DISTINCT group_id,assignee_id FROM tickets WHERE workspace_id=$1 AND NOT $14::boolean
    ), filtered AS NOT MATERIALIZED (
     -- The access function depends on the actor and assignment only. Arrays preserve nulls in both positions.
-    SELECT * FROM tickets t WHERE workspace_id=$1 AND ($14::boolean OR ARRAY[t.group_id,t.assignee_id] IN (
+    SELECT * FROM tickets t WHERE workspace_id=$1 AND NOT EXISTS(SELECT 1 FROM case_merges z WHERE z.workspace_id=t.workspace_id AND z.duplicate_id=t.id) AND ($14::boolean OR ARRAY[t.group_id,t.assignee_id] IN (
       SELECT ARRAY[a.group_id,a.assignee_id] FROM assignments a
       WHERE staff_can_read($1,$2,a.group_id,a.assignee_id)))
       AND ($17::text IS NULL OR t.id IN (SELECT x.ticket_id FROM open_deadlines x
