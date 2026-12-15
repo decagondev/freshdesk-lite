@@ -705,3 +705,7 @@ summary {
   overflow: auto;
   white-space: pre-wrap;
 }
+.rating-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

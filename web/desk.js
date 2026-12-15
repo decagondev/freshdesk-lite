@@ -1,6 +1,7 @@
 import { $, api, bind, field, notice, retryKey, showError } from "./common.js";
 import { documents } from "./documents.js";
 import { staffAccess } from "./staff-access.js";
+import { feedback } from "./feedback.js";
 import { alerts } from "./alerts.js";
 import { targets } from "./targets.js";
 import { calendar } from "./calendar.js";
@@ -69,53 +70,57 @@ function newRequest() {
 if ($("#inbox"))
   (new URLSearchParams(location.search).has("targets")
     ? targets()
-    : new URLSearchParams(location.search).has("documents")
-      ? documents()
-      : new URLSearchParams(location.search).has("access")
-        ? staffAccess()
-        : new URLSearchParams(location.search).has("alerts")
-          ? alerts()
-          : new URLSearchParams(location.search).has("calendar")
-            ? calendar()
-            : new URLSearchParams(location.search).has("workflow")
-              ? workflow()
-              : new URLSearchParams(location.search).has("groups")
-                ? groups()
-                : new URLSearchParams(location.search).has("companies")
-                  ? companyDirectory()
-                  : new URLSearchParams(location.search).has("contacts")
-                    ? contacts()
-                    : new URLSearchParams(location.search).has("calls")
-                      ? calls()
-                      : new URLSearchParams(location.search).has(
-                            "subscriptions",
-                          )
-                        ? subscriptions()
-                        : new URLSearchParams(location.search).has("clients")
-                          ? clients()
-                          : new URLSearchParams(location.search).has(
-                                "connectors",
-                              )
-                            ? connectors()
-                            : new URLSearchParams(location.search).has("rules")
-                              ? routing()
+    : new URLSearchParams(location.search).has("feedback")
+      ? feedback()
+      : new URLSearchParams(location.search).has("documents")
+        ? documents()
+        : new URLSearchParams(location.search).has("access")
+          ? staffAccess()
+          : new URLSearchParams(location.search).has("alerts")
+            ? alerts()
+            : new URLSearchParams(location.search).has("calendar")
+              ? calendar()
+              : new URLSearchParams(location.search).has("workflow")
+                ? workflow()
+                : new URLSearchParams(location.search).has("groups")
+                  ? groups()
+                  : new URLSearchParams(location.search).has("companies")
+                    ? companyDirectory()
+                    : new URLSearchParams(location.search).has("contacts")
+                      ? contacts()
+                      : new URLSearchParams(location.search).has("calls")
+                        ? calls()
+                        : new URLSearchParams(location.search).has(
+                              "subscriptions",
+                            )
+                          ? subscriptions()
+                          : new URLSearchParams(location.search).has("clients")
+                            ? clients()
+                            : new URLSearchParams(location.search).has(
+                                  "connectors",
+                                )
+                              ? connectors()
                               : new URLSearchParams(location.search).has(
-                                    "library",
+                                    "rules",
                                   )
-                                ? library()
+                                ? routing()
                                 : new URLSearchParams(location.search).has(
-                                      "editor",
+                                      "library",
                                     )
-                                  ? editor()
+                                  ? library()
                                   : new URLSearchParams(location.search).has(
-                                        "mail",
+                                        "editor",
                                       )
-                                    ? mail()
+                                    ? editor()
                                     : new URLSearchParams(location.search).has(
-                                          "ticket",
+                                          "mail",
                                         )
-                                      ? conversation()
-                                      : inbox()
+                                      ? mail()
+                                      : new URLSearchParams(
+                                            location.search,
+                                          ).has("ticket")
+                                        ? conversation()
+                                        : inbox()
   ).catch(showError);
 if ($("#guidance")) guidance().catch(showError);
 if ($("#history")) portal().catch(showError);
