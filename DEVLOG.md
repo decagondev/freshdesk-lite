@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Warn group leads and escalate once per deadline (see #161 for current verification and status).
-- **Next** · #162 compares shadow timelines and exercises recovery at peak load.
+- **Stage** · Qualify service clocks and stop alerts safely (see #162 for current verification and status).
+- **Next** · Review #111 and begin #163 for optional customer feedback.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-14 · [#162](https://github.com/decagondev/freshdesk-lite/issues/162) · Qualify service clocks and stop alerts safely
+
+- Compare seven labelled timelines offline and report discrepancies in normal evaluations. Let administrators stop measurement and deadline notices together, preserving prior evidence and ticket work.
+- **Verification** · All seven matched with delivery off. Deliberately changing two labels surfaced both differences. An edited policy and 26 simultaneous deadlines produced 52 distinct local effects after losing workers before and after acceptance. Check stale revisions, isolation, retry, mobile stop and continued replies. See the linked PR for results.
+- Keep alerts off during review. Stop both switches to retire current clocks. Restart the policy prospectively and enable alerts separately. Synthetic peak recovery does not establish production capacity.
+- **Next** · Review #111 and begin #163 for optional customer feedback.
 
 ## 2026-12-14 · [#161](https://github.com/decagondev/freshdesk-lite/issues/161) · Warn group leads and escalate once per deadline
 
