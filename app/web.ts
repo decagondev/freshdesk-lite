@@ -116,6 +116,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "subscriptions.js",
     "escalation.js",
     "tracker.js",
+    "tracker-sync.js",
     "mail.js",
     "mailboxes.js",
     "conversation.js",

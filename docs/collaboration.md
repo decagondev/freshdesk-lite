@@ -49,3 +49,18 @@ Run `npm.cmd run connectors` and refresh the ticket. The adapter receives only t
 | Linked | Keep the confirmed issue reference. |
 
 Disable Jira to stop new hand-offs. A send already in flight can complete. Retain existing links, reconcile outstanding work after re-enabling, and leave GitHub enabled independently if needed. See [adapter tests](../tests/service/tracker.test.ts) for uncertain delivery and [mobile review](../tests/journeys/tracker.test.ts).
+## Synchronise with the simulated ENG project
+
+Enable sync on a linked ticket to see engineering updates. Each direction needs a deliberate action. **Set tracker** pushes the current ticket status. **Set ticket** applies a newer tracker status using the usual ticket workflow. This can trigger configured resolution notifications and surveys. It never appends a public reply. A closed ticket stays read-only. If an ordinary transition is unavailable, resolve it in the desk first.
+
+| Ticket | Tracker |
+| --- | --- |
+| Open | `in_progress` |
+| Pending | `waiting` |
+| Resolved | `done` |
+
+Under **Engineering sync**, select an eligible private note or a shareable tracker comment. Write a short excerpt, check the destination and confirm. A tracker comment becomes a private note only. A desk note shares only the edited excerpt with the simulated issue. Previews expire after 15 minutes and are bound to staff, ticket and version. Imported notes cannot be sent back. The panel shows up to 25 unreviewed tracker comments.
+
+Administrators can supply synthetic events via `POST /v1/admin/tracker-events` using an idempotency key. Each event needs the linked issue key, a unique UUID in `id`, `origin` set to `tracker` and a `kind`. Status events carry an increasing integer `sequence` and a mapped `status`. Comment events carry `comment` and a boolean `private`. A private comment reserves its identifier without storing its text. Desk-origin echoes, repeated identifiers and older status updates have no new effect. No external webhook is installed.
+
+**Pause sync** stops review and hides incoming items. Events can still arrive at the simulator. Resume to review the latest state. Disabling the connector pauses access across the workspace. Prior effects remain in the ledger. See [state and comment replay](../tests/service/tracker-sync.test.ts) and the [mobile excerpt journey](../tests/journeys/tracker-sync.test.ts).
