@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Export scoped aggregate reports in consistent pages (see #167 for current verification and status).
-- **Next** · Review #112 and begin #168 for case relationships.
+- **Stage** · Link related cases without sharing their histories (see #168 for current verification and status).
+- **Next** · #169 previews duplicate merges and explains blockers before any write.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#168](https://github.com/decagondev/freshdesk-lite/issues/168) · Link related cases without sharing their histories
+
+- Let staff link or unlink two visible tickets from either side with explicit reasons. Keep stable references and recheck both tickets before reads, edits and retries.
+- **Verification** · Race opposite directions, replay commands, create a triangle, reject stale removal and change access to either ticket. Follow a link on mobile and confirm the other conversation stays separate. See the linked PR for results.
+- Remove a link with its current reference. Retain earlier reasons and audit entries. Direct relationships confer no extra permissions and are never expanded transitively.
+- **Next** · #169 previews duplicate merges and explains blockers before any write.
 
 ## 2026-12-15 · [#167](https://github.com/decagondev/freshdesk-lite/issues/167) · Export scoped aggregate reports in consistent pages
 
