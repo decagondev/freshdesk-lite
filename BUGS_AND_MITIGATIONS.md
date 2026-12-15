@@ -53,6 +53,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-043 | 2026-12-15 / #170 | S2 | Merged mail reply with only the latest reference was held | [#170](https://github.com/decagondev/freshdesk-lite/issues/170) | Fixed | Accept a subject number connected by the recorded merge after matching mail references | tests/service/merge.test.ts |
 | BUG-044 | 2026-12-15 / #172 | S3 | Tracker action types prevented the review handler from compiling | [#172](https://github.com/decagondev/freshdesk-lite/issues/172) | Fixed | Distinguish status commands by their required sequence property | tests/service/tracker-sync.test.ts and npm run types |
 | BUG-045 | 2026-12-15 / #174 | S3 | Guide controls duplicated existing browser selectors | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Fixed | Use a distinct preview class and an explicit excerpt action. | Conversation, insert, pilot and references browser journeys |
+| BUG-046 | 2026-12-15 / #174 | S2 | Hosted verification could not start | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Reproduced | Keep the story open pending a verified run on the current revision. | PR #258 Quality and the local pilot |
+
+### BUG-046 · Hosted verification could not start
+
+The first Quality run for PR #258 stopped before checkout. The hosting service declined to allocate a runner. The local suite, gallery capture, three-browser pilot and historical recovery drill passed. Keep the merge on hold. After runner availability returns, check the PR head and rerun Quality through the pilot before closing the issue.
+
 
 ### BUG-045 · Guide controls duplicated existing browser selectors
 
@@ -281,7 +287,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-046 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-047 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
