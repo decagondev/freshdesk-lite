@@ -14,6 +14,7 @@ import { clocks, resolutions } from "./clocks.js";
 import { proposals } from "./proposals.js";
 import { classification, answerHistory, edits, restore } from "./answers.js";
 import { showMissing } from "./answers.js";
+import { mergePanel } from "./merge.js";
 import { caseLinks } from "./case-links.js";
 import { caseHistory } from "./case-history.js";
 import { companyOptions } from "./companies.js";
@@ -212,6 +213,7 @@ export async function conversation(previous = {}, feedback = "") {
   if (t.source === "chat") availability($("#live"), t);
   caseHistory($(".properties"), t, path);
   caseLinks($(".properties"), path);
+  mergePanel($(".properties"), t, path);
   escalation(t, path);
   const props = $("#properties");
   for (const [name, value] of Object.entries(previous.properties ?? {})) {

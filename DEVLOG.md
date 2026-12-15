@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Link related cases without sharing their histories (see #168 for current verification and status).
-- **Next** · #169 previews duplicate merges and explains blockers before any write.
+- **Stage** · Preview duplicate merges before changing a ticket (see #169 for current verification and status).
+- **Next** · #170 commits a reviewed decision and routes later replies without moving history.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#169](https://github.com/decagondev/freshdesk-lite/issues/169) · Preview duplicate merges before changing a ticket
+
+- Show the proposed survivor and duplicate, participant lists, file visibility counts, timers and outstanding deliveries. Explain ownership, company, channel and audience conflicts. Bind each preview to its viewer and versions.
+- **Verification** · Compare command receipts, ticket versions and audit totals before and after replay. Test private documents, a stale version on either side, team restrictions, cross-workspace requests, uncertain email and a changed destination on mobile. See the linked PR for results.
+- This preview is read-only. Restore the prior build to remove it. Use related cases for incompatible pairs and resolve outstanding sends before review.
+- **Next** · #170 commits a reviewed decision and routes later replies without moving history.
 
 ## 2026-12-15 · [#168](https://github.com/decagondev/freshdesk-lite/issues/168) · Link related cases without sharing their histories
 
