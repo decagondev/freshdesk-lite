@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Invite signed-in requesters to rate a resolution (see #163 for current verification and status).
-- **Next** · #164 gives supervisors scoped satisfaction history and totals.
+- **Stage** · Restrict feedback history and counts to current supervisors (see #164 for current verification and status).
+- **Next** · #165 reports volume and workload by period and team.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#164](https://github.com/decagondev/freshdesk-lite/issues/164) · Restrict feedback history and counts to current supervisors
+
+- Show valid satisfaction counts by current team and paged rating history for administrators and scoped leads. Recheck ticket visibility and lead membership on every page. Mark earlier answers excluded when a request reopens.
+- **Verification** · Move a rated ticket between groups, retry a previous page and compare staff, requester and service feeds. Verify isolation, tied timestamps, invalidation and mobile review. BUG-041 records the local filename collision and separate passing mail and survey suites. See the linked PR for results.
+- Withdraw the supervisor view by restoring the previous build. Disabling surveys stops collection while preserving existing results. Previously viewed comments cannot be recalled.
+- **Next** · #165 reports volume and workload by period and team.
 
 ## 2026-12-15 · [#163](https://github.com/decagondev/freshdesk-lite/issues/163) · Invite signed-in requesters to rate a resolution
 

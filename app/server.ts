@@ -21,6 +21,7 @@ import { inbox } from "./inbox.ts";
 import { contactLinks } from "./contact-links.ts";
 import { fieldRoutes } from "./fields.ts";
 import { formRoutes } from "./forms.ts";
+import { feedbackRoutes } from "./feedback.ts";
 import { surveyRoutes } from "./surveys.ts";
 import { warningRoutes } from "./deadlines/warnings.ts";
 import { targetRoutes } from "./deadlines/target-routes.ts";
@@ -99,6 +100,7 @@ export function service(
     targetRoutes(routes, pool);
     warningRoutes(routes, pool);
     surveyRoutes(routes, pool);
+    feedbackRoutes(routes, pool);
     formRoutes(routes, pool);
     fieldRoutes(routes, pool);
     contactLinks(routes, pool);

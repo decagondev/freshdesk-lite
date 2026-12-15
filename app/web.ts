@@ -65,7 +65,7 @@ function layout(
      : '<span class="team">Local staging</span>'
  }</header>
  ${user?.role === "requester" ? '<nav aria-label="Requests"><a href="/">New request</a><a href="/?requests">My requests</a></nav>' : ""}
- ${user && user.role !== "requester" ? `<nav aria-label="Team"><a href="/">Inbox</a>${wide ? '<a href="/?contacts">Contacts</a>' : ""}${wide || user.staff_scope === "lead" ? '<a href="/?groups">Groups</a>' : ""}<a href="/?alerts">My alerts</a><a href="/?calls">Calls</a>${wide ? '<a href="/?editor">Articles</a>' : ""}<a href="/?library">Saved replies</a>${user.role === "admin" ? '<a href="/?mail">Mail operations</a><a href="/?documents">Documents</a><a href="/?workflow">Workflows</a><a href="/?access">Staff access</a><a href="/?rules">Routing rules</a><a href="/?connectors">Connectors</a>' : ""}</nav>` : ""}
+ ${user && user.role !== "requester" ? `<nav aria-label="Team"><a href="/">Inbox</a>${wide ? '<a href="/?contacts">Contacts</a>' : ""}${wide || user.staff_scope === "lead" ? '<a href="/?groups">Groups</a>' : ""}<a href="/?alerts">My alerts</a>${user.role === "admin" || user.staff_scope === "lead" ? '<a href="/?feedback">Feedback</a>' : ""}<a href="/?calls">Calls</a>${wide ? '<a href="/?editor">Articles</a>' : ""}<a href="/?library">Saved replies</a>${user.role === "admin" ? '<a href="/?mail">Mail operations</a><a href="/?documents">Documents</a><a href="/?workflow">Workflows</a><a href="/?access">Staff access</a><a href="/?rules">Routing rules</a><a href="/?connectors">Connectors</a>' : ""}</nav>` : ""}
  <main id="main"><p role="alert" id="warning" tabindex="-1"></p>
  <div id="screen">${content}</div></main></body></html>`;
 }
@@ -81,6 +81,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "groups.js",
     "staff-access.js",
     "alerts.js",
+    "feedback.js",
     "workflow.js",
     "calendar.js",
     "targets.js",

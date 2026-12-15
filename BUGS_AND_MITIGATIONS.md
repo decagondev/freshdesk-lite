@@ -48,6 +48,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-038 | 2026-12-14 / #154 | S3 | Workflow journey sometimes selected two matches for New status | [#154](https://github.com/decagondev/freshdesk-lite/issues/154) | Fixed | Match the complete control label | tests/journeys/statuses.test.ts |
 | BUG-039 | 2026-12-14 / #155 | S2 | Restricted inbox exceeded the one-second p95 limit | [#155](https://github.com/decagondev/freshdesk-lite/issues/155) | Fixed | Evaluate access once per distinct team and owner pair in the request snapshot | tests/service/access.test.ts and npm run pilot:w7 |
 | BUG-040 | 2026-12-14 / #157 | S2 | Publishing a target override returned a service error | [#157](https://github.com/decagondev/freshdesk-lite/issues/157) | Fixed | Encode the override list as JSON before writing it | tests/service/targets.test.ts and tests/journeys/targets.test.ts |
+| BUG-041 | 2026-12-15 / #164 | S3 | Survey test filename collided with the mail feedback suite | [#164](https://github.com/decagondev/freshdesk-lite/issues/164) | Fixed | Give survey results a separate filename and verify the original suite against main | tests/service/feedback.test.ts and tests/service/survey-results.test.ts |
+
+### BUG-041 · Survey test filename collided with the mail feedback suite
+
+During local development the new test temporarily replaced the existing bounce and complaint tests. The working tree review caught the collision before commit. Restored the mail suite unchanged and included both suites in the same verification run. Check destination filenames before creating new tests.
+
 
 ### BUG-040 · Publishing a target override returned a service error
 
@@ -251,7 +257,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-041 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-042 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 
