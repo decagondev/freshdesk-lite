@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Collect correctable feedback on assisted drafts (see #175 for current verification and status).
-- **Next** · Start #176 for classification suggestions with explicit confirmation.
+- **Stage** · Require review before applying a suggested classification (see #176 for current verification and status).
+- **Next** · Start #177 for reusable action previews.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#176](https://github.com/decagondev/freshdesk-lite/issues/176) · Require review before applying a suggested classification
+
+- Offer a simulated classification for one clear public option in an unanswered field. Bind the explanation and review to the agent, ticket and form. Confirm through the existing field validation and ticket history.
+- **Verification** · Check eleven labelled cases, private note isolation, invalid choices, retirement, cross-workspace access, replay and simultaneous editing. Preserve an unsent reply during mobile confirmation. BUG-047 corrects the fixture for note creation. See the linked PR for results.
+- Disable classification in Connectors to prevent preview and confirmation. Correct earlier choices through ordinary ticket edits. The local matcher recognises literal labels and can miss paraphrases.
+- **Next** · Start #177 for reusable action previews.
 
 ## 2026-12-15 · [#175](https://github.com/decagondev/freshdesk-lite/issues/175) · Collect correctable feedback on assisted drafts
 
