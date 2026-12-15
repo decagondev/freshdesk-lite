@@ -76,6 +76,9 @@ export async function reports() {
  <p id="workload"><strong>${total.volume} new · ${total.workload} active · ${total.unassigned} unassigned</strong></p>
  <p>New counts requests created during the period. Active counts those still open or pending. Unassigned means active with no individual owner, even if a team is set.</p>
  <p>Select a team, type or product to narrow all tables. Product uses a visible, filterable Product choice on the current type.</p></section>
+ <details class="panel spaced"><summary>Download aggregate CSV</summary>
+ <p>25 rows per page. The first page includes service outcomes in the All requests row. Refresh if the figures change.</p>
+ <div class="row">${Array.from({ length: result.pages }, (_, i) => `<a download href="/v1/agent/reports/export?${h(new URLSearchParams({ ...p, page: String(i + 1), revision: result.revision }).toString())}">Download page ${i + 1}</a>`).join("")}</div></details>
  ${outcomes(result.measures)}
  ${Object.keys(headings)
    .map((kind) => table(kind, p, rows))

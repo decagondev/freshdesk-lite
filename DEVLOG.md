@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Explain service outcomes and their denominators (see #166 for current verification and status).
-- **Next** · #167 adds paged downloads and scoped aggregate API access.
+- **Stage** · Export scoped aggregate reports in consistent pages (see #167 for current verification and status).
+- **Next** · Review #112 and begin #168 for case relationships.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-15 · [#167](https://github.com/decagondev/freshdesk-lite/issues/167) · Export scoped aggregate reports in consistent pages
+
+- Add 25-row CSV downloads and a separate aggregate reports permission for service identities. Reuse the dashboard query and verify both access and report revision for each page.
+- **Verification** · Compare a mobile browser download, headline counts and averages with the service API. Test formula-like labels, private comment exclusion, changing team membership, transfer, revoked credentials, isolation, page replay and disabling. See the linked PR for results.
+- Revoke the reporting identity or disable reporting. Existing read access grants no report permission. Downloaded files cannot be recalled. Keep the schema when withdrawing the application change.
+- **Next** · Review #112 and begin #168 for case relationships.
 
 ## 2026-12-15 · [#166](https://github.com/decagondev/freshdesk-lite/issues/166) · Explain service outcomes and their denominators
 
