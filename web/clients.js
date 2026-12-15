@@ -18,6 +18,7 @@ export async function clients() {
  <label>Ticket access<select name="team" required><option value="">Choose access</option>${data.groups.map((g) => `<option value="${g.id}">${h(g.name)}</option>`).join("")}<option value="all">Whole workspace</option></select></label>
  <fieldset><legend>Permissions</legend>${[
    ["read", "Read records"],
+   ["reports", "Read aggregate reports"],
    ["note", "Add private notes"],
    ["reply", "Propose public replies"],
  ]
@@ -76,7 +77,7 @@ export async function clients() {
     label: v.label,
     days: Number(v.days),
     group_id: v.team === "all" ? null : v.team,
-    scopes: ["read", "note", "reply"].filter((name) => v[name]),
+    scopes: ["read", "note", "reply", "reports"].filter((name) => v[name]),
   }));
   for (const row of data.clients.filter((r) => r.state !== "revoked")) {
     const target = { id: row.id, version: row.version };

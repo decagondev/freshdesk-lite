@@ -89,6 +89,7 @@ export async function actor(
         if (user.staff_scope === "lead")
           permitted.push(
             "/v1/agent/reports",
+            "/v1/agent/reports/export",
             "/v1/agent/feedback",
             "/v1/agent/groups",
             "/v1/agent/batch/preview",

@@ -1,6 +1,6 @@
 // Append to the same authorised ticket set as the intake counts.
 // Aggregate intervals separately so extra reply cycles never multiply ratings.
-export const outcomes = `, events AS (
+export const outcomes = `events AS (
  SELECT s.id,s.created_at,s.source,first_message.at AS requested,reply.at AS answered,
  changes.resolved,coalesce(changes.reopened,false) AS reopened,v.score,v.id AS invitation
  FROM selected s

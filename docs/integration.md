@@ -4,7 +4,7 @@ All examples use synthetic data on loopback. External provider activation remain
 
 ## Service identities
 
-In **Connectors → Service identities**, issue a named client and choose a specific team or explicitly select the whole workspace. Grant only the required permissions. Set a lifetime from 1 to 90 days. Read, note and reply are independent. A reply permission alone cannot send a message. To change scope, issue a replacement and revoke the original.
+In **Connectors → Service identities**, issue a named client and choose a specific team or explicitly select the whole workspace. Grant only the required permissions. Set a lifetime from 1 to 90 days. Read, note, reply and [aggregate reports](feedback.md#service-access) are independent. A reply permission alone cannot send a message. To change scope, issue a replacement and revoke the original.
 
 Copy the new value directly to the intended local test client and dismiss the display. Avoid pasting it in tickets, logs, screenshots or source files. The value is shown once on issue or rotation. If the response was lost, reload the list and rotate. A replay returns the existing management receipt without the value. Rotation invalidates the previous value immediately. Revocation removes the stored digest and is permanent. A retired group disables access. Usage shows the count and time of successful requests.
 

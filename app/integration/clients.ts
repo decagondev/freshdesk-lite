@@ -8,7 +8,7 @@ import { actor } from "../identity.ts";
 import { Problem, missing } from "../http.ts";
 import { audit } from "../audit.ts";
 
-const scope = z.enum(["read", "note", "reply"]);
+const scope = z.enum(["read", "note", "reply", "reports"]);
 type Scope = z.infer<typeof scope>;
 const days = z.number().int().min(1).max(90);
 const target = { id: z.uuid(), version: z.number().int().positive() };
@@ -19,7 +19,7 @@ const update = z.discriminatedUnion("action", [
     scopes: z
       .array(scope)
       .min(1)
-      .max(3)
+      .max(4)
       .refine((v) => new Set(v).size === v.length),
     days,
     group_id: z.uuid().nullable(),
