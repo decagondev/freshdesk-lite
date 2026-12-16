@@ -6,6 +6,7 @@ import { mailEvents } from "./mail/events.ts";
 import { notifications } from "./notifications.ts";
 import { mailReview } from "./mail/review.ts";
 import { classificationRoutes } from "./classify.ts";
+import { presence } from "./presence.ts";
 import { presets } from "./presets.ts";
 import { ratings } from "./ratings.ts";
 import { draftRoutes } from "./drafts.ts";
@@ -66,6 +67,7 @@ export function service(
   record: (entry: Diagnostic) => void = () => {},
   localMailKey?: Buffer,
   store?: ObjectStore,
+  presenceTime?: () => number,
 ) {
   const app = Fastify({
     genReqId: () => randomUUID(),
@@ -98,6 +100,7 @@ export function service(
     draftRoutes(routes, pool);
     ratings(routes, pool);
     presets(routes, pool);
+    presence(routes, pool, presenceTime);
     classificationRoutes(routes, pool);
     snippets(routes, pool);
     mailReview(routes, pool);

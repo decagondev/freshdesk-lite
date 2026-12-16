@@ -11,6 +11,7 @@ import {
   status,
 } from "./common.js";
 import { clocks, resolutions } from "./clocks.js";
+import { presenceHints } from "./presence.js";
 import { presetPanel } from "./presets.js";
 import { suggestChoice } from "./classify.js";
 import { proposals } from "./proposals.js";
@@ -221,6 +222,7 @@ export async function conversation(previous = {}, feedback = "") {
  <p id="feedback" tabindex="-1" role="status">${h(feedback)}</p>
  ${closed ? "<p>Closed · This history is read-only.</p>" : ""}${composer(t)}</section>${properties(t)}</div>`;
   if (t.source === "chat") availability($("#live"), t);
+  presenceHints(path, t.presence_enabled && !closed);
   caseHistory($(".properties"), t, path);
   caseLinks($(".properties"), path);
   mergePanel($(".properties"), t, path);
