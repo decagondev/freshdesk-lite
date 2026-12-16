@@ -59,6 +59,8 @@ import { ready } from "./database.ts";
 import { setupHttp } from "./http.ts";
 import { identity, type DeliverLogin } from "./identity.ts";
 
+export type CaseTools = { links?: boolean; merges?: boolean };
+
 export function service(
   pool: Pool,
   build: string,
@@ -69,6 +71,10 @@ export function service(
   localMailKey?: Buffer,
   store?: ObjectStore,
   presenceTime?: () => number,
+  cases: CaseTools = {
+    links: process.env.DESK_CASE_LINKS === "1",
+    merges: process.env.DESK_CASE_MERGES === "1",
+  },
 ) {
   const app = Fastify({
     genReqId: () => randomUUID(),
@@ -125,9 +131,11 @@ export function service(
     surveyRoutes(routes, pool);
     feedbackRoutes(routes, pool);
     reportRoutes(routes, pool);
-    linkRoutes(routes, pool);
-    previewRoutes(routes, pool);
-    mergeRoutes(routes, pool);
+    if (cases.links) linkRoutes(routes, pool);
+    if (cases.merges) {
+      previewRoutes(routes, pool);
+      mergeRoutes(routes, pool);
+    }
     formRoutes(routes, pool);
     fieldRoutes(routes, pool);
     contactLinks(routes, pool);

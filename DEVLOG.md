@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Route classified requests to eligible specialist teams (see #179 for current verification and status).
-- **Next** · Start #180 for the combined module, rollback and recovery rehearsal.
+- **Stage** · Rehearse W8 recovery and return to the basic desk (see #180 for current verification and status).
+- **Next** · Keep the four live checks open until approved mailbox, human review, integration and channel evidence is available.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-16 · [#180](https://github.com/decagondev/freshdesk-lite/issues/180) · Rehearse W8 recovery and return to the basic desk
+
+- Enable case links and duplicate review independently at startup. Rehearse 15 individual configurations with prerequisites and one combined desk. Restore each database in isolation and repeat the full portal journey with extensions off on the combined copy.
+- **Verification** · All 16 local recovery runs passed with 10,000 tickets and ten readers each. All 102 tables and the tracker sequence matched. The combined run preserved 27 clock intervals and the labelled report, cancelled four pending alerts and denied one queued tracker create without calling a provider. Restored inbox and timeline p95 were 236 ms and 132 ms. See the linked PR for results.
+- For rollback pause dispatch, withdraw the optional settings and restart with case commands off. Keep historical routing, approved merges and saved answers. The rehearsal uses synthetic data and cannot establish live delivery or reverse an external action.
+- **Next** · Keep the four live checks open until approved mailbox, human review, integration and channel evidence is available.
 
 ## 2026-12-16 · [#179](https://github.com/decagondev/freshdesk-lite/issues/179) · Route classified requests to eligible specialist teams
 

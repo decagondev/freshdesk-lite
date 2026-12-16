@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { staged } from "./session.ts";
-import { pairDesk } from "./case-pair.ts";
+import { pairDesk, caseStage } from "./case-pair.ts";
 import { files } from "./documents.ts";
 test("reverse requests converge, cycles are direct only and stale removal cannot cut a newer link", async (t) => {
-  const s = await staged(t),
+  const s = await caseStage(t, { links: true }),
     { post } = files(s);
   const {
     first: a,
@@ -78,7 +77,7 @@ test("reverse requests converge, cycles are direct only and stale removal cannot
   }
 });
 test("both sides must remain visible for reads, mutations and receipt replay", async (t) => {
-  const s = await staged(t);
+  const s = await caseStage(t, { links: true });
   const {
     first: a,
     second: b,

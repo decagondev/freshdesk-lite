@@ -55,6 +55,24 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-045 | 2026-12-15 / #174 | S3 | Guide controls duplicated existing browser selectors | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Fixed | Use a distinct preview class and an explicit excerpt action. | Conversation, insert, pilot and references browser journeys |
 | BUG-046 | 2026-12-15 / #174 | S2 | Hosted verification could not start | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Verified | Use the standard hosted runner on the public repository and require a passing check before merge. | PR #258 Quality and the local pilot |
 | BUG-047 | 2026-12-15 / #176 | S3 | Classification fixture rejected a successfully created note | [#176](https://github.com/decagondev/freshdesk-lite/issues/176) | Fixed | Check the note creation response against HTTP 201. | tests/service/classify.test.ts |
+| BUG-048 | 2026-12-16 / #180 | S2 | Case commands required a build rollback | [#180](https://github.com/decagondev/freshdesk-lite/issues/180) | Fixed | Gate relationship and merge routes separately at startup. | tests/service/optional.test.ts and npm run pilot:w8 |
+| BUG-049 | 2026-12-16 / #180 | S3 | Recovery fixture exhausted the sign-in limit | [#180](https://github.com/decagondev/freshdesk-lite/issues/180) | Fixed | Reuse each synthetic identity during fixture setup. | npm run pilot:w8 |
+| BUG-050 | 2026-12-16 / #180 | S3 | Rollback check rejected an expired invitation | [#180](https://github.com/decagondev/freshdesk-lite/issues/180) | Fixed | Separate survey cancellation from the unchanged answer history. | npm run pilot:w8 |
+
+### BUG-050 · Rollback check rejected an expired invitation
+
+Switching off surveys must invalidate outstanding invitations. Compare all fields before and after restore. After shutdown allow only the invalidation time of unanswered invitations to change and verify none remain active.
+
+
+### BUG-049 · Recovery fixture exhausted the sign-in limit
+
+Repeated helper logins exhausted the existing guard and returned HTTP 429 before ten independent sessions could start. Share setup sessions only. Keep separate reader sessions and the original service limits.
+
+
+### BUG-048 · Case commands required a build rollback
+
+The staff ticket offered both commands unconditionally. Reverting the whole build would also withdraw unrelated work. Check each route independently and keep existing merge history and reply destinations readable with both switches off.
+
 
 ### BUG-047 · Classification fixture rejected a successfully created note
 
@@ -293,7 +311,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-048 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-051 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

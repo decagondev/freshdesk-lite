@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { journey } from "./browser.ts";
 import { pairDesk } from "../service/case-pair.ts";
 test("supervisor commits a reviewed merge and the signed-in requester can reply on the old link", async (t) => {
-  const s = await journey(t),
+  const s = await journey(t, undefined, { merges: true }),
     { first: a, second: b } = await pairDesk(s);
   const staff = await s.browser.newPage();
   await s.signIn(staff, "admin");

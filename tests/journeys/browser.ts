@@ -1,11 +1,18 @@
 import { chromium, expect, type Page } from "@playwright/test";
 import type { TestContext } from "node:test";
+import type { CaseTools } from "../../app/server.ts";
 import { staged } from "../service/session.ts";
 
-export async function journey(t: TestContext, engine = chromium) {
+export async function journey(
+  t: TestContext,
+  engine = chromium,
+  cases: CaseTools = {},
+  existing?: Awaited<ReturnType<typeof staged>>,
+) {
   const browser = await engine.launch();
   t.after(() => browser.close());
-  const service = await staged(t);
+  const service =
+    existing ?? (await staged(t, undefined, undefined, undefined, cases));
   const base = await service.app.listen({ host: "127.0.0.1", port: 0 });
   async function signIn(
     page: Page,

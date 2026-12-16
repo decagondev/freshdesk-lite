@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { files } from "./documents.ts";
-import type { staged } from "./session.ts";
+import type { TestContext } from "node:test";
+import type { CaseTools } from "../../app/server.ts";
+import { staged } from "./session.ts";
+export function caseStage(t: TestContext, tools: CaseTools) {
+  return staged(t, undefined, undefined, undefined, tools);
+}
 export async function pairDesk(s: Awaited<ReturnType<typeof staged>>) {
   const { post } = files(s);
   const agent = await s.login("agent"),

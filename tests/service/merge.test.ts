@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { staged } from "./session.ts";
-import { pairDesk } from "./case-pair.ts";
+import { pairDesk, caseStage } from "./case-pair.ts";
 import { files } from "./documents.ts";
 import { emailTicket } from "./email.ts";
 import { mailbox } from "../../app/mail/provider.ts";
 import { threadNext } from "../../app/mail/threading.ts";
 
 test("concurrent merges, receipt recovery, privacy, report exclusion and customer replay through an old link", async (t) => {
-  const s = await staged(t);
+  const s = await caseStage(t, { merges: true });
   const { call, db } = s,
     { post, configure, upload } = files(s);
   const {
@@ -113,7 +112,7 @@ test("concurrent merges, receipt recovery, privacy, report exclusion and custome
   assert.equal((await call("GET", path(a.id), agent)).statusCode, 404);
 });
 test("preview changes outside ticket versions block commitment and archiving retires survey and pending actions", async (t) => {
-  const s = await staged(t);
+  const s = await caseStage(t, { merges: true });
   const { call, db } = s,
     { post } = files(s);
   const { first: a, second: b, path, admin } = await pairDesk(s);
@@ -162,7 +161,7 @@ test("preview changes outside ticket versions block commitment and archiving ret
   );
 });
 test("inbound replies using old or combined mail references land once on the survivor", async (t) => {
-  const s = await staged(t);
+  const s = await caseStage(t, { merges: true });
   const { db, call } = s;
   const admin = await s.login("admin");
   const address = "maya@north.example";
