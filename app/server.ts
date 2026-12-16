@@ -7,6 +7,7 @@ import { notifications } from "./notifications.ts";
 import { mailReview } from "./mail/review.ts";
 import { classificationRoutes } from "./classify.ts";
 import { presence } from "./presence.ts";
+import { capabilityRoutes } from "./capabilities.ts";
 import { presets } from "./presets.ts";
 import { ratings } from "./ratings.ts";
 import { draftRoutes } from "./drafts.ts";
@@ -88,6 +89,7 @@ export function service(
     internal(routes, pool);
     references(routes, pool);
     routing(routes, pool);
+    capabilityRoutes(routes, pool);
     connectors(routes, pool);
     clientRoutes(routes, pool);
     readRoutes(routes, pool, store);
