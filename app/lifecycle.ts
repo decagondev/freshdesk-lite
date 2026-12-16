@@ -118,6 +118,7 @@ export async function setProperties(
   ctx: Command,
   row: Ticket,
   patch: z.infer<typeof properties>,
+  mode: "ordinary" | "preset" = "ordinary",
 ) {
   const { c, user, trace } = ctx;
   const w = user.workspace_id;
@@ -212,12 +213,21 @@ export async function setProperties(
     await alertStaff(ctx, row.id, ticket.version, "assigned");
   if (
     before.status !== after.status &&
-    (before.status === "resolved" || after.status === "resolved")
+    (before.status === "resolved" ||
+      (mode === "ordinary" && after.status === "resolved"))
   )
     await surveyTransition(ctx, row.id, ticket.version, after.status);
-  if (before.status !== "resolved" && after.status === "resolved")
+  if (
+    mode === "ordinary" &&
+    before.status !== "resolved" &&
+    after.status === "resolved"
+  )
     await notifyCustomer(ctx, row.id, ticket.version, "resolved");
-  if (before.priority !== "urgent" && after.priority === "urgent")
+  if (
+    mode === "ordinary" &&
+    before.priority !== "urgent" &&
+    after.priority === "urgent"
+  )
     await enqueueSlack(c, w, row.id);
   if (before.status !== after.status) await planWaiting(c, w, ticket);
   await audit(c, trace, w, user.id, "ticket.updated", row.id);

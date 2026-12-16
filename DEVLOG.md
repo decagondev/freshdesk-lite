@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Require review before applying a suggested classification (see #176 for current verification and status).
-- **Next** · Start #177 for reusable action previews.
+- **Stage** · Preview team presets before applying ticket changes (see #177 for current verification and status).
+- **Next** · Start #178 for short-lived staff collision hints.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-16 · [#177](https://github.com/decagondev/freshdesk-lite/issues/177) · Preview team presets before applying ticket changes
+
+- Let leads prepare scoped status, priority, structured field and shared reply actions. Rehearse the transition in a savepoint. Confirm the reviewed changes with a ten-minute expiry and keep the reply editable.
+- **Verification** · Exercise missing resolution fields, lead removal, changed templates, cross-workspace access and duplicate application. Check that mail, customer notices, survey invitations and urgent alerts stay empty. Preserve existing mobile reply text. See the linked PR for results.
+- Archive a preset or disable the module. Manual corrections use normal ticket rules. Clocks and independent waiting rules still apply. A browser interruption can lose unsent text.
+- **Next** · Start #178 for short-lived staff collision hints.
 
 ## 2026-12-15 · [#176](https://github.com/decagondev/freshdesk-lite/issues/176) · Require review before applying a suggested classification
 

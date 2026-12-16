@@ -1,3 +1,4 @@
+import { presetSettings } from "./presets.js";
 import { classificationSettings } from "./classify.js";
 import { configureRatings } from "./ratings.js";
 import { $, api, h, notice, retryKey, date } from "./common.js";
@@ -29,6 +30,7 @@ export async function connectors() {
  <section class="panel spaced"><h2>Jira · simulated engineering tracker</h2>
  <p>Link ENG-1 or create an issue from a reviewed summary. Existing GitHub links stay separate.</p>
  ${button("jira", "jira", jira ? "Disable Jira" : "Enable Jira")}</section>
+ <section class="panel spaced" id="preset-settings"></section>
  <section class="panel spaced" id="classification-settings"></section>
  <section class="panel spaced" id="rating-settings"></section>
  <h2>Delivery review and recent history</h2><p class="hint">Up to 100 events, review first. Replaying keeps the original event ID.</p>
@@ -48,6 +50,7 @@ export async function connectors() {
  }`;
   await configureRatings($("#rating-settings"));
   await classificationSettings($("#classification-settings"));
+  await presetSettings($("#preset-settings"));
   const key = retryKey();
   root.onclick = async (e) => {
     const button = e.target.closest("[data-action]");

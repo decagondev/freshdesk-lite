@@ -35,6 +35,29 @@ const operation = z.discriminatedUnion("action", [
   edit.extend({ action: z.literal("archive") }).strict(),
 ]);
 
+export function renderSnippet(
+  row: { requester: string | null; number: number; body: string },
+  user: { name: string },
+) {
+  const values = {
+    number: String(row.number),
+    requester: row.requester as string | null,
+    agent: user.name,
+  };
+  const text = String(row.body).replace(
+    placeholders,
+    (_, key: keyof typeof values) => {
+      const value = values[key]?.trim();
+      if (!value)
+        throw new Problem(
+          422,
+          "Missing " + key + " name. Choose a different saved reply.",
+        );
+      return value;
+    },
+  );
+  return text;
+}
 export function snippets(app: FastifyInstance, db: Pool) {
   app.get("/v1/agent/snippets", async (req) => {
     const user = await actor(db, req, ["agent", "admin"]);
@@ -63,23 +86,7 @@ export function snippets(app: FastifyInstance, db: Pool) {
       [user.workspace_id, ticket, snippet, user.id],
     );
     if (!row) missing();
-    const values = {
-      number: String(row.number),
-      requester: row.requester as string | null,
-      agent: user.name,
-    };
-    const text = String(row.body).replace(
-      placeholders,
-      (_, key: keyof typeof values) => {
-        const value = values[key]?.trim();
-        if (!value)
-          throw new Problem(
-            422,
-            "Missing " + key + " name. Choose a different saved reply.",
-          );
-        return value;
-      },
-    );
+    const text = renderSnippet(row, user);
     return { text, version: row.version };
   });
   app.post("/v1/agent/snippets", async (req) => {
