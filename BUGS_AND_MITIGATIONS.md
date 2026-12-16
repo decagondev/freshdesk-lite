@@ -54,6 +54,12 @@ Add a row at discovery and a detail section for each investigation. Infrastructu
 | BUG-044 | 2026-12-15 / #172 | S3 | Tracker action types prevented the review handler from compiling | [#172](https://github.com/decagondev/freshdesk-lite/issues/172) | Fixed | Distinguish status commands by their required sequence property | tests/service/tracker-sync.test.ts and npm run types |
 | BUG-045 | 2026-12-15 / #174 | S3 | Guide controls duplicated existing browser selectors | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Fixed | Use a distinct preview class and an explicit excerpt action. | Conversation, insert, pilot and references browser journeys |
 | BUG-046 | 2026-12-15 / #174 | S2 | Hosted verification could not start | [#174](https://github.com/decagondev/freshdesk-lite/issues/174) | Verified | Use the standard hosted runner on the public repository and require a passing check before merge. | PR #258 Quality and the local pilot |
+| BUG-047 | 2026-12-15 / #176 | S3 | Classification fixture rejected a successfully created note | [#176](https://github.com/decagondev/freshdesk-lite/issues/176) | Fixed | Check the note creation response against HTTP 201. | tests/service/classify.test.ts |
+
+### BUG-047 · Classification fixture rejected a successfully created note
+
+The classification isolation test stopped after inserting its private marker because it expected a read response. The ticket API returns Created. Check the documented result and continue through the abstention and empty answer assertions.
+
 
 ### BUG-046 · Hosted verification could not start
 
@@ -287,7 +293,7 @@ The [first push](https://github.com/decagondev/freshdesk-lite/actions/runs/49168
 
 The first two commits included a working lab, research and test infrastructure. The board captured only planned production work, so it showed zero completed work despite passing tests. The original commits remain intact. Ten retrospective issues link the evidence and 19 production stories describe their remaining scope. Future work starts with a native child issue and a board check. A PR check catches branch mismatches and missing issue metadata. The project status check runs locally because the CI identity lacks user project access. Reconcile drift against commits and tests before changing statuses.
 
-Use BUG-047 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
+Use BUG-048 onward. States are reported, reproduced, contained, fixed, verified and reopened. **S0** covers private disclosure, unintended external sends or data loss. Pause the affected path immediately. **S1** blocks core intake or replies. **S2** has a workaround. **S3** is minor. Assign a responder at triage. For S0 and S1 record scope, timeline and the release decision.
 
 ### Investigation template
 

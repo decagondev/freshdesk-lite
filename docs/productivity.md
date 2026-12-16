@@ -21,3 +21,10 @@ An administrator can choose Off (the default), Local only or Local and simulated
 An edit creates a new version. Replaying an earlier save leaves the current version in place. The simulated receipt contains only suggestion ID, version, rating and reason. Use the highest version per suggestion. No free text, identity, ticket ID or article content enters that event. There is no network delivery or backlog. Turning feedback off hides past ratings and blocks writes and retries. Re-enabling retains history without sending ratings made in local-only mode.
 
 Run both `ratings.test.ts` suites to check scoped access, simultaneous edits, retries, mobile corrections and the exact event shape.
+## Classification review · #176
+
+Turn on Classification suggestions in Connectors. On a typed request, select Suggest classification. The local matcher sees the last public requester message and eligible public options for unanswered fields. It looks for one complete option label of at least three characters after normalising words. Dependent options need an existing matching parent. A restricted subject or message, ambiguity, common negations and messages over 600 characters lead to manual review. The matcher has no access to replies from other staff or private notes. It cannot infer synonyms or reliably interpret all negations.
+
+Review the field, choice and explanation. Save pending detail edits first. Confirm within 15 minutes. The service checks the actor, workspace, ticket and form versions and repeats the match under lock before the ordinary field update. A changed form, invalid value or concurrent edit requires another preview. Replies and notes remain separate. Disable classification to block new previews and confirmations. Previous answers stay in ticket history and can be corrected manually.
+
+The eleven labelled inputs in [classification.json](../evals/classification.json) map text to a choice key or abstention reason. Run the `classify.test.ts` suites to check the labels, private marker, actor isolation, malformed proposals, retired choices and competing updates.

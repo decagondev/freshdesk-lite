@@ -5,6 +5,7 @@ import { mailboxes } from "./mail/mailboxes.ts";
 import { mailEvents } from "./mail/events.ts";
 import { notifications } from "./notifications.ts";
 import { mailReview } from "./mail/review.ts";
+import { classificationRoutes } from "./classify.ts";
 import { ratings } from "./ratings.ts";
 import { draftRoutes } from "./drafts.ts";
 import { evidenceRoutes } from "./evidence.ts";
@@ -95,6 +96,7 @@ export function service(
     evidenceRoutes(routes, pool);
     draftRoutes(routes, pool);
     ratings(routes, pool);
+    classificationRoutes(routes, pool);
     snippets(routes, pool);
     mailReview(routes, pool);
     mailboxes(routes, pool);
