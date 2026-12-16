@@ -14,6 +14,7 @@ export async function staged(
   t: TestContext,
   store?: ObjectStore,
   restored?: Pool,
+  presenceTime?: () => number,
 ) {
   const files = new Map<string, Buffer>();
   store ??= {
@@ -46,6 +47,7 @@ export async function staged(
     (entry) => records.push(entry),
     localMailKey,
     store,
+    presenceTime,
   );
   t.after(() => app.close());
   function call(

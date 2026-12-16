@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Preview team presets before applying ticket changes (see #177 for current verification and status).
-- **Next** · Start #178 for short-lived staff collision hints.
+- **Stage** · Show temporary staff collision hints (see #178 for current verification and status).
+- **Next** · Start #179 for routing by classification and team capability.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-16 · [#178](https://github.com/decagondev/freshdesk-lite/issues/178) · Show temporary staff collision hints
+
+- Display colleagues viewing or composing on an accessible ticket. Combine duplicate tabs and expire hints using server time. Keep text out of presence updates and keep ticket version checks independent.
+- **Verification** · Use a simulated clock to verify expiry, out-of-order updates and revoked membership. Disconnect and reconnect a staff browser, then drop presence requests and verify a stale send leaves the draft intact. See the linked PR for results.
+- Disable the module or restart the local service to clear volatile hints. Brief stale indicators are possible. This single-service simulation does not coordinate a distributed fleet.
+- **Next** · Start #179 for routing by classification and team capability.
 
 ## 2026-12-16 · [#177](https://github.com/decagondev/freshdesk-lite/issues/177) · Preview team presets before applying ticket changes
 
