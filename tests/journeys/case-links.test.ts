@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { journey } from "./browser.ts";
 import { pairDesk } from "../service/case-pair.ts";
 test("staff can follow, remove and re-add a relationship without mixing conversations", async (t) => {
-  const s = await journey(t);
+  const s = await journey(t, undefined, { links: true });
   const { first, second } = await pairDesk(s);
   const page = await s.browser.newPage({
     viewport: { width: 380, height: 810 },

@@ -229,8 +229,8 @@ export async function conversation(previous = {}, feedback = "") {
   if (t.source === "chat") availability($("#live"), t);
   presenceHints(path, t.presence_enabled && !closed);
   caseHistory($(".properties"), t, path);
-  caseLinks($(".properties"), path);
-  mergePanel($(".properties"), t, path);
+  if (t.links_enabled) caseLinks($(".properties"), path);
+  if (t.merges_enabled) mergePanel($(".properties"), t, path);
   escalation(t, path);
   tracker(t, path);
   const props = $("#properties");

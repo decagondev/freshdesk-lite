@@ -1,13 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { staged } from "./session.ts";
-import { pairDesk } from "./case-pair.ts";
+import { pairDesk, caseStage } from "./case-pair.ts";
 import { files } from "./documents.ts";
 import { enable } from "./targets.ts";
 import { emailTicket } from "./email.ts";
 
 test("preview is read only and shows current participants, clocks and separate file visibility", async (t) => {
-  const s = await staged(t);
+  const s = await caseStage(t, { merges: true });
   const { db, call, login } = s;
   const { configure, upload, post } = files(s);
   const { admin, customer, agent, path, first } = await pairDesk(s);
@@ -81,7 +80,7 @@ test("preview is read only and shows current participants, clocks and separate f
   assert.equal((await preview()).statusCode, 404);
 });
 test("different requesters, extra recipients and unresolved mail prevent merging", async (t) => {
-  const s = await staged(t);
+  const s = await caseStage(t, { merges: true });
   const { call, db } = s;
   const { path, first, agent } = await pairDesk(s);
   const a = await emailTicket(db);

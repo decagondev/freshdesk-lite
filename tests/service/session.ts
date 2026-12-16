@@ -5,7 +5,7 @@ import type { Diagnostic } from "../../app/diagnostics.ts";
 import type { TestContext } from "node:test";
 import { strict as assert } from "node:assert";
 import { empty } from "./fixture.ts";
-import { service } from "../../app/server.ts";
+import { service, type CaseTools } from "../../app/server.ts";
 import { migrate } from "../../app/database.ts";
 import { seed } from "../../ops/seed.ts";
 import type { LoginMail } from "../../app/identity.ts";
@@ -15,6 +15,7 @@ export async function staged(
   store?: ObjectStore,
   restored?: Pool,
   presenceTime?: () => number,
+  cases: CaseTools = {},
 ) {
   const files = new Map<string, Buffer>();
   store ??= {
@@ -48,6 +49,7 @@ export async function staged(
     localMailKey,
     store,
     presenceTime,
+    cases,
   );
   t.after(() => app.close());
   function call(

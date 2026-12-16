@@ -125,6 +125,17 @@ export function timelines(app: FastifyInstance, db: Pool) {
         user.workspace_id,
         ticket.requester_id,
       );
-    return { ...ticket, transitions: allowed[ticket.status as Status] };
+    return {
+      ...ticket,
+      transitions: allowed[ticket.status as Status],
+      links_enabled: app.hasRoute({
+        method: "POST",
+        url: "/v1/agent/tickets/:id/links",
+      }),
+      merges_enabled: app.hasRoute({
+        method: "POST",
+        url: "/v1/agent/tickets/:id/merge",
+      }),
+    };
   });
 }

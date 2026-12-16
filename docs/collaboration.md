@@ -1,5 +1,9 @@
 # Case collaboration
 
+## Enable or withdraw case tools
+
+Both tools start off. Set `DESK_CASE_LINKS=1` for relationships or `DESK_CASE_MERGES=1` for duplicate review and confirmation in the service environment. Restart the service and reload the ticket. Each setting affects all workspaces served by that process. Only the exact value `1` enables a tool. Clear the relevant setting and restart to remove its staff controls and command routes. Retain the schema and the merge ledger so old portal and email replies still reach the surviving ticket. See the [rollback rehearsal](optional-recovery.md).
+
 ## Link related requests
 
 Open **Related requests** on a staff ticket. Enter the other ticket number in this workspace and a short reason. Keep the reason free of private details. Follow the resulting link to open the other conversation. To undo it from either side, expand **Remove link**, give a reason and select **Remove relationship**.
@@ -8,7 +12,7 @@ A relationship is visible only to staff who can currently read both tickets. Eve
 
 - A self-link is rejected. Linking A to B and B to A produces one pair. A different reason requires review of the existing link.
 - Direct links can form a triangle. A link from A to B and a link from B to C never imply that A can see C.
-- Removal keeps the reference, actor, times and reasons in the audit history. A later link gets a new reference so an old removal cannot undo it. Withdrawing the feature requires restoring the previous application build and keeping the history table.
+- Removal keeps the reference, actor, times and reasons in the audit history. A later link gets a new reference so an old removal cannot undo it. Withdrawing the feature hides relationships and keeps the history table.
 
 Staff use `GET /v1/agent/tickets/:id/links` to list visible links. POST to the same endpoint with an idempotency key, an action of `link` or `unlink`, the other ticket's number and the reason. Unlink requires the current relationship reference. The [service checks](../tests/service/case-links.test.ts) cover reverse requests, cycles and permission changes. The [mobile journey](../tests/journeys/case-links.test.ts) follows the relationship in both directions.
 ## Review a duplicate
@@ -21,7 +25,7 @@ Review the two requesters, additional mail participants, ownership, company, ser
 - The supported pairs are two portal tickets or two email tickets using the same mailbox. Closed history stays read-only.
 - Resolve outstanding sends, delivery uncertainty, integration jobs and pending proposals before another preview. A reviewed email envelope remains immutable.
 
-`POST /v1/agent/tickets/:id/merge-preview` takes the current ticket version, the other ticket number and optionally the expected other version. The response binds the review to the staff member, workspace and observed facts. A stale version requires refresh. To withdraw preview, restore the prior application. No data migration is needed. See the [service checks](../tests/service/merge-preview.test.ts) and [mobile review](../tests/journeys/merge-preview.test.ts).
+`POST /v1/agent/tickets/:id/merge-preview` takes the current ticket version, the other ticket number and optionally the expected other version. The response binds the review to the staff member, workspace and observed facts. A stale version requires refresh. Disabling merges withdraws preview and confirmation together. See the [service checks](../tests/service/merge-preview.test.ts) and [mobile review](../tests/journeys/merge-preview.test.ts).
 ## Commit a reviewed merge
 
 An administrator or scoped lead with access to both tickets runs the preview, records the reason and confirms both audiences before selecting **Merge into**. A merge is a permanent routing decision. Use a reversible relationship when uncertain. The server locks both tickets in a consistent order, repeats the checks and rejects any changed review. A survivor that already receives merged replies cannot itself become a duplicate.

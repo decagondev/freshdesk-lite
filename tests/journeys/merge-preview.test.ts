@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { journey } from "./browser.ts";
 import { pairDesk } from "../service/case-pair.ts";
 test("duplicate review names both cases and clears a stale preview before changing destination", async (t) => {
-  const s = await journey(t);
+  const s = await journey(t, undefined, { merges: true });
   const { first, second } = await pairDesk(s);
   const page = await s.browser.newPage({
     viewport: { width: 380, height: 820 },
