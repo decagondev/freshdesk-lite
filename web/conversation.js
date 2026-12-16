@@ -11,6 +11,7 @@ import {
   status,
 } from "./common.js";
 import { clocks, resolutions } from "./clocks.js";
+import { presetPanel } from "./presets.js";
 import { suggestChoice } from "./classify.js";
 import { proposals } from "./proposals.js";
 import { classification, answerHistory, edits, restore } from "./answers.js";
@@ -348,11 +349,21 @@ export async function conversation(previous = {}, feedback = "") {
     for (const m of modes) edits[m] = field($("#" + m), "body").value;
     return edits;
   }
-  async function applyReviewed(perform, message) {
+  async function applyReviewed(perform, message, text = "") {
     if (busy) return;
     const pending = preserve();
     if (Object.keys(pending.properties).length)
       throw Error("Save your edits to request details before applying.");
+    if (text) {
+      if (draft.readOnly || draft.disabled || t.source === "phone")
+        throw Error(
+          "Reply unavailable. Choose a preset without a saved reply.",
+        );
+      pending.replies = [pending.replies, text].filter(Boolean).join("\n\n");
+      if (pending.replies.length > draft.maxLength)
+        throw Error("Shorten your draft before applying.");
+      pending.mode = "replies";
+    }
     busy = true;
     root.inert = true;
     try {
@@ -363,6 +374,10 @@ export async function conversation(previous = {}, feedback = "") {
       busy = false;
     }
   }
+  if (t.presets_enabled)
+    presetPanel($(".properties"), t, path, applyReviewed).catch((e) =>
+      notice(e.message),
+    );
   if (t.classification_enabled && t.type_id)
     suggestChoice($(".properties"), t, path, applyReviewed);
   proposals(t, path, async (perform) => {
