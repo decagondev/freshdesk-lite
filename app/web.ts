@@ -117,6 +117,7 @@ export function web(app: FastifyInstance, pool: Pool) {
     "presence.js",
     "classify.js",
     "routing.js",
+    "capabilities.js",
     "connectors.js",
     "clients.js",
     "subscriptions.js",

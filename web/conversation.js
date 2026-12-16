@@ -89,9 +89,14 @@ function initialRoute(r) {
     disabled: "Manual triage · routing off",
     no_match: "Manual triage · no matching rule",
     matched: rule,
-    inactive_target: rule + " · inactive assignee",
+    inactive_target:
+      rule +
+      " · " +
+      (r.specialist?.fallback
+        ? "Manual triage · " + r.specialist.fallback
+        : "inactive assignee"),
   }[r.reason];
-  return `<p class="hint" id="initial-route">At creation · v${r.version}<br>${h(reason)}<br>${h(r.assignee || "Unassigned")} · ${h(r.priority)} priority</p>`;
+  return `<p class="hint" id="initial-route">At creation · v${r.version}<br>${h(reason)}${r.specialist?.team ? "<br>" + h([r.specialist.product, r.specialist.module, r.specialist.team, r.specialist.skill].filter(Boolean).join(" · ")) : ""}<br>${h(r.assignee || "Unassigned")} · ${h(r.priority)} priority</p>`;
 }
 function statusOptions(t) {
   const targets = [t.status, ...t.transitions];

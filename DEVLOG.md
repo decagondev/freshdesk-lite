@@ -4,10 +4,17 @@ Keep newest entries first. Update at each meaningful merge, decision, incident a
 
 ## Current handover
 
-- **Stage** · Show temporary staff collision hints (see #178 for current verification and status).
-- **Next** · Start #179 for routing by classification and team capability.
+- **Stage** · Route classified requests to eligible specialist teams (see #179 for current verification and status).
+- **Next** · Start #180 for the combined module, rollback and recovery rehearsal.
 - **Scope** · Local staging and simulated providers. Live verification stays open pending real evidence.
 - **Open decisions** · Pilot owner, hosting region, identity provider, retention and restore targets, test domain control and spend limits. Confirm before live data or external sends.
+
+## 2026-12-16 · [#179](https://github.com/decagondev/freshdesk-lite/issues/179) · Route classified requests to eligible specialist teams
+
+- Extend first-match creation rules with a public product and optional module, group capability and eligible owner. Explain the initial decision and stop for manual triage if the selected target becomes unavailable.
+- **Verification** · Compare the dry run and saved assignment across overlapping rules, removed skills, retired options and replay after manual reassignment. Test workspace boundaries, hidden field redaction and mobile configuration. See the linked PR for results.
+- Disable specialist rules to keep ordinary routing. Existing decisions remain unchanged. Group skills are shared and automatic selection favours a lead by stable order without load balancing.
+- **Next** · Start #180 for the combined module, rollback and recovery rehearsal.
 
 ## 2026-12-16 · [#178](https://github.com/decagondev/freshdesk-lite/issues/178) · Show temporary staff collision hints
 

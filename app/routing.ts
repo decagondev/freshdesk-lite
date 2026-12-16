@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { actor } from "./identity.ts";
+import { eligible, specialist, sampleAnswers } from "./capabilities.ts";
 import { priority } from "./lifecycle.ts";
 import { Problem } from "./http.ts";
 import { command } from "./commands.ts";
@@ -22,19 +23,34 @@ const rule = z
     contains: literal.nullable(),
     assignee: z.uuid().nullable(),
     priority: priority.nullable(),
+    specialist: specialist.optional(),
   })
   .strict()
-  .refine((r) => !!(r.contains || r.mailbox) && !!(r.assignee || r.priority));
+  .refine(
+    (r) =>
+      !!r.specialist ||
+      (!!(r.contains || r.mailbox) && !!(r.assignee || r.priority)),
+  );
 export const configuration = z
   .object({ enabled: z.boolean(), rules: z.array(rule).max(20) })
   .strict();
 export type Routing = z.infer<typeof configuration>;
-type Sample = { mailbox: string | null; subject: string };
+type Sample = {
+  mailbox: string | null;
+  subject: string;
+  answers?: Record<string, string>;
+};
 export function evaluate(config: Routing, sample: Sample) {
   if (!config.enabled) return { reason: "disabled" as const };
   const index = config.rules.findIndex(
     (r) =>
       r.enabled &&
+      (!r.specialist ||
+        (sample.answers?.[r.specialist.product.field] ===
+          r.specialist.product.key &&
+          (!r.specialist.module ||
+            sample.answers?.[r.specialist.module.field] ===
+              r.specialist.module.key))) &&
       (!r.mailbox || r.mailbox === sample.mailbox?.toLowerCase()) &&
       (!r.contains ||
         sample.subject.toLowerCase().includes(r.contains.toLowerCase())),
@@ -47,6 +63,31 @@ export function evaluate(config: Routing, sample: Sample) {
     name: match.name,
     conditions: { mailbox: match.mailbox, contains: match.contains },
     action: { assignee: match.assignee, priority: match.priority },
+  };
+}
+export async function decide(
+  db: Pool | PoolClient,
+  w: string,
+  config: Routing,
+  sample: Sample,
+  lock = false,
+) {
+  const decision = evaluate(config, sample);
+  if (decision.reason !== "matched") return decision;
+  const rule = config.rules[decision.position - 1];
+  if (!rule.specialist) return { ...decision, specialist: undefined };
+  const target = await eligible(db, w, rule.specialist, rule.assignee, lock);
+  if (target.fallback)
+    return {
+      ...decision,
+      reason: "inactive_target" as const,
+      specialist: target,
+      action: { assignee: null, priority: null },
+    };
+  return {
+    ...decision,
+    specialist: target,
+    action: { ...decision.action, assignee: target.assignee },
   };
 }
 export async function currentRouting(db: Pool | PoolClient, w: string) {
@@ -76,7 +117,18 @@ async function validate(
   config: Routing,
   lock = false,
 ) {
-  const ids = config.rules.flatMap((r) => (r.assignee ? [r.assignee] : []));
+  for (const r of config.rules)
+    if (lock && config.enabled && r.enabled && r.specialist) {
+      const target = await eligible(db, w, r.specialist, r.assignee, true);
+      if (target.fallback)
+        throw new Problem(
+          422,
+          target.fallback + ". Review specialist routing.",
+        );
+    }
+  const ids = config.rules
+    .filter((r) => !r.specialist)
+    .flatMap((r) => (r.assignee ? [r.assignee] : []));
   if (ids.length && !(await activeStaff(db, w, ids, lock)))
     throw new Problem(
       422,
@@ -98,13 +150,14 @@ export function routing(app: FastifyInstance, db: Pool) {
           .object({
             subject: z.string().trim().min(1).max(160),
             mailbox: address,
+            answers: sampleAnswers.optional(),
           })
           .strict(),
       })
       .strict()
       .parse(req.body);
     await validate(db, user.workspace_id, config);
-    return evaluate(config, sample);
+    return decide(db, user.workspace_id, config, sample);
   });
   app.post(path, async (req) => {
     const input = z

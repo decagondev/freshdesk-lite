@@ -84,8 +84,11 @@ export function timelines(app: FastifyInstance, db: Pool) {
    EXISTS(SELECT 1 FROM connector_destinations d WHERE d.workspace_id=t.workspace_id AND d.destination='github' AND d.state='active') AS engineering,
    (SELECT json_build_object('state',e.state,'url',e.issue_url,'at',e.updated_at)
     FROM escalations e WHERE (e.workspace_id,e.ticket_id)=(t.workspace_id,t.id)) AS escalation,
-   (SELECT json_build_object('version',coalesce(d.version,0),'position',d.position,'reason',d.reason,
-     'name',v.rules->(d.position-1)->>'name','priority',d.priority,'assignee',s.name,'assignee_id',d.assignee_id)
+   (SELECT jsonb_build_object('version',coalesce(d.version,0),'position',d.position,'reason',d.reason,
+     'name',v.rules->(d.position-1)->>'name','priority',d.priority,'assignee',s.name,'assignee_id',d.assignee_id)||CASE WHEN d.specialist IS NOT NULL THEN jsonb_build_object('specialist',
+     CASE WHEN EXISTS(SELECT 1 FROM ticket_fields rf WHERE rf.workspace_id=d.workspace_id AND rf.definition->>'visibility'='hidden'
+       AND rf.id::text IN (v.rules->(d.position-1)->'specialist'->'product'->>'field',v.rules->(d.position-1)->'specialist'->'module'->>'field'))
+       THEN d.specialist-'product'-'module' ELSE d.specialist END) ELSE '{}'::jsonb END
     FROM routing_decisions d LEFT JOIN routing_versions v ON (v.workspace_id,v.version)=(d.workspace_id,d.version)
     LEFT JOIN members s ON (s.workspace_id,s.id)=(d.workspace_id,d.assignee_id)
     WHERE (d.workspace_id,d.ticket_id)=(t.workspace_id,t.id)) AS routing,

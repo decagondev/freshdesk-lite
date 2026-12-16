@@ -1,3 +1,4 @@
+import { capabilityEditor } from "./capabilities.js";
 import { $, h, api, retryKey, notice } from "./common.js";
 import { priorities, options } from "./inbox.js";
 const describe = (result, staff) => {
@@ -5,12 +6,25 @@ const describe = (result, staff) => {
     return "Routing is off. Keep manual triage.";
   if (result.reason === "no_match")
     return "No matching rule. Keep manual triage.";
-  const { position, name, conditions, action } = result;
+  const { position, name, conditions, action, specialist } = result;
+  if (specialist?.fallback)
+    return (
+      "Rule " +
+      position +
+      " · " +
+      name +
+      " · Manual triage · " +
+      specialist.fallback
+    );
   const when = [
+    specialist?.product,
+    specialist?.module,
     conditions.mailbox && "mailbox equals " + conditions.mailbox,
     conditions.contains && "subject contains “" + conditions.contains + "”",
   ].filter(Boolean);
   const then = [
+    specialist?.team &&
+      "route to " + specialist.team + " for " + specialist.skill,
     action.assignee &&
       "assign to " + staff.find((s) => s.id === action.assignee)?.name,
     action.priority && "set " + action.priority + " priority",
@@ -29,10 +43,12 @@ const describe = (result, staff) => {
 };
 export async function routing() {
   const path = "admin/routing";
-  const [stored, members] = await Promise.all([
+  const [stored, members, capabilities] = await Promise.all([
     api(path),
     api("admin/members"),
+    api("admin/capabilities"),
   ]);
+  const skills = capabilityEditor(capabilities);
   const staff = members.filter((m) => m.active && m.role !== "requester");
   const root = $("#inbox");
   root.innerHTML = `<div class="line"><h1>Routing rules</h1><span id="rule-version" class="eyebrow"></span></div>
@@ -43,8 +59,9 @@ export async function routing() {
  <div class="row"><button type="button" id="add-rule" class="secondary">Add rule</button><button type="submit">Publish rules</button></div></form></section>
  <aside class="panel"><h2>Test these rules</h2><p class="hint">Preview unsaved changes without creating a ticket. Leave the mailbox empty for a portal request.</p>
  <form id="sample" class="spaced"><label>Sample mailbox<input type="email" name="mailbox" maxlength="254"></label>
- <label>Sample subject<input name="subject" required maxlength="160"></label><div><button>Preview result</button></div></form>
- <p class="spaced preview" id="result" role="status"></p></aside></div>`;
+ <label>Sample subject<input name="subject" required maxlength="160"></label><label>Sample product and module${skills.sample}</label><div><button>Preview result</button></div></form>
+ <p class="spaced preview" id="result" role="status"></p><div id="skills"></div></aside></div>`;
+  skills.settings($("#skills"));
   const form = $("#rules"),
     sample = $("#sample"),
     ordered = $("#ordered"),
@@ -76,6 +93,7 @@ export async function routing() {
  <label>State<select name="state">${options(["enabled", "disabled"], r.enabled ? "enabled" : "disabled")}</select></label>
  <label>Mailbox equals<input type="email" name="mailbox" maxlength="254" value="${h(r.mailbox ?? "")}" placeholder="Any mailbox"></label>
  <label>Subject contains<input name="contains" maxlength="100" value="${h(r.contains ?? "")}" placeholder="Any subject"></label>
+ ${skills.controls(r.specialist)}
  <label>Assign to<select name="assignee"><option value="">Keep owner</option>
  ${r.assignee && !staff.some((m) => m.id === r.assignee) ? `<option value="${h(r.assignee)}" selected>Inactive · replace</option>` : ""}
  ${staff.map((m) => `<option value="${m.id}" ${m.id === r.assignee ? "selected" : ""}>${h(m.name)}</option>`).join("")}</select></label>
@@ -91,6 +109,7 @@ export async function routing() {
       const val = (name) =>
         row.querySelector('[name="' + name + '"]').value.trim() || null;
       return {
+        ...skills.read(row),
         name: val("title"),
         enabled: val("state") === "enabled",
         mailbox: val("mailbox"),
@@ -130,7 +149,10 @@ export async function routing() {
     };
     const bad = config.rules.findIndex(
       (r) =>
-        !r.name || (!r.contains && !r.mailbox) || (!r.assignee && !r.priority),
+        !r.name ||
+        (r.specialist
+          ? !r.specialist.product || !r.specialist.group
+          : (!r.contains && !r.mailbox) || (!r.assignee && !r.priority)),
     );
     if (bad >= 0)
       return notice(
@@ -147,6 +169,7 @@ export async function routing() {
           sample: {
             mailbox: sample.elements.mailbox.value.trim() || null,
             subject: sample.elements.subject.value,
+            ...skills.answers(sample),
           },
         };
         const response = await api(path + "/preview", "POST", input);
